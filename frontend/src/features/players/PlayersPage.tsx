@@ -363,7 +363,7 @@ function PlayersListContent() {
 
   return (
     <AutoMarketProvider money={marketBoard.money} squadMarketValue={marketBoard.squadMarketValue}>
-      <div className="market-toolbar scouting-toolbar">
+      <div className="market-toolbar scouting-toolbar players-toolbar">
         <h1>{t("Players")}</h1>
         <ScoutingPanel />
         <AutoMarketPanel squad={marketBoard.ownSquadCards} />

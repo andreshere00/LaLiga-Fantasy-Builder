@@ -8,6 +8,9 @@ entry, not a claim that every optional provider or deployment gate is complete.
 
 ### Frontend
 
+- The Players header groups **Favorites** and **Auto market** on the right; on phones they
+  share one row at equal width under the title. The **New!** flag is smaller and sits on the
+  Auto market button's top edge instead of widening it.
 - Teams no longer runs wider than a phone screen: the page and section grids cap their
   column at the viewport, so the Performance and Lineup sections stop being cut on the
   right, and the Performance **About** summary wraps instead of ending in an ellipsis.
