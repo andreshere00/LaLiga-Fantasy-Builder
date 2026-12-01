@@ -1163,7 +1163,8 @@ vertical table area keeps its heading, refresh action and column headers nearby.
 The market uses comparison rows with a 144px minimum height on desktop and
 labeled player cards at 1000px and below (two per row above 700px). From 1001px to 1100px
 Availability sits above Offer ends in one column. Cards keep points, form history, market value, availability,
-expiry and seller actions visible; column filters wrap instead of scrolling. The result count reflects the active filters. Season averages
+expiry and seller actions visible; column filters wrap instead of scrolling. The loading placeholder
+takes the same card shape at those widths, so the page does not jump from a table to cards. The result count reflects the active filters. Season averages
 are labeled explicitly, and LaLiga listings omit the inapplicable release-clause
 line. Transaction dialogs and confirmations retain their existing behavior.
 

@@ -373,3 +373,21 @@ for (const theme of ["light", "dark"]) {
     });
   }
 }
+
+test("on phones the loading placeholder takes the card shape of the listings", async ({ page }) => {
+  await page.setViewportSize({ width: 375, height: 812 });
+  await mockMarketBids(page);
+  let release: () => void = () => undefined;
+  const held = new Promise<void>((resolve) => { release = resolve; });
+  await page.route("**/api/players", async (route) => { await held; await route.fulfill({ json: catalog }); });
+  await page.goto("/market");
+  const loading = page.getByRole("status", { name: "Loading market" });
+  await expect(loading).toBeVisible();
+  const table = loading.locator(".market-loading-table");
+  // No sideways scroll: the placeholder fits the phone like the cards that replace it.
+  expect(await table.evaluate((element) => element.scrollWidth <= element.clientWidth)).toBe(true);
+  await expect(loading.locator(".market-loading-block.is-player").first()).toHaveCSS("width", "64px");
+  await page.screenshot({ path: test.info().outputPath("market-loading-375.png") });
+  release();
+  await expect(page.locator(".market-data-row").first()).toBeVisible();
+});

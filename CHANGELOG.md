@@ -8,6 +8,8 @@ entry, not a claim that every optional provider or deployment gate is complete.
 
 ### Frontend
 
+- At 1000px and below the Market loading placeholder takes the card shape of the listings
+  instead of a sideways-scrolling table, so the page no longer jumps when data arrives.
 - The standings **Team** and **Last 5** column headers are translated (Equipo, Últimos 5).
 - On phones the standings pin a narrower club column (168px with the rank instead of 240px),
   leaving room to scroll the statistics.
