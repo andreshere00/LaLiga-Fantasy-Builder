@@ -6,6 +6,8 @@ entry, not a claim that every optional provider or deployment gate is complete.
 
 ## [Unreleased]
 
+## [0.7.6] - 2026-12-01
+
 ### Frontend
 
 - The Market balance box draws its focus ring on its own edge, so it no longer looks
@@ -44,6 +46,11 @@ entry, not a claim that every optional provider or deployment gate is complete.
   another tap or a tap outside; menus wrapped in help no longer add an empty tab stop.
 - The **Read article** link's accessible name starts with its visible text, followed by the
   headline.
+
+## [0.7.5] - 2026-12-01
+
+### Frontend
+
 - The Auto market sheet splits **Selling** and **Buying** into tabs (each with its active
   rule count, active rules first) and folds finished rules into a collapsed **History**;
   a new `Tabs` primitive wraps Base UI tabs.
@@ -54,6 +61,11 @@ entry, not a claim that every optional provider or deployment gate is complete.
   link, instead of filling the bottom of Overview.
 - Using a builder result over an unsaved draft asks in its own dialog, starting on
   **Keep my draft**, instead of a note at the end of the long results list.
+
+## [0.7.4] - 2026-12-01
+
+### Frontend
+
 - Teams sections with no data for a club keep their heading and say no information is
   available yet, instead of leaving a blank gap where section links land.
 - When the market fails to load, a **Retry** button sits next to the error instead of
@@ -68,6 +80,11 @@ entry, not a claim that every optional provider or deployment gate is complete.
   stays inside the page area and clears when you open another section.
 - When the LaLiga connection check fails, the gate offers **Log out** next to **Retry**, as
   its message already promised.
+
+## [0.7.3] - 2026-12-01
+
+### Frontend
+
 - Toasts show a ✓ or ! icon and error toasts are announced as errors; lost matches on the
   player page use the failure colour instead of the primary coral.
 - Current page and pressed range buttons share one selection style (dark border and
@@ -83,6 +100,11 @@ entry, not a claim that every optional provider or deployment gate is complete.
   apart from **Put on the market** in sale steps.
 - Starter likelihood on Teams uses the same colours as the Lineup tile (green when likely,
   red when unlikely); it was red for likely starters.
+
+## [0.7.2] - 2026-12-01
+
+### Frontend
+
 - Cancelling a bid now asks for confirmation (**Cancel bid** / **Keep bid**) from every row menu
   and from My bids, and the success toast says "Bid cancelled" instead of "Bid updated".
 - Bid dialogs show your balance and the listing's time left; the release-clause dialog shows
@@ -107,6 +129,8 @@ entry, not a claim that every optional provider or deployment gate is complete.
   "News article" and "No email" are translated.
 - Sign-in, registration and account pages no longer show library or upstream error text; they
   show translated, actionable messages instead.
+
+## [0.7.1] - 2026-11-27
 
 ### Identity
 
