@@ -8,6 +8,8 @@ entry, not a claim that every optional provider or deployment gate is complete.
 
 ### Frontend
 
+- On touch screens, tapping a lineup tile also shows its help (score breakdown, starter
+  probability, form), which was hover-only before.
 - Lineup and player detail pages show skeleton placeholders in their final layout while
   loading, instead of a centred spinner.
 - At 1000px and below the Market loading placeholder takes the card shape of the listings
