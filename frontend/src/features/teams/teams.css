@@ -1,11 +1,14 @@
 /* ---- Page shell ---- */
 .team-page {
   display: grid;
+  /* One column capped at the viewport: a wide child scrolls or wraps instead of widening the page. */
+  grid-template-columns: minmax(0, 1fr);
   gap: 1.5rem;
   max-width: 1440px;
   margin: 0 auto;
   padding: 1.25rem 1.5rem 5.5rem;
 }
+.team-page > *, .team-page > section > * { min-width: 0; }
 .team-masthead {
   display: flex;
   align-items: center;
@@ -104,6 +107,7 @@
 /* Sections read as separate chapters; the global scroll-padding keeps jumps below the sticky bars. */
 .team-page > section {
   display: grid;
+  grid-template-columns: minmax(0, 1fr);
   gap: 20px;
   align-content: start;
 }
@@ -153,7 +157,7 @@
   letter-spacing: .08em;
   text-transform: uppercase;
 }
-/* One "About" block for the three Performance widgets: a one-line toggle that opens the descriptions. */
+/* One "About" block for the three Performance widgets: a toggle that opens the descriptions. */
 .team-about {
   margin-bottom: 12px; background: var(--fb-subtle); border-inline-start: 3px solid var(--fb-primary);
   color: var(--fb-secondary); font-size: 14px; line-height: 1.45;
@@ -164,7 +168,8 @@
   border: 0; background: transparent; color: inherit; font: inherit; text-align: left; cursor: pointer;
 }
 .team-about-toggle:hover .team-about-names { color: var(--fb-text); }
-.team-about-names { flex: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+/* The section list wraps instead of being cut with an ellipsis on narrow screens. */
+.team-about-names { flex: 1; min-width: 0; overflow-wrap: anywhere; }
 .team-about-toggle[aria-expanded="true"] .team-idle-chevron { transform: rotate(-135deg); }
 .team-about-list { display: grid; gap: 4px; margin: 0; padding: 0 12px 10px; }
 .team-about-list[hidden] { display: none; }
@@ -865,7 +870,8 @@
 .team-match-list dd [data-sign="negative"] { color: var(--fb-failure); }
 
 /* Alternatives: one disclosure per line, each header a labelled, countable target. */
-.team-alternatives { gap: 8px; }
+.team-alternatives { grid-template-columns: minmax(0, 1fr); gap: 8px; }
+.team-alternatives > * { min-width: 0; }
 .team-coach-block { display: grid; gap: 16px; margin-bottom: 16px; }
 .team-coach-block > h3 { margin: 0; }
 .team-coach-block .team-coach { margin-bottom: 0; }

@@ -8,6 +8,9 @@ entry, not a claim that every optional provider or deployment gate is complete.
 
 ### Frontend
 
+- Teams no longer runs wider than a phone screen: the page and section grids cap their
+  column at the viewport, so the Performance and Lineup sections stop being cut on the
+  right, and the Performance **About** summary wraps instead of ending in an ellipsis.
 - The Players list is exposed to screen readers as a table, with column headers, one cell
   per column and the player name as each row's header.
 - On touch screens, tapping a lineup tile also shows its help (score breakdown, starter
