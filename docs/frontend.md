@@ -474,6 +474,8 @@ See the [calendar API guide](api/calendar/README.md) for provider behavior.
 
 ### Player detail widgets
 
+While details load, a skeleton holds the header (photo, name, metrics), the section bar
+and two panels instead of a spinner.
 The player detail screen loads recent and upcoming matches, profile data, and
 weather from `GET /api/players/{id}/stats/detail`. Its match section shows up to
 five cards in each direction, with a central score and labeled outcomes. Small
@@ -764,6 +766,8 @@ above the sticky layers. Keyboard/anchor scrolling reserves space for both heade
 
 ## Lineup screen
 
+While the lineup loads, skeleton blocks hold the controls, pitch and squad areas instead
+of a spinner, so the page does not jump when it arrives.
 The user's current-fixture pitch provides two loading actions. **Load last saved
 lineup** discards local edits and restores `GET /teams/{team_id}/lineup`.
 **Load original lineup for FX** loads the fixture snapshot from

@@ -13,6 +13,7 @@ import { LaligaStandingsPanel } from "./LaligaStandingsPanel";
 import { FixtureMatchesPanel } from "./FixtureMatchesPanel";
 import { PitchMarkings } from "./PitchMarkings";
 import { PulseRing } from "../../components/ui/PulseRing";
+import { Skeleton } from "../../components/ui/Skeleton";
 import originalFixtureBlackUrl from "../../assets/button_original_fixture_black.svg";
 import originalFixtureWhiteUrl from "../../assets/button_original_fixture_white.svg";
 import originalFixtureGrayUrl from "../../assets/button_original_fixture_gray.svg";
@@ -207,7 +208,13 @@ function LineupPageContent() {
   if (board.isLoading) {
     return (
       <section className="lineup-page" data-layout-profile={LINEUP_LAYOUT_PROFILE}>
-        <PulseRing label={t("Loading lineup…")} />
+        {/* Holds the controls, pitch and squad areas so content lands without a jump. */}
+        <div className="lineup-loading" role="status" aria-busy="true">
+          <span className="visually-hidden">{t("Loading lineup…")}</span>
+          <Skeleton className="lineup-loading-controls" />
+          <Skeleton className="lineup-loading-pitch" />
+          <Skeleton className="lineup-loading-squad" />
+        </div>
       </section>
     );
   }

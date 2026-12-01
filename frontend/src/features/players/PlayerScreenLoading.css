@@ -174,3 +174,21 @@
     background:var(--fb-subtle);
   }
 }
+
+.player-detail-loading { display:grid; gap:24px; padding-block:24px; }
+.player-detail-loading .player-detail-loading-header { display:grid; grid-template-columns:120px minmax(0,1fr); gap:24px; align-items:start; }
+.player-detail-loading .player-detail-loading-photo { width:120px; height:160px; }
+.player-detail-loading .player-detail-loading-identity { display:grid; gap:12px; min-width:0; }
+.player-detail-loading .player-detail-loading-name { width:min(20rem,80%); height:2.25rem; }
+.player-detail-loading .player-detail-loading-line { width:min(12rem,60%); height:1rem; }
+.player-detail-loading .player-detail-loading-metrics { display:grid; grid-template-columns:repeat(3,minmax(0,1fr)); gap:12px; max-width:32rem; }
+.player-detail-loading .player-detail-loading-metrics > * { height:3.5rem; }
+.player-detail-loading .player-detail-loading-tabs { display:flex; gap:16px; min-height:44px; align-items:center; border-bottom:1px solid var(--fb-line); overflow:hidden; }
+.player-detail-loading .player-detail-loading-tabs > * { flex:0 0 6rem; height:.85rem; }
+.player-detail-loading .player-detail-loading-panel { height:14rem; }
+@media (max-width:600px) {
+  /* The page drops its side padding on phones; panels carry their own, so match it here. */
+  .player-detail-loading { padding-inline:16px; }
+  .player-detail-loading .player-detail-loading-header { grid-template-columns:88px minmax(0,1fr); gap:16px; }
+  .player-detail-loading .player-detail-loading-photo { width:88px; height:117px; }
+}

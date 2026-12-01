@@ -1316,3 +1316,13 @@
 .quiet-control-shell:has(.recommend-button:active) { background:var(--fb-subtle); }
 .recommend-button-icon { filter:brightness(0); }
 :root[data-theme="dark"] .recommend-button-icon { filter:brightness(0) invert(1); }
+/* Loading placeholder: controls beside the pitch with the squad below; stacked on phones. */
+.lineup-loading { display:grid; grid-template-columns:minmax(16rem,1fr) minmax(0,2fr); gap:var(--lineup-board-row-gap, 24px); width:100%; }
+.lineup-loading-controls { min-height:32rem; }
+.lineup-loading-pitch { min-height:32rem; }
+.lineup-loading-squad { grid-column:1 / -1; min-height:16rem; }
+@media (max-width:1000px) {
+  .lineup-loading { grid-template-columns:minmax(0,1fr); }
+  .lineup-loading-controls { min-height:30rem; }
+  .lineup-loading-pitch { min-height:24rem; }
+}

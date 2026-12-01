@@ -1,5 +1,5 @@
 import { t, useTranslation } from "../../i18n";
-import { PulseRing } from "../../components/ui/PulseRing";
+import { Skeleton } from "../../components/ui/Skeleton";
 import "./PlayerScreenLoading.css";
 
 function LoadingBlock({ className = "" }: { className?: string }) {
@@ -39,7 +39,26 @@ export function PlayersScreenLoading() {
   );
 }
 
+/** Holds the player page's shape (header, section bar, panels) so content lands without a jump. */
 export function PlayerDetailScreenLoading() {
   useTranslation();
-  return <section className="player-detail-page" aria-busy="true"><PulseRing label={t("Loading player details…")} /></section>;
+  return (
+    <div className="player-detail-loading" role="status" aria-busy="true">
+      <span className="visually-hidden">{t("Loading player details…")}</span>
+      <div className="player-detail-loading-header">
+        <Skeleton className="player-detail-loading-photo" />
+        <div className="player-detail-loading-identity">
+          <Skeleton className="player-detail-loading-name" />
+          <Skeleton className="player-detail-loading-line" />
+          <div className="player-detail-loading-metrics">
+            {Array.from({ length: 3 }, (_, index) => <Skeleton key={index} />)}
+          </div>
+        </div>
+      </div>
+      <div className="player-detail-loading-tabs">
+        {Array.from({ length: 5 }, (_, index) => <Skeleton key={index} />)}
+      </div>
+      {Array.from({ length: 2 }, (_, index) => <Skeleton key={index} className="player-detail-loading-panel" />)}
+    </div>
+  );
 }
