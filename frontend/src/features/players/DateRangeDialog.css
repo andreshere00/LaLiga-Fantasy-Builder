@@ -11,7 +11,7 @@
   --rdp-range_start-color: var(--fb-ink-on-status);
   --rdp-range_end-color: var(--fb-ink-on-status);
 }
-.fb-calendar .rdp-month_caption { font:400 20px/1.3 Anton,sans-serif; letter-spacing:.03em; text-transform:uppercase; }
+.fb-calendar .rdp-month_caption { font:var(--fb-font-display-weight) 20px/1.3 var(--fb-font-display); letter-spacing:.03em; text-transform:uppercase; }
 .fb-calendar .rdp-months { max-width:100%; }
 
 .fb-calendar { min-width:308px; }

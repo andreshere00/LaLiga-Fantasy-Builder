@@ -8,6 +8,10 @@ entry, not a claim that every optional provider or deployment gate is complete.
 
 ### Frontend
 
+- Display type uses Oswald instead of Anton: headings, titles and big figures read from one
+  `--fb-font-display` token (weight `--fb-font-display-weight`, 600). Oswald is self-hosted
+  (Latin and Latin Extended variable WOFF2 from `@fontsource-variable/oswald` 5.3.0, SIL OFL
+  1.1 in `assets/fonts/Oswald-OFL.txt`); the Anton file is removed.
 - The Market balance box draws its focus ring on its own edge, so it no longer looks
   oversized when focus returns to it after the balance details close.
 - The Players header groups **Favorites** and **Auto market** on the right; on phones they

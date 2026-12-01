@@ -38,7 +38,7 @@
 .player-form-metrics strong {
   max-width: 100%;
   color: var(--fb-tertiary);
-  font: 400 36px/1.1 Anton, sans-serif;
+  font:var(--fb-font-display-weight) 36px/1.1 var(--fb-font-display);
   font-variant-numeric: tabular-nums;
   overflow-wrap: anywhere;
 }

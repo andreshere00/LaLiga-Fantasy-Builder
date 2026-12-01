@@ -1,5 +1,8 @@
 :root {
   --fb-font-body:"LALIGA Text",Arial,sans-serif;
+  /* Display type: headings, titles and big figures. */
+  --fb-font-display:"Oswald","Arial Narrow",sans-serif;
+  --fb-font-display-weight:600;
   --fb-font-size-body:clamp(14px, calc(13px + 0.15vw), 16px);
   --fb-widget-font-title:20px;
   --fb-widget-font-body:14px;

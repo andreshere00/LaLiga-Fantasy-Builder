@@ -1095,7 +1095,7 @@ a.market-actions-item {
 }
 
 .market-page { color:var(--fb-secondary); max-width:1400px; }
-.market-toolbar h1 { font:400 32px/1.2 Anton,sans-serif; letter-spacing:.03em; text-transform:uppercase; color:var(--fb-tertiary); }
+.market-toolbar h1 { font:var(--fb-font-display-weight) 32px/1.2 var(--fb-font-display); letter-spacing:.03em; text-transform:uppercase; color:var(--fb-tertiary); }
 .market-list { gap:0; border:1px solid var(--fb-line); padding:0; }
 .market-row { min-height:76px; border:0; border-bottom:1px solid var(--fb-line); }
 .market-row:last-child { border-bottom:0; }

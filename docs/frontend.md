@@ -84,7 +84,8 @@ LFB_LIVE_TRANSLATION=1 bun run test:browser -- localization.spec.ts -g 'live fre
 
 ## Visual system and screenshots
 
-The app uses Anton display headings, LALIGA Text body/actions, neutral square
+The app uses Oswald display headings and figures (self-hosted variable font at weight 600
+through `--fb-font-display` and `--fb-font-display-weight`), LALIGA Text body/actions, neutral square
 surfaces, thin borders and coral primary actions. All buttons and button-styled
 links have rectangular corners, enforced globally across pages and portaled
 overlays. The header's **Dark/Light** control switches the whole document,

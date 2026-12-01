@@ -62,7 +62,7 @@
 .player-profile-points dd {
   margin: 0;
   color: var(--fb-tertiary);
-  font: 400 30px/1 Anton, sans-serif;
+  font:var(--fb-font-display-weight) 30px/1 var(--fb-font-display);
   font-variant-numeric: tabular-nums;
 }
 .player-profile-header .player-detail-availability-reason { font-size: 12px; }
@@ -137,7 +137,7 @@
 .player-profile-header .fb-metric-grid dd {
   margin: 0;
   color: var(--fb-tertiary);
-  font: 400 30px/1 Anton, sans-serif;
+  font:var(--fb-font-display-weight) 30px/1 var(--fb-font-display);
   font-variant-numeric: tabular-nums;
   overflow-wrap: anywhere;
 }

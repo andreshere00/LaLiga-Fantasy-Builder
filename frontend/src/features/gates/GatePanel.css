@@ -1,5 +1,5 @@
 .gate { width:min(560px,calc(100% - 32px)); margin:48px auto; padding:28px 24px; border:1px solid var(--fb-line); background:var(--fb-surface); color:var(--fb-secondary); text-align:left; }
-.gate h1 { margin:0 0 16px; font:400 28px/1.2 Anton,sans-serif; letter-spacing:.03em; text-transform:uppercase; color:var(--fb-tertiary); }
+.gate h1 { margin:0 0 16px; font:var(--fb-font-display-weight) 28px/1.2 var(--fb-font-display); letter-spacing:.03em; text-transform:uppercase; color:var(--fb-tertiary); }
 .gate p { margin:0; line-height:1.5; }
 .gate .fb-button { margin-top:20px; }
 .gate-actions { display:flex; flex-wrap:wrap; gap:12px; }

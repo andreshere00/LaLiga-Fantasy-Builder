@@ -44,7 +44,7 @@
   padding: 0 8px;
   color: var(--fb-on-brand);
   background: var(--fb-primary);
-  font: 400 28px/1 Anton, "Arial Narrow", sans-serif;
+  font:var(--fb-font-display-weight) 28px/1 var(--fb-font-display);
 }
 .team-picker {
   display: flex;
@@ -118,7 +118,7 @@
 .team-section-title {
   margin: 0;
   color: var(--fb-tertiary);
-  font: 400 28px/1.2 Anton, "Arial Narrow", sans-serif;
+  font:var(--fb-font-display-weight) 28px/1.2 var(--fb-font-display);
   letter-spacing: .03em;
   text-transform: uppercase;
 }
@@ -130,7 +130,7 @@
   gap: 10px;
   margin: 0;
   color: var(--fb-tertiary);
-  font: 400 18px/1.3 Anton, "Arial Narrow", sans-serif;
+  font:var(--fb-font-display-weight) 18px/1.3 var(--fb-font-display);
   letter-spacing: .03em;
   text-transform: uppercase;
 }
@@ -333,7 +333,7 @@
   height: 28px;
   background: var(--fb-primary);
   color: var(--fb-on-brand);
-  font: 400 16px/1 Anton, "Arial Narrow", sans-serif;
+  font:var(--fb-font-display-weight) 16px/1 var(--fb-font-display);
 }
 .team-mvp-score { display: flex; align-items: flex-end; justify-content: space-between; gap: 12px; min-width: 0; }
 .team-mvp-recent { min-width: 0; text-align: right; }
@@ -359,7 +359,7 @@
   gap: 8px;
   margin: 0;
   color: var(--fb-tertiary);
-  font: 400 44px/1 Anton, "Arial Narrow", sans-serif;
+  font:var(--fb-font-display-weight) 44px/1 var(--fb-font-display);
   font-variant-numeric: tabular-nums;
 }
 .team-mvp-points span { color: var(--fb-muted); font: 500 12px/1.4 var(--fb-font-body); order: 2; }
@@ -564,7 +564,7 @@
 .team-record-primary dd {
   margin: 0;
   color: var(--fb-tertiary);
-  font: 400 40px/1 Anton, "Arial Narrow", sans-serif;
+  font:var(--fb-font-display-weight) 40px/1 var(--fb-font-display);
   font-variant-numeric: tabular-nums;
 }
 .team-record dt { color: var(--fb-muted); font-size: 13px; }
@@ -646,7 +646,7 @@
 .team-fixture-score {
   min-width: 4.5rem;
   color: var(--fb-tertiary);
-  font: 400 20px/1 Anton, "Arial Narrow", sans-serif;
+  font:var(--fb-font-display-weight) 20px/1 var(--fb-font-display);
   font-variant-numeric: tabular-nums;
   text-align: center;
   white-space: nowrap;
@@ -666,7 +666,7 @@
 .team-coach-head img { width: 64px; height: 64px; object-fit: cover; background: var(--fb-subtle); }
 .team-coach-body h3 {
   margin: 0;
-  font: 400 24px/1.2 Anton, "Arial Narrow", sans-serif;
+  font:var(--fb-font-display-weight) 24px/1.2 var(--fb-font-display);
   letter-spacing: .03em;
   text-transform: uppercase;
 }
@@ -684,7 +684,7 @@
 .team-coach-facts dd { margin: 4px 0 0; font-size: 14px; overflow-wrap: anywhere; }
 .team-coach-facts dd.is-figure {
   color: var(--fb-tertiary);
-  font: 400 32px/1.1 Anton, "Arial Narrow", sans-serif;
+  font:var(--fb-font-display-weight) 32px/1.1 var(--fb-font-display);
   font-variant-numeric: tabular-nums;
 }
 .team-coach-facts dd.is-figure .team-meter { margin-top: 6px; font-size: 0; }
@@ -712,7 +712,7 @@
 .team-lineup-board h3 {
   margin: 0;
   color: var(--fb-tertiary);
-  font: 400 18px/1.3 Anton, "Arial Narrow", sans-serif;
+  font:var(--fb-font-display-weight) 18px/1.3 var(--fb-font-display);
   letter-spacing: .03em;
   text-transform: uppercase;
 }
@@ -780,7 +780,7 @@
 }
 .team-pitch-player strong {
   color: var(--fb-tertiary);
-  font: 400 clamp(14px, 3.2cqi, 20px)/1 Anton, "Arial Narrow", sans-serif;
+  font:var(--fb-font-display-weight) clamp(14px, 3.2cqi, 20px)/1 var(--fb-font-display);
 }
 .team-xi { display: grid; gap: 0; margin: 0; padding: 0; list-style: none; }
 /* One row layout for alternatives and the selected starter: identity, likelihood, actions, then form chips. */
@@ -808,7 +808,7 @@
 .team-xi-probability { grid-area: like; display: grid; gap: 4px; }
 .team-xi-probability > span:not(.visually-hidden):not(.team-meter) {
   color: var(--fb-tertiary);
-  font: 400 20px/1 Anton, "Arial Narrow", sans-serif;
+  font:var(--fb-font-display-weight) 20px/1 var(--fb-font-display);
   font-variant-numeric: tabular-nums;
 }
 .team-xi-player .team-mvp-recent { grid-area: recent; text-align: left; }
@@ -843,7 +843,7 @@
 .team-detail-facts dd { display: grid; gap: 4px; margin: 4px 0 0; }
 .team-detail-facts .is-lead { grid-column: 1 / -1; }
 .team-detail-figure--fsyp { display: inline-flex; align-items: center; justify-content: center; min-width: 4rem; justify-self: start; padding: 4px 12px; text-align: center; border: 2px solid var(--fb-secondary); }
-.team-detail-figure { color: var(--fb-tertiary); font: 400 32px/1 Anton, "Arial Narrow", sans-serif; font-variant-numeric: tabular-nums; }
+.team-detail-figure { color: var(--fb-tertiary); font:var(--fb-font-display-weight) 32px/1 var(--fb-font-display); font-variant-numeric: tabular-nums; }
 .team-detail .team-mvp-recent { text-align: left; }
 .team-detail .team-mvp-recent ol { justify-content: flex-start; }
 .team-detail-actions { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 12px; padding-top: 12px; border-top: 1px solid var(--fb-line); }
@@ -862,7 +862,7 @@
 .team-match-list > li:last-child { border-bottom: 0; }
 .team-match-list header { display: flex; align-items: baseline; gap: 10px; }
 .team-match-list header span:nth-child(2) { flex: 1; min-width: 0; color: var(--fb-muted); font-size: 12px; }
-.team-match-points { font: 400 20px/1 Anton, "Arial Narrow", sans-serif; color: var(--fb-tertiary); font-variant-numeric: tabular-nums; }
+.team-match-points { font:var(--fb-font-display-weight) 20px/1 var(--fb-font-display); color: var(--fb-tertiary); font-variant-numeric: tabular-nums; }
 .team-match-list dl { display: grid; grid-template-columns: repeat(auto-fill, minmax(8.5rem, 1fr)); gap: 6px 16px; margin: 8px 0 0; }
 .team-match-list dt { color: var(--fb-muted); font-size: 12px; }
 .team-match-list dd { margin: 0; font-weight: 600; font-variant-numeric: tabular-nums; }
@@ -999,7 +999,7 @@
   padding-bottom: 6px;
   border-bottom: 1px solid var(--fb-line);
   color: var(--fb-tertiary);
-  font: 400 16px/1.3 Anton, "Arial Narrow", sans-serif;
+  font:var(--fb-font-display-weight) 16px/1.3 var(--fb-font-display);
   letter-spacing: .03em;
   text-transform: uppercase;
 }
