@@ -61,7 +61,8 @@ tmp/
 
 # Skills
 .cursor/
-.claude/
+.claude/*
+!.claude/skills/
 .agents/
 
 # Diff files
