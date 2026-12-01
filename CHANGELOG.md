@@ -8,6 +8,8 @@ entry, not a claim that every optional provider or deployment gate is complete.
 
 ### Frontend
 
+- The Market balance box draws its focus ring on its own edge, so it no longer looks
+  oversized when focus returns to it after the balance details close.
 - The Players header groups **Favorites** and **Auto market** on the right; on phones they
   share one row at equal width under the title. The **New!** flag is smaller and sits on the
   Auto market button's top edge instead of widening it.

@@ -50,7 +50,9 @@
 .market-balance-amount strong { margin-right:auto; white-space:nowrap; }
 .market-money-chevron { width:14px; height:14px; flex-shrink:0; fill:none; stroke:currentColor; stroke-width:1.5; }
 .market-balance-amount[aria-expanded="true"] .market-money-chevron { transform:rotate(180deg); }
-.market-balance-amount:focus-visible { outline:2px solid var(--fb-focus); outline-offset:2px; }
+/* Inset ring: focus returns here when the balance popover closes, and an outer ring made the
+   box look far larger than it is. */
+.market-money-summary .market-balance-amount:focus-visible { outline:2px solid var(--fb-focus); outline-offset:-2px; }
 .market-money-icon { display:block; width:22px; height:22px; }
 [data-theme="dark"] .market-balance-amount:not(.is-negative) .market-money-icon { filter:brightness(0) invert(1); }
 .market-money-positioner { z-index:400; }
