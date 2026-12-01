@@ -21,8 +21,10 @@ export function PlayersListHead({ headings, filters, owners, teams, names = [], 
   useTranslation();
   const [editor, setEditor] = useState<{ column: PlayersColumnKey; draft: PlayersFilters } | null>(null);
   return (
-    <li className="market-row market-head market-head-row players-head-row">
-      <span className="market-head-cell players-player-heading">
+    <li className="market-row market-head market-head-row players-head-row" role="row">
+      {/* Out of the grid flow: names the photo column for assistive tech only. */}
+      <span role="columnheader" className="visually-hidden">{t("Photo")}</span>
+      <span role="columnheader" className="market-head-cell players-player-heading">
         <button type="button" className={"market-head-filter" + (headings.name.filtered ? " is-active" : "")}
           aria-label={filterLabel(t("Filter Player"), headings.name.filtered)} aria-haspopup="dialog"
           aria-expanded={editor?.column === "name"}
@@ -34,7 +36,7 @@ export function PlayersListHead({ headings, filters, owners, teams, names = [], 
         </button>
       </span>
       {COLUMNS.map((column) => (
-        <span key={column} className={"market-head-cell market-head-cell-" + column}>
+        <span key={column} role="columnheader" className={"market-head-cell market-head-cell-" + column}>
           <button type="button" className={"market-head-filter" + (headings[column].filtered ? " is-active" : "")}
             aria-label={filterLabel(t("Filter {{0}}", { 0: playersColumnBaseLabel(column) }), headings[column].filtered)} aria-haspopup="dialog"
             aria-expanded={editor?.column === column}
@@ -44,7 +46,7 @@ export function PlayersListHead({ headings, filters, owners, teams, names = [], 
           </button>
         </span>
       ))}
-      <span className="market-head-cell players-details-heading">{t("Actions")}</span>
+      <span role="columnheader" className="market-head-cell players-details-heading">{t("Actions")}</span>
       <Dialog open={editor != null} layout="sheet" className="market-filter-dialog"
         title={editor ? t("Filter {{0}}", { 0: playersColumnBaseLabel(editor.column) }) : t("Player filters")}
         onClose={() => setEditor(null)} footer={<>

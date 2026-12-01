@@ -19,7 +19,8 @@ Each main navigation tab (Lineup, Market, Players, Teams) carries a decorative
 `NavIcon` from `features/shell/icons.tsx` that follows `currentColor`; on a phone
 it stacks above the label in the bottom bar.
 The panel contains the 44 × 44px globe-only language selector beside the theme
-control; both stay hidden when Options is collapsed. The language selector’s
+control; both stay hidden when Options is collapsed. Escape (focus returns to Options) or a press
+outside the panel closes it. The language selector’s
 accessible name and hover title follow the current language (Idioma/Language). The popup lists Español and English with the selected
 option marked; keyboard selection restores focus to the globe. The controls
 share the existing league/account panel without adding a second header row.
@@ -109,6 +110,10 @@ are synthesized by the browser. Width adaptation comes from responsive layout,
 wrapping, and the existing type scale, rather than variable-font width axes.
 The app uses Base UI for dialogs, selection, menus, tooltips, collapsibles and
 toasts, with local CSS and native buttons/fields where appropriate.
+Help tooltips on information-only triggers also open with a tap on touch screens
+(tap again or outside to close); triggers that act on press, such as position filters,
+keep their action. Lineup tiles do both: a tap selects the player and shows the
+tile help (score breakdown, starter probability, form); the next tap hides it.
 Toasts lead with a ✓ (success) or ! (error) icon and error toasts are announced as
 "Error", so the tone is not carried by the border colour alone. Lost matches use the
 failure colour, not the coral primary.
@@ -292,7 +297,7 @@ from the header's Sections navigation. On a phone the four header destinations m
 the bottom bar and keep their labels inside the safe area.
 
 The Club sections bar (the shared `.fb-section-tabs` style, also used by player details) is sticky and follows the section being read as the page
-scrolls; selecting a link, or opening a `?section=` URL, jumps to that section and
+scrolls (measured below the sticky header and bar, not a fixed offset); selecting a link, or opening a `?section=` URL, jumps to that section and
 keeps the jump in place while images and radar chips finish loading, until the
 reader scrolls. Sections are separated by a rule and share one heading style.
 
@@ -470,6 +475,8 @@ See the [calendar API guide](api/calendar/README.md) for provider behavior.
 
 ### Player detail widgets
 
+While details load, a skeleton holds the header (photo, name, metrics), the section bar
+and two panels instead of a spinner.
 The player detail screen loads recent and upcoming matches, profile data, and
 weather from `GET /api/players/{id}/stats/detail`. Its match section shows up to
 five cards in each direction, with a central score and labeled outcomes. Small
@@ -666,6 +673,9 @@ positions are left to fill; with no edits it says no changes were detected.
 
 ### Players screen
 
+The Players list keeps its card-friendly markup but is exposed to assistive technology as a
+table named "Players": one column header per column (including a hidden "Photo" header),
+one cell per column in each row, and the player name as the row header.
 The Players table includes player photo, name, team, FSYP, form, market value,
 owner, availability, position, and context-sensitive actions. Search and
 column filters include a team list. Names are bold; known shields or future clause
@@ -760,6 +770,8 @@ above the sticky layers. Keyboard/anchor scrolling reserves space for both heade
 
 ## Lineup screen
 
+While the lineup loads, skeleton blocks hold the controls, pitch and squad areas instead
+of a spinner, so the page does not jump when it arrives.
 The user's current-fixture pitch provides two loading actions. **Load last saved
 lineup** discards local edits and restores `GET /teams/{team_id}/lineup`.
 **Load original lineup for FX** loads the fixture snapshot from
@@ -1159,7 +1171,8 @@ vertical table area keeps its heading, refresh action and column headers nearby.
 The market uses comparison rows with a 144px minimum height on desktop and
 labeled player cards at 1000px and below (two per row above 700px). From 1001px to 1100px
 Availability sits above Offer ends in one column. Cards keep points, form history, market value, availability,
-expiry and seller actions visible; column filters wrap instead of scrolling. The result count reflects the active filters. Season averages
+expiry and seller actions visible; column filters wrap instead of scrolling. The loading placeholder
+takes the same card shape at those widths, so the page does not jump from a table to cards. The result count reflects the active filters. Season averages
 are labeled explicitly, and LaLiga listings omit the inapplicable release-clause
 line. Transaction dialogs and confirmations retain their existing behavior.
 

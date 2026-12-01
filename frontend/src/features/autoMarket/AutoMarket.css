@@ -49,7 +49,11 @@
 .auto-market-result { width:100%; text-align:left; background:transparent; border:0; border-top:1px solid var(--fb-line); font:inherit; color:inherit; }
 .auto-market-result .auto-market-player-meta { grid-column:2 / -1; }
 .auto-market-panel input[type="search"] { width:100%; }
-.auto-market-new { margin-left:8px; padding:2px 6px; font-size:11px; font-weight:700; line-height:1.2; text-transform:uppercase; white-space:nowrap; }
+.auto-market-new { margin-left:8px; padding:0 4px; font-size:11px; font-weight:700; line-height:16px; text-transform:uppercase; white-space:nowrap; }
+/* On the Auto market button the flag sits on the top edge, so it neither widens the button nor
+   covers its label or count. */
+.auto-market-trigger { position:relative; overflow:visible; }
+.auto-market-trigger .auto-market-new { position:absolute; top:-9px; right:8px; margin:0; }
 .market-options-label .auto-market-new { margin-left:8px; }
 @media(max-width:700px) {
   /* Phones stack icon over label, so the flag sits in the corner like the unread count. */

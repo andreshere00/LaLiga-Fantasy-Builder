@@ -1,6 +1,6 @@
 // ---- Mocks, fixtures & helpers ---- //
 
-import { render, screen } from "@testing-library/react";
+import { act, cleanup, fireEvent, render, screen } from "@testing-library/react";
 import { describe, expect, it } from "vitest";
 
 import { PlayerTile } from "./PlayerTile";
@@ -17,6 +17,28 @@ const playedMinutes: FixtureScoreLine = {
 // ---- Happy path ---- //
 
 describe("PlayerTile", () => {
+  it("PlayerTile_touch_tap_selects_and_shows_the_tile_help", async () => {
+    let selected = 0;
+    render(
+      <PlayerTile
+        name="Lewandowski"
+        captain={false}
+        variant="pitch"
+        interactive
+        onSelect={() => { selected += 1; }}
+        fixtureHighlight={{ kind: "goal", goals: 2 }}
+      />,
+    );
+    const card = screen.getByRole("button", { name: "Lewandowski, Scored 2 goals" });
+    await act(async () => {
+      fireEvent.pointerDown(card, { pointerType: "touch" });
+      fireEvent.click(card);
+    });
+    expect(selected).toBe(1);
+    expect((await screen.findByRole("tooltip")).textContent).toContain("Scored 2 goals");
+    cleanup();
+  });
+
   it("PlayerTile_goal_on_a_played_fixture_uses_a_purple_background", () => {
     render(
       <PlayerTile

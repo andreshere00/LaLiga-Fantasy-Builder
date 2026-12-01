@@ -115,8 +115,9 @@ for (const theme of ["light", "dark"]) for (const width of [375, 800, 1440]) {
     await expect(page.getByRole("heading", { name: "Latest news", exact: true })).toBeVisible();
     await options.click();
     await expect(page.locator(".appearance-controls")).toBeHidden();
-    await page.getByRole("link", { name: "Vuelve al entrenamiento", exact: true }).scrollIntoViewIfNeeded();
-    await expect(page.getByRole("link", { name: "Translated: Vuelve al entrenamiento", exact: true })).toBeVisible();
+    // The article link's name starts with its visible text, then the headline.
+    await page.getByRole("link", { name: "Read article Vuelve al entrenamiento", exact: true }).scrollIntoViewIfNeeded();
+    await expect(page.getByRole("link", { name: "Read article Translated: Vuelve al entrenamiento", exact: true })).toBeVisible();
 
     expect(await page.evaluate(() => '__GT' in window)).toBe(false);
     expect(await page.evaluate(() => localStorage.getItem('lfb-language'))).toBe('en');
@@ -126,7 +127,7 @@ for (const theme of ["light", "dark"]) for (const width of [375, 800, 1440]) {
     await page.getByRole("combobox", { name: "Language", exact: true }).click();
     await page.getByRole("option", { name: "Español", exact: true }).click();
     await options.click();
-    await expect(page.getByRole("link", { name: "Vuelve al entrenamiento", exact: true })).toBeVisible();
+    await expect(page.getByRole("link", { name: "Leer noticia Vuelve al entrenamiento", exact: true })).toBeVisible();
     await expect(page.locator('iframe')).toHaveCount(0);
     expect(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth)).toBe(true);
     await page.screenshot({ path: `/tmp/lfb-localization-${theme}-${width}.png` });

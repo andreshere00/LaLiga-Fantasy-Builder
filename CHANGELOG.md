@@ -8,6 +8,42 @@ entry, not a claim that every optional provider or deployment gate is complete.
 
 ### Frontend
 
+- The Market balance box draws its focus ring on its own edge, so it no longer looks
+  oversized when focus returns to it after the balance details close.
+- The Players header groups **Favorites** and **Auto market** on the right; on phones they
+  share one row at equal width under the title. The **New!** flag is smaller and sits on the
+  Auto market button's top edge instead of widening it.
+- Teams no longer runs wider than a phone screen: the page and section grids cap their
+  column at the viewport, so the Performance and Lineup sections stop being cut on the
+  right, and the Performance **About** summary wraps instead of ending in an ellipsis.
+- The Players list is exposed to screen readers as a table, with column headers, one cell
+  per column and the player name as each row's header.
+- On touch screens, tapping a lineup tile also shows its help (score breakdown, starter
+  probability, form), which was hover-only before.
+- Lineup and player detail pages show skeleton placeholders in their final layout while
+  loading, instead of a centred spinner.
+- At 1000px and below the Market loading placeholder takes the card shape of the listings
+  instead of a sideways-scrolling table, so the page no longer jumps when data arrives.
+- The standings **Team** and **Last 5** column headers are translated (Equipo, Últimos 5).
+- On phones the standings pin a narrower club column (168px with the rank instead of 240px),
+  leaving room to scroll the statistics.
+- Teams retry buttons show *Retrying…* while the club reloads, and the section bar measures
+  the sticky header instead of assuming a fixed 140px offset.
+- Account, LaLiga connection and scouting buttons show a specific busy label while they
+  work (for example *Sending code…*, *Checking…*, *Refreshing monitoring…*).
+- Position badges use one token-based neutral style in both themes; the unknown-position
+  badge no longer puts dark text on mid grey and is marked by a dashed border.
+- A sign-in, registration or verification error is linked to the form's fields, so screen
+  readers read it with each field; sign-in marks both fields invalid.
+- The header **Options** panel closes on Escape (returning focus to Options) or a press
+  outside it.
+- Small touch targets reach 44px: the balance help button, lineup builder checkbox rows,
+  footer links and the sign-in page's inline links.
+- Help tooltips on information-only triggers (definitions on the player page, team value
+  history, the balance help, market cells) open with a tap on touch screens and close with
+  another tap or a tap outside; menus wrapped in help no longer add an empty tab stop.
+- The **Read article** link's accessible name starts with its visible text, followed by the
+  headline.
 - The Auto market sheet splits **Selling** and **Buying** into tabs (each with its active
   rule count, active rules first) and folds finished rules into a collapsed **History**;
   a new `Tabs` primitive wraps Base UI tabs.

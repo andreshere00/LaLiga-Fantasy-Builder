@@ -83,7 +83,7 @@ export function App() {
                     <Route
                       path="/players/:playerId"
                       element={
-                        <Suspense fallback={<PlayerDetailScreenLoading />}>
+                        <Suspense fallback={<section className="player-detail-page"><PlayerDetailScreenLoading /></section>}>
                           <PlayerDetailPage />
                         </Suspense>
                       }

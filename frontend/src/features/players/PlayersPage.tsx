@@ -149,8 +149,9 @@ function PlayersListRow({
   return (
     <RichRow
       className={rowClass}
+      role="row"
     >
-      <div className="market-card">
+      <div className="market-card" role="cell">
         <PlayerTile
           name={row.name}
           captain={false}
@@ -162,7 +163,7 @@ function PlayersListRow({
           linkClub
         />
       </div>
-      <span className="market-name-wrap" data-column="player" data-label={t("Player")}>
+      <span className="market-name-wrap" role="rowheader" data-column="player" data-label={t("Player")}>
         <span className="player-identity-layout">
           <PlayerBookmarkButton
             disabled={favoritePending}
@@ -180,11 +181,11 @@ function PlayersListRow({
           </span>
         </span>
       </span>
-      <span className="market-cell players-team-cell" data-column="team" data-label={t("Team")}>{row.teamName ? <ClubLink badgeUrl={row.teamBadgeUrl} name={row.teamName}>{row.teamName}</ClubLink> : "—"}</span>
-      <span className="market-cell" data-column="position" data-label={t("Position")}>
+      <span className="market-cell players-team-cell" role="cell" data-column="team" data-label={t("Team")}>{row.teamName ? <ClubLink badgeUrl={row.teamBadgeUrl} name={row.teamName}>{row.teamName}</ClubLink> : "—"}</span>
+      <span className="market-cell" role="cell" data-column="position" data-label={t("Position")}>
         <PositionCell positionId={row.positionId} />
       </span>
-      <span className="market-cell market-fsyp-cell" data-column="fsyp" data-label={t("FSYP")}>
+      <span className="market-cell market-fsyp-cell" role="cell" data-column="fsyp" data-label={t("FSYP")}>
         <FsypCell
           labelAverage
           points={row.points}
@@ -192,10 +193,10 @@ function PlayersListRow({
           formRecent={row.formRecent}
         />
       </span>
-      <span className="market-cell market-form" data-column="form" data-label={t("Form")}>
+      <span className="market-cell market-form" role="cell" data-column="form" data-label={t("Form")}>
         <FormCell row={formRow} windowSize={5} />
       </span>
-      <span className="market-cell market-value players-value-cell" data-column="marketValue" data-label={t("Market value")}>
+      <span className="market-cell market-value players-value-cell" role="cell" data-column="marketValue" data-label={t("Market value")}>
         <ValueCell
           marketValue={row.marketValue}
           variation={valueVariation(valueHistory)}
@@ -204,13 +205,13 @@ function PlayersListRow({
         />
         <span className="players-value-details">{moneyDetails}</span>
       </span>
-      <span className="market-cell market-cell-availability" data-column="availability" data-label={t("Availability")}>
+      <span className="market-cell market-cell-availability" role="cell" data-column="availability" data-label={t("Availability")}>
         <AvailabilityCell availability={row.availability} />
       </span>
-      <span className="market-cell players-owner-cell" data-column="owner" data-label={t("Owned by")} title={ownerLabel(row.ownedBy)}>
+      <span className="market-cell players-owner-cell" role="cell" data-column="owner" data-label={t("Owned by")} title={ownerLabel(row.ownedBy)}>
         {ownerCell}
       </span>
-      <span className="market-cell players-actions-cell" data-column="actions" data-label={t("Actions")}>
+      <span className="market-cell players-actions-cell" role="cell" data-column="actions" data-label={t("Actions")}>
         <span className="players-action-controls">
           {ownSquadCard ? (
             <SquadPlayerActions
@@ -362,7 +363,7 @@ function PlayersListContent() {
 
   return (
     <AutoMarketProvider money={marketBoard.money} squadMarketValue={marketBoard.squadMarketValue}>
-      <div className="market-toolbar scouting-toolbar">
+      <div className="market-toolbar scouting-toolbar players-toolbar">
         <h1>{t("Players")}</h1>
         <ScoutingPanel />
         <AutoMarketPanel squad={marketBoard.ownSquadCards} />
@@ -399,7 +400,7 @@ function PlayersListContent() {
       ) : (
         <>
           <PositionFilterContext.Provider value={positionFilter}>
-          <ul className="market-list players-list">
+          <ul className="market-list players-list" role="table" aria-label={t("Players")}>
             <PlayersListHead
               headings={columnHeadings}
               filters={urlState.filters}

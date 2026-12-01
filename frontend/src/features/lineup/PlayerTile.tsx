@@ -302,10 +302,11 @@ export function PlayerTile({
     ? [captain ? `${name}, ${t("Captain")}` : name, statusText].join(", ")
     : captain ? `${name}, ${t("Captain")}` : undefined;
   if (interactive && onSelect) {
-    return <Help content={help} trigger={<button type="button" className={className}
+    // On touch the tap that selects the tile also shows its help (score, starter, form).
+    return <Help content={help} tapToOpen trigger={<button type="button" className={className}
       aria-label={label} aria-pressed={selected} onClick={onSelect} />}>{body}</Help>;
   }
-  return <Help content={help} trigger={<div className={className}
+  return <Help content={help} tapToOpen trigger={<div className={className}
     aria-label={empty || !showName ? label : visibleLabel} />}>
     {body}
   </Help>;

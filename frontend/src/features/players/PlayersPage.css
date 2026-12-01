@@ -116,3 +116,13 @@
   .players-page.comparison-page .players-list :is(.market-head-cell-availability,[data-column="availability"]) { grid-column:7; grid-row:1; align-self:end; }
   .players-page.comparison-page .players-list :is(.market-head-cell-owner,[data-column="owner"]) { grid-column:7; grid-row:2; align-self:start; }
 }
+
+/* Title on the left, Favorites and Auto market grouped on the right; on phones the title takes
+   its own row and both actions share the next one at equal width. */
+.players-toolbar { justify-content:flex-start; gap:12px; }
+.players-toolbar > h1 { margin-right:auto; }
+@media (max-width:700px) {
+  .players-toolbar > h1 { flex:1 1 100%; }
+  .players-toolbar > .fb-button { flex:1 1 0; min-width:0; justify-content:center; gap:6px; padding-inline:8px; white-space:nowrap; }
+  .players-toolbar > .fb-button > span { gap:6px; }
+}
