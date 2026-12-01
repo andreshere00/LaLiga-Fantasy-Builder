@@ -5,6 +5,7 @@ import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
 import { cleanup, fireEvent, render, screen, waitFor, within } from "@testing-library/react";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { competitionStandingsSchema } from "../../api/schemas";
+import { i18n } from "../../i18n";
 import { LaligaStandingsPanel } from "./LaligaStandingsPanel";
 import { PlayersRankingPanel } from "./PlayersRankingPanel";
 
@@ -30,6 +31,19 @@ afterEach(() => { cleanup(); client.clear(); vi.unstubAllGlobals(); });
 
 // ---- Happy path ---- //
 describe("LaligaStandingsPanel", () => {
+  it("translates the word column headers in Spanish", async () => {
+    await i18n.changeLanguage("es");
+    try {
+      mount();
+      const table = await screen.findByRole("table");
+      const headers = within(table).getAllByRole("columnheader").map((cell) => cell.textContent);
+      expect(headers[1]).toBe("Equipo");
+      expect(headers.at(-1)).toBe("Últimos 5");
+    } finally {
+      await i18n.changeLanguage("en");
+    }
+  });
+
   it("should display the ten requested columns and authoritative points for all twenty clubs", async () => {
     mount();
     const table = await screen.findByRole("table");

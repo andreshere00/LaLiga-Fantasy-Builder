@@ -8,6 +8,7 @@ entry, not a claim that every optional provider or deployment gate is complete.
 
 ### Frontend
 
+- The standings **Team** and **Last 5** column headers are translated (Equipo, Últimos 5).
 - On phones the standings pin a narrower club column (168px with the rank instead of 240px),
   leaving room to scroll the statistics.
 - Teams retry buttons show *Retrying…* while the club reloads, and the section bar measures

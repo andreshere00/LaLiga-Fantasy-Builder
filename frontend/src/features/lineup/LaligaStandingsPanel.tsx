@@ -120,7 +120,9 @@ export function LaligaStandingsPanel() {
                 {t("LALIGA ")}{data.season}/{String(data.season + 1).slice(-2)} {t(" standings from completed matches. Last five results run from oldest to newest.")}</TableCaption>
               <TableHeader><TableRow>
                 {columns.map(([short, label]) => (
-                  <TableHead key={label} aria-label={t(label)}>{shortLabel(short)}</TableHead>
+                  <TableHead key={label} aria-label={t(label)}>
+                    {short === "Team" || short === "Last 5" ? t(short) : shortLabel(short)}
+                  </TableHead>
                 ))}
               </TableRow></TableHeader>
               <TableBody>
