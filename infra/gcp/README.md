@@ -465,6 +465,10 @@ provision durable data, a seeded 2026/27 catalog and reviewed registry/audits/ca
 before deployment. Set it to false to opt out on an unprepared installation. Terraform generates `radar.env`, installs the
 20-club eligibility and observed-candidate manifests, and enables/disables the
 refresh timer during bootstrap. The legacy daily inventory timer is disabled.
+`radar_refresh_cadence` (default `"weekly"`) can be set to `"daily"` to refresh every day at
+07:10 Europe/Madrid instead; see
+[switching between weekly and daily](../../docs/scraping/radar-operations.md#switching-between-weekly-and-daily)
+before enabling it.
 
 The refresh service runs the guarded `weekly` CLI, including catalog refresh,
 discovery accounting, approved-profile acquisition, validation and publication.

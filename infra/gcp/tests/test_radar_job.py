@@ -11,7 +11,7 @@ import pytest
 SCRIPT = Path(__file__).resolve().parents[1] / "templates/radar-sync.sh"
 
 
-def job(tmp_path, *, enabled=True, fail="", lock=False):
+def job(tmp_path, *, enabled=True, fail="", lock=False, cadence=None):
     """Build an isolated host with command doubles; no live operations can run."""
     binary = tmp_path / "bin"
     binary.mkdir()
@@ -40,6 +40,7 @@ def job(tmp_path, *, enabled=True, fail="", lock=False):
         f"RADAR_DATA_DIR={data}\nRADAR_REVIEW_DIR={review}\n"
         'RADAR_TEAM_IDS="4 15"\n'
         "RADAR_IMPORTS_FILE=/data/radar-review/imports.json\n"
+        + (f"RADAR_REFRESH_CADENCE={cadence}\n" if cadence else "")
     )
     env = dict(
         os.environ,
@@ -63,13 +64,22 @@ def test_job_refresh_uses_guarded_discovery_before_any_network_stage(tmp_path):
     commands = log.read_text().splitlines()
     assert len(commands) == 2
     assert " weekly " in commands[0]
-    assert "--team-id 4 --team-id 15 --weekday wed" in commands[0]
+    assert "--team-id 4 --team-id 15 --cadence weekly --weekday wed" in commands[0]
     assert "--eligibility /data/radar-config/eligibility.json" in commands[0]
     assert "--observations /data/radar-config/observations.json" in commands[0]
     assert "--imports /data/radar-review/imports.json" in commands[0]
     assert " report " in commands[1]
     assert all("--rm --no-deps -T radar-job" in line for line in commands)
     assert not any(f" {stage} " in commands[0] for stage in ("inventory", "fetch", "publish"))
+
+
+def test_job_refresh_daily_cadence_is_passed_to_the_guarded_command(tmp_path):
+    env, log = job(tmp_path, cadence="daily")
+    result = subprocess.run(["bash", str(SCRIPT), "refresh"], env=env, capture_output=True)
+    assert result.returncode == 0, result.stderr
+    first = log.read_text().splitlines()[0]
+    assert " weekly " in first  # the CLI subcommand keeps its name
+    assert "--cadence daily" in first
 
 
 def test_job_refresh_without_imports_uses_datamb_adapter(tmp_path):
@@ -110,6 +120,14 @@ def test_job_failed_stage_stops_host_pipeline(tmp_path, mode, stage):
     assert result.returncode == 17
     assert " report " not in log.read_text()
     assert " publish " not in log.read_text()
+
+
+def test_job_unknown_cadence_fails_before_any_command(tmp_path):
+    env, log = job(tmp_path, cadence="hourly")
+    result = subprocess.run(["bash", str(SCRIPT), "refresh"], env=env, capture_output=True)
+    assert result.returncode == 2
+    assert b"RADAR_REFRESH_CADENCE" in result.stderr
+    assert not log.exists()
 
 
 def test_job_held_host_lock_prevents_network_or_publication(tmp_path):

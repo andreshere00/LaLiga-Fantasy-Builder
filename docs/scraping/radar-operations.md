@@ -205,6 +205,24 @@ and images. Verify the next trigger is Wednesday in Europe/Madrid. Do not start
 `fantasybuilder-radar@refresh.service` merely as a smoke check: on Wednesday it
 can consume the weekly slot and perform acquisition.
 
+### Switching between weekly and daily
+
+`radar_refresh_cadence` (Terraform, default `"weekly"`) selects the rhythm: weekly runs
+on Wednesday at 07:10 Europe/Madrid, `"daily"` every day at 07:10. Both keep up to ten
+minutes of randomized delay, `Persistent=false` and the durable attempt slot, so a failed
+run is never retried the same week or day. Daily refreshes about 330 DataMB profiles each
+day at one request every five seconds (roughly 30 to 35 minutes), so stage it:
+
+1. Run weekly for at least two Wednesdays. After each run check `report` and the journal for
+   `source_unavailable`, `403`, `429` and `cached_stale` counts. Any of them means stay weekly.
+2. Set `radar_refresh_cadence = "daily"`, review and apply Terraform, then run the bootstrap
+   and deploy commands above so the new timer and `radar.env` reach the VM.
+3. Confirm `systemctl list-timers --all fantasybuilder-radar-refresh.timer` shows the next
+   trigger tomorrow at 07:10 Madrid, and `grep REFRESH_CADENCE /etc/fantasybuilder/radar.env`
+   shows `daily`. Do not start the service by hand to test: it would consume today's slot.
+4. To go back, set `"weekly"` (or remove the line) and repeat the apply and bootstrap.
+   Existing releases and the attempt state stay valid in both directions.
+
 ## Monitoring and rollback
 
 Inspect `journalctl -u 'fantasybuilder-radar@*'`, timer last-run state and the JSON

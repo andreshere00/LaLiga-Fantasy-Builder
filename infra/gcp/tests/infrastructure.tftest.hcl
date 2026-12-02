@@ -85,11 +85,33 @@ run "weekly_discovery_is_enabled_by_default_and_scoped" {
     condition = (
       strcontains(local.assets["/etc/systemd/system/fantasybuilder-radar-refresh.timer"].content, "OnCalendar=Wed *-*-* 07:10:00 Europe/Madrid") &&
       strcontains(local.assets["/etc/systemd/system/fantasybuilder-radar-refresh.timer"].content, "Persistent=false") &&
+      strcontains(local.assets["/etc/fantasybuilder/radar.env"].content, "RADAR_REFRESH_CADENCE=weekly") &&
       strcontains(google_compute_instance.app.metadata["startup-script"], "systemctl disable --now fantasybuilder-radar-inventory.timer") &&
       length(google_compute_instance.app.metadata["startup-script"]) < 262144
     )
     error_message = "Discovery must remain weekly, skip missed days, disable legacy daily runs, and fit VM metadata."
   }
+}
+
+run "daily_cadence_is_an_explicit_choice_and_changes_only_the_schedule" {
+  command = plan
+  variables { radar_refresh_cadence = "daily" }
+  assert {
+    condition = (
+      strcontains(local.assets["/etc/fantasybuilder/radar.env"].content, "RADAR_REFRESH_CADENCE=daily") &&
+      strcontains(local.assets["/etc/systemd/system/fantasybuilder-radar-refresh.timer"].content, "OnCalendar=*-*-* 07:10:00 Europe/Madrid") &&
+      !strcontains(local.assets["/etc/systemd/system/fantasybuilder-radar-refresh.timer"].content, "Wed") &&
+      strcontains(local.assets["/etc/systemd/system/fantasybuilder-radar-refresh.timer"].content, "Persistent=false") &&
+      strcontains(google_compute_instance.app.metadata["startup-script"], "systemctl enable --now fantasybuilder-radar-refresh.timer")
+    )
+    error_message = "A daily cadence must schedule every day at 07:10 Madrid, never catch up, and keep the timer enabled."
+  }
+}
+
+run "reject_unknown_radar_cadence" {
+  command = plan
+  variables { radar_refresh_cadence = "hourly" }
+  expect_failures = [var.radar_refresh_cadence]
 }
 
 run "discovery_disabled_stops_the_timer" {

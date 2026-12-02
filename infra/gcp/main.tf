@@ -1,7 +1,9 @@
 locals {
+  radar_on_calendar = var.radar_refresh_cadence == "daily" ? "*-*-* 07:10:00 Europe/Madrid" : "Wed *-*-* 07:10:00 Europe/Madrid"
   radar_policy = jsondecode(file("${path.module}/../../backend/api/data/radar-laliga-2026-27-eligibility.json"))
   radar_config = <<-ENV
     RADAR_JOB_ENABLED=${var.radar_discovery_enabled}
+    RADAR_REFRESH_CADENCE=${var.radar_refresh_cadence}
     RADAR_SEASON=${local.radar_policy.season}
     RADAR_MINIMUM_CATALOG_COUNT=750
     RADAR_DATA_DIR=/var/lib/fantasybuilder/radar
@@ -49,10 +51,17 @@ locals {
     }, {
     for name in [
       "fantasybuilder.service", "fantasybuilder-backup.service", "fantasybuilder-backup.timer",
-      "fantasybuilder-radar@.service",
-      "fantasybuilder-radar-refresh.timer"
+      "fantasybuilder-radar@.service"
     ] :
     "/etc/systemd/system/${name}" => { mode = "0644", content = file("${path.module}/templates/${name}") }
+    }, {
+    "/etc/systemd/system/fantasybuilder-radar-refresh.timer" = {
+      mode = "0644"
+      content = templatefile("${path.module}/templates/fantasybuilder-radar-refresh.timer.tftpl", {
+        cadence     = var.radar_refresh_cadence
+        on_calendar = local.radar_on_calendar
+      })
+    }
   })
 }
 
