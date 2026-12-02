@@ -108,6 +108,13 @@ entry, not a claim that every optional provider or deployment gate is complete.
 - Sign-in, registration and account pages no longer show library or upstream error text; they
   show translated, actionable messages instead.
 
+### Player radar
+
+- The guarded refresh job takes `--cadence daily` besides the default `weekly`. A daily run
+  claims one Madrid calendar day, runs on any weekday and ignores `--weekday`; a failed or
+  interrupted run still consumes its slot, so DataMB is never retried the same day. A daily
+  run refetches profiles saved less than a day earlier instead of skipping them.
+
 ### Identity
 
 - Add `uv run poe seed-dev-user`, which creates or resets a verified mock user for local

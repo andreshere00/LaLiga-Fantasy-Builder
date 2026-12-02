@@ -164,7 +164,7 @@ async def fetch_tasks(
     scraper: ScrapingClient,
     *,
     imports: RadarStore | None = None,
-    refresh_days: int = 7,
+    refresh_days: float = 7,
     now: datetime | None = None,
 ) -> dict[str, int]:
     """Checkpoint each bounded sequential attempt; retain valid data on transient errors.

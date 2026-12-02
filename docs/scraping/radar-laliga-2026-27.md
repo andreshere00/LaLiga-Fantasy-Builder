@@ -94,6 +94,14 @@ The weekly timer runs **Wednesday 07:10 Europe/Madrid** with up to ten minutes
 of jitter. It runs the guarded `weekly` CLI with all 20 policy club IDs,
 the eligibility policy and observed candidate manifest mounted read-only.
 
+`weekly --cadence daily` replaces the weekly rhythm with one attempt per Madrid calendar
+day on any weekday (`--weekday` is then ignored). The slot works the same way: it is claimed
+before any catalog or provider access and a failed run consumes it. A daily run refetches
+profiles saved more than 18 hours earlier and the DataMB adapter keeps its in-memory cache
+for 12 hours, so each day's run asks DataMB for current values. That is roughly 330 profile
+requests a day at one request every five seconds; check the `report` output after the first
+runs for `429`/`403` counts before leaving a daily timer in place.
+
 For an offline local check, use `bash scripts/radar-weekly-local.sh --check`.
 Outside Wednesday or after an attempt in the same Madrid ISO week, the CLI makes
 no catalog or provider calls. A failed/interrupted attempt consumes that week's

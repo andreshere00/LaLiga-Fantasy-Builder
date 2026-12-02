@@ -1,23 +1,31 @@
-"""Weekly radar orchestration; independent of CLI parsing and provider construction."""
+"""Scheduled radar orchestration; independent of CLI parsing and provider construction."""
 
 from collections.abc import Awaitable, Callable
 from dataclasses import dataclass
 from pathlib import Path
-from typing import Any
+from typing import Any, Literal
 
 from fantasy_api.radar.audits import SupplyAudits
 from fantasy_api.radar.catalog import CatalogInventory, build_inventory
-from fantasy_api.radar.discovery import DiscoveryManifest, discovery_report, weekly_slot
+from fantasy_api.radar.discovery import (
+    DiscoveryManifest,
+    daily_slot,
+    discovery_report,
+    weekly_slot,
+)
 from fantasy_api.radar.eligibility import RadarEligibility, filter_publication
 from fantasy_api.radar.files import atomic_json, read_json
 from fantasy_api.radar.registry import IdentityRegistry
 from fantasy_api.radar.releases import publish_release, publisher_lock
 from fantasy_api.services.radar_sync import IngestionTask, compile_dataset, plan_tasks
 
+# A daily run must refetch what the previous day's run fetched a few minutes later.
+DAILY_REFRESH_DAYS = 0.75
+
 
 @dataclass(frozen=True)
 class WeeklyOptions:
-    """Paths, scope and freshness policy for one weekly attempt."""
+    """Paths, scope and freshness policy for one scheduled attempt (weekly or daily)."""
 
     work_dir: Path
     root: Path
@@ -28,6 +36,7 @@ class WeeklyOptions:
     eligibility: Path | None
     team_id: list[str]
     weekday: str
+    cadence: Literal["weekly", "daily"]
     check: bool
     stale_days: int
     maximum_days: int
@@ -39,19 +48,36 @@ async def run_weekly(
     catalog_loader: Callable[[], Awaitable[Any]],
     fetcher: Callable[[list[IngestionTask]], Awaitable[dict[str, int]]],
 ) -> dict:
-    """Claim the weekly slot before acquiring or publishing any observations."""
+    """Claim the attempt's slot before acquiring or publishing any observations.
+
+    Weekly runs own one Madrid ISO week on the configured weekday. Daily runs own one Madrid
+    calendar day. A failed or interrupted run consumes its slot; there is no same-slot retry.
+    """
     if args.stale_days >= args.maximum_days:
         raise ValueError("stale threshold must precede maximum age")
-    week, allowed = weekly_slot(args.weekday)
+    # ``week`` keeps its legacy state key; daily runs store the Madrid date (never a week id).
+    week, allowed = daily_slot() if args.cadence == "daily" else weekly_slot(args.weekday)
     state_path = args.work_dir / "weekly-attempt.json"
     with publisher_lock(args.work_dir / "weekly-lock"):
         state = read_json(state_path) if state_path.exists() else {}
         due = allowed and state.get("week") != week
         if args.check or not due:
-            return {"due": due, "week": week, "weekday": args.weekday, "previous": state}
+            return {
+                "due": due,
+                "week": week,
+                "cadence": args.cadence,
+                "weekday": args.weekday,
+                "previous": state,
+            }
         # Claim before network access: even a failed run cannot cause repeated weekly downloads.
         atomic_json(
-            state_path, {"week": week, "status": "started", "team_ids": sorted(set(args.team_id))}
+            state_path,
+            {
+                "week": week,
+                "cadence": args.cadence,
+                "status": "started",
+                "team_ids": sorted(set(args.team_id)),
+            },
         )
         previous = CatalogInventory.model_validate(read_json(args.work_dir / "catalog.json"))
         payload = await catalog_loader()
@@ -102,6 +128,7 @@ async def run_weekly(
         failed = _fetch_failed(counts)
         result = {
             "week": week,
+            "cadence": args.cadence,
             "status": "partial" if failed else "complete",
             "release_id": release,
             "fetch": counts,

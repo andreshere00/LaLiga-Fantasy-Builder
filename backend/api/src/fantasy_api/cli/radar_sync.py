@@ -27,7 +27,7 @@ from fantasy_api.radar.releases import (
     rollback_release,
 )
 from fantasy_api.schemas.player_radar import DataMBPlayer, RadarQuery, RadarStore
-from fantasy_api.services.radar_jobs import _fetch_failed
+from fantasy_api.services.radar_jobs import DAILY_REFRESH_DAYS, _fetch_failed
 from fantasy_api.services.radar_sync import compile_dataset, fetch_tasks, plan_tasks
 
 
@@ -90,6 +90,12 @@ def _parser() -> argparse.ArgumentParser:
                 choices=("mon", "tue", "wed", "thu", "fri", "sat", "sun"),
                 default="wed",
             )
+            job.add_argument(
+                "--cadence",
+                choices=("weekly", "daily"),
+                default="weekly",
+                help="One attempt per Madrid ISO week on --weekday, or one per Madrid day",
+            )
             job.add_argument("--check", action="store_true")
         if command in ("fetch", "weekly"):
             job.add_argument("--imports", type=Path)
@@ -123,8 +129,13 @@ async def _fetch(args: argparse.Namespace, tasks: list) -> dict[str, int]:
     )
     try:
         imports = RadarStore.model_validate(read_json(args.imports)) if args.imports else None
+        refresh_days = (
+            DAILY_REFRESH_DAYS
+            if getattr(args, "cadence", "weekly") == "daily"
+            else args.refresh_days
+        )
         return await fetch_tasks(
-            tasks, args.work_dir, scraper, imports=imports, refresh_days=args.refresh_days
+            tasks, args.work_dir, scraper, imports=imports, refresh_days=refresh_days
         )
     finally:
         await scraper.aclose()

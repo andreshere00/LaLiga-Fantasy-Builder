@@ -85,6 +85,12 @@ def discovery_report(
     }
 
 
+def daily_slot(*, now: datetime | None = None) -> tuple[str, bool]:
+    """Return the Madrid calendar day; every day is an extraction day."""
+    local = (now or datetime.now(UTC)).astimezone(ZoneInfo("Europe/Madrid"))
+    return local.date().isoformat(), True
+
+
 def weekly_slot(
     weekday: Literal["mon", "tue", "wed", "thu", "fri", "sat", "sun"],
     *,
