@@ -6,6 +6,25 @@ entry, not a claim that every optional provider or deployment gate is complete.
 
 ## [Unreleased]
 
+### Player radar
+
+- The guarded refresh job takes `--cadence daily` besides the default `weekly`. A daily run
+  claims one Madrid calendar day, runs on any weekday and ignores `--weekday`; a failed or
+  interrupted run still consumes its slot, so DataMB is never retried the same day. A daily
+  run refetches profiles saved less than a day earlier instead of skipping them.
+- The DataMB adapter caches profiles for 12 hours instead of 24, so a daily run whose timer
+  jitter fires a few minutes earlier than the previous day's no longer gets yesterday's
+  numbers back from memory.
+
+### Infrastructure
+
+- `radar_refresh_cadence` (default `weekly`) lets Terraform run the radar refresh daily at
+  07:10 Europe/Madrid. The timer is rendered from a template, `radar.env` carries the choice
+  and `radar-sync.sh` passes it to the CLI; an unknown value fails before any command runs.
+  Weekly stays the default and the runbook stages the switch.
+
+## [0.7.6] - 2026-12-01
+
 ### Frontend
 
 - The Market balance box draws its focus ring on its own edge, so it no longer looks
@@ -44,6 +63,11 @@ entry, not a claim that every optional provider or deployment gate is complete.
   another tap or a tap outside; menus wrapped in help no longer add an empty tab stop.
 - The **Read article** link's accessible name starts with its visible text, followed by the
   headline.
+
+## [0.7.5] - 2026-12-01
+
+### Frontend
+
 - The Auto market sheet splits **Selling** and **Buying** into tabs (each with its active
   rule count, active rules first) and folds finished rules into a collapsed **History**;
   a new `Tabs` primitive wraps Base UI tabs.
@@ -54,6 +78,11 @@ entry, not a claim that every optional provider or deployment gate is complete.
   link, instead of filling the bottom of Overview.
 - Using a builder result over an unsaved draft asks in its own dialog, starting on
   **Keep my draft**, instead of a note at the end of the long results list.
+
+## [0.7.4] - 2026-12-01
+
+### Frontend
+
 - Teams sections with no data for a club keep their heading and say no information is
   available yet, instead of leaving a blank gap where section links land.
 - When the market fails to load, a **Retry** button sits next to the error instead of
@@ -68,6 +97,11 @@ entry, not a claim that every optional provider or deployment gate is complete.
   stays inside the page area and clears when you open another section.
 - When the LaLiga connection check fails, the gate offers **Log out** next to **Retry**, as
   its message already promised.
+
+## [0.7.3] - 2026-12-01
+
+### Frontend
+
 - Toasts show a ✓ or ! icon and error toasts are announced as errors; lost matches on the
   player page use the failure colour instead of the primary coral.
 - Current page and pressed range buttons share one selection style (dark border and
@@ -83,6 +117,11 @@ entry, not a claim that every optional provider or deployment gate is complete.
   apart from **Put on the market** in sale steps.
 - Starter likelihood on Teams uses the same colours as the Lineup tile (green when likely,
   red when unlikely); it was red for likely starters.
+
+## [0.7.2] - 2026-12-01
+
+### Frontend
+
 - Cancelling a bid now asks for confirmation (**Cancel bid** / **Keep bid**) from every row menu
   and from My bids, and the success toast says "Bid cancelled" instead of "Bid updated".
 - Bid dialogs show your balance and the listing's time left; the release-clause dialog shows
@@ -108,15 +147,7 @@ entry, not a claim that every optional provider or deployment gate is complete.
 - Sign-in, registration and account pages no longer show library or upstream error text; they
   show translated, actionable messages instead.
 
-### Player radar
-
-- The guarded refresh job takes `--cadence daily` besides the default `weekly`. A daily run
-  claims one Madrid calendar day, runs on any weekday and ignores `--weekday`; a failed or
-  interrupted run still consumes its slot, so DataMB is never retried the same day. A daily
-  run refetches profiles saved less than a day earlier instead of skipping them.
-- The DataMB adapter caches profiles for 12 hours instead of 24, so a daily run whose timer
-  jitter fires a few minutes earlier than the previous day's no longer gets yesterday's
-  numbers back from memory.
+## [0.7.1] - 2026-11-27
 
 ### Identity
 
@@ -132,10 +163,6 @@ entry, not a claim that every optional provider or deployment gate is complete.
   file, Secret Manager payload, consuming services and provider console, with a test that
   keeps it aligned with the example and local dotenv templates and rejects credential-like
   values. It holds no secret values.
-- `radar_refresh_cadence` (default `weekly`) lets Terraform run the radar refresh daily at
-  07:10 Europe/Madrid. The timer is rendered from a template, `radar.env` carries the choice
-  and `radar-sync.sh` passes it to the CLI; an unknown value fails before any command runs.
-  Weekly stays the default and the runbook stages the switch.
 
 ## [0.7.0] - 2026-11-24
 
