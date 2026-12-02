@@ -12,6 +12,8 @@ from fantasy_scraping.scraper.http_client import ScrapingHttpClient
 from fantasy_scraping.scraper.settings import ScraperSettings
 
 ORIGIN = "https://datamb.football"
+# Shorter than a day so a daily refresh, even when its timer jitter runs earlier, refetches.
+CACHE_TTL_SECONDS = 12 * 3600
 
 
 def allowed_url(url: str) -> str:
@@ -32,7 +34,7 @@ def allowed_url(url: str) -> str:
 
 
 class DataMBScraper:
-    """Download one reviewed profile at a time, caching at most 256 daily snapshots."""
+    """Download one reviewed profile at a time, caching at most 256 snapshots for 12 hours."""
 
     def __init__(self, client: ScrapingHttpClient) -> None:
         self._client = client
@@ -44,7 +46,7 @@ class DataMBScraper:
         key = (profile_key, season)
         async with self._lock:
             row = self._cache.get(key)
-            if row and (datetime.now(UTC) - row.fetched_at).total_seconds() < 86400:
+            if row and (datetime.now(UTC) - row.fetched_at).total_seconds() < CACHE_TTL_SECONDS:
                 self._cache.move_to_end(key)
                 return row
             try:

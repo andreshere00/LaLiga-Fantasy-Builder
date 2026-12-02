@@ -114,6 +114,9 @@ entry, not a claim that every optional provider or deployment gate is complete.
   claims one Madrid calendar day, runs on any weekday and ignores `--weekday`; a failed or
   interrupted run still consumes its slot, so DataMB is never retried the same day. A daily
   run refetches profiles saved less than a day earlier instead of skipping them.
+- The DataMB adapter caches profiles for 12 hours instead of 24, so a daily run whose timer
+  jitter fires a few minutes earlier than the previous day's no longer gets yesterday's
+  numbers back from memory.
 
 ### Identity
 

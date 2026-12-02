@@ -221,6 +221,31 @@ def test_parse_player_percentile_fraction_not_reinterpreted_as_percentage():
     assert record.percentiles[0] == pytest.approx(0.7)
 
 
+@pytest.mark.parametrize(("age_hours", "requests"), [(11, 0), (13, 1)])
+def test_get_player_cache_expires_within_a_day_so_daily_refreshes_refetch(age_hours, requests):
+    from datetime import timedelta
+    from types import SimpleNamespace
+
+    calls = []
+
+    class Client:
+        async def get(self, url):
+            calls.append(url)
+            return SimpleNamespace(text=player_html())
+
+    async def run():
+        service = DataMBScraper(Client())
+        saved = parse_player(
+            player_html(), "2026-27", datetime.now(UTC) - timedelta(hours=age_hours)
+        )
+        service._cache[("Pedri_Midfielder_stats", "2026-27")] = saved
+        record = await service.get_player("Pedri_Midfielder_stats", "2026-27")
+        assert (record is saved) == (requests == 0)
+
+    asyncio.run(run())
+    assert len(calls) == requests
+
+
 def test_get_player_failed_refresh_retains_old_snapshot_with_explicit_stale():
     from datetime import timedelta
 
