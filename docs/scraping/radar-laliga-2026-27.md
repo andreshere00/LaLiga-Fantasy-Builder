@@ -1,6 +1,6 @@
 # LaLiga 2026/27 radar selection and weekly discovery
 
-Updated 2026-11-03. Scope: all 20 participating clubs in LaLiga 2026/27.
+Updated 2026-12-03. Scope: all 20 participating clubs in LaLiga 2026/27.
 
 ## Selection contract
 
@@ -10,9 +10,10 @@ Only publish a current player radar when all of these are established:
   Fantasy roster, excluding records explicitly marked `out_of_league` and coaches.
 - The source observation explicitly says **2026-27**, **La Liga**, and a reviewed
   club name matching that Fantasy club for the period.
-- That observation records verified league minutes, **without a minimum-minute cutoff**.
-  Do not sum cups, European matches, other leagues or older seasons. The prior
-  300-minute selection was removed on request; unknown minutes remain unknown.
+- That observation records at least **300 verified league minutes**; players below
+  the cutoff have no radar. Do not sum cups, European matches, other leagues or older
+  seasons. The minutes are the source's, which can differ from the Fantasy weekly
+  totals; unknown minutes remain unknown.
 - Source role, all seven labels and values match an approved source audit.
 
 The 20 club IDs were verified against the public first-matchweek calendar, with
@@ -119,7 +120,24 @@ failures, exact metrics, identity review, immutable releases and rollback.
 The current API wire contract is unchanged; eligibility is an operational
 publication policy, not a caller-supplied player or identity filter.
 
-## Current result
+## Local publication on 2026-12-03
+
+With the 300-minute policy, the local release serves **336 players / 341 role
+snapshots**. Of 340 catalog players with 300 or more minutes in the Fantasy weekly
+feed, **333 have a radar**. Three more qualify on DataMB minutes only (Fantasy totals
+240 to 286). Seven have no usable DataMB page: Guevara, Isi, Costa, Raba, Héctor Fort
+and Vargas returned no matching site-search result, and the observed Álvaro Carreras
+link returned HTTP 404.
+
+The added pages were read from the rendered DataMB club pages and site search. Each
+was approved only when the source reported La Liga and the player's Fantasy club.
+Where the source role differs from the Fantasy position, the local registry records
+the reason.
+
+A player who crosses 300 minutes later, and is not yet in the review registry, gets
+no radar until an identity is added; the scheduled job does not discover pages.
+
+## Previous result
 
 The following counts describe the local publication verified on 2026-11-03,
 not a live coverage guarantee. Use `report` for the current release. Unresolved

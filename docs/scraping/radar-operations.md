@@ -1,7 +1,7 @@
 # Player radar ingestion and publication
 
-Updated 2026-11-03. The active local recurrence covers all 20 clubs in
-LaLiga 2026/27 without a minimum-minute cutoff. See the
+Updated 2026-12-03. The active local recurrence covers all 20 clubs in
+LaLiga 2026/27, for players with at least 300 league minutes. See the
 [league-wide selection and discovery runbook](radar-laliga-2026-27.md) for coverage
 and the Wednesday weekly gate. Production deployment is separate from local
 publication; current Terraform enables the weekly VM timer by default unless

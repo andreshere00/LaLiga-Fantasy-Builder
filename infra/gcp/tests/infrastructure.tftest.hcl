@@ -75,7 +75,7 @@ run "weekly_discovery_is_enabled_by_default_and_scoped" {
       strcontains(local.assets["/etc/fantasybuilder/radar.env"].content, "RADAR_JOB_ENABLED=true") &&
       length(local.radar_policy.clubs) == 20 &&
       local.radar_policy.season == "2026-27" &&
-      local.radar_policy.minimum_minutes == 0 &&
+      local.radar_policy.minimum_minutes == 300 &&
       strcontains(google_compute_instance.app.metadata["startup-script"], "systemctl enable --now fantasybuilder-radar-refresh.timer") &&
       !strcontains(google_compute_instance.app.metadata["startup-script"], "systemctl disable --now fantasybuilder-radar-refresh.timer")
     )

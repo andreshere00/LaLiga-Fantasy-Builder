@@ -8,6 +8,8 @@ entry, not a claim that every optional provider or deployment gate is complete.
 
 ### Player radar
 
+- The LaLiga 2026/27 eligibility policy requires 300 league minutes again: players below
+  that, as reported by the radar source, are not published.
 - The guarded refresh job takes `--cadence daily` besides the default `weekly`. A daily run
   claims one Madrid calendar day, runs on any weekday and ignores `--weekday`; a failed or
   interrupted run still consumes its slot, so DataMB is never retried the same day. A daily
