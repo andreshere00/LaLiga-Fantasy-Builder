@@ -13,6 +13,9 @@ entry, not a claim that every optional provider or deployment gate is complete.
   them. Existing VMs need a Terraform apply, a startup-script run and a deployment.
 - Terraform disables the project's default service accounts, including the Compute Engine
   one, which the application never used.
+- After a successful deployment, CI disables all but the two newest enabled runtime secret
+  versions, using a custom role that can only list and disable them. Apply Terraform first;
+  until then deployments succeed with a warning.
 
 ## [0.7.7] - 2026-12-03
 

@@ -137,8 +137,8 @@ rm /tmp/fantasybuilder-ci-variables.json
 
 Terraform enables token-exchange APIs, creates the identity pool/provider and
 publisher service account, and grants only repository-level Artifact Registry
-writer access to the publisher account. The separate deployer can read and add
-versions of only the runtime secret, discover Compute resources, use OS Login
+writer access to the publisher account. The separate deployer can read, add, list
+and disable (through a two-permission custom role) versions of only the runtime secret, discover Compute resources, use OS Login
 with sudo on this VM, and connect through instance-scoped IAP on port 22. It can
 act as the attached VM service account as required by OS Login. Consequently,
 the deployment identity is trusted with host administration and can reach the
@@ -159,7 +159,11 @@ preserved byte-for-byte. Payloads are never sourced, printed or uploaded as CI
 artifacts; temporary files and SSH keys are removed on exit.
 
 The job then runs `sudo -n /usr/local/sbin/fantasybuilder-deploy` through IAP and
-checks the public HTTPS page after the helper's Compose health checks. SSH keys
+checks the public HTTPS page after the helper's Compose health checks. It then
+disables, never destroys, all but the two newest enabled versions of the runtime
+secret. A pruning failure only adds a workflow warning. Re-enable a version with
+`gcloud secrets versions enable` if a rollback needs it. The other four secrets are
+not pruned automatically. SSH keys
 expire after 30 minutes. The `development-deployment` concurrency group serializes
 activation without cancelling a running release. Backups and host releases also
 share the existing VM operation lock. Do not upload runtime configuration or run
@@ -256,7 +260,7 @@ done
 The uploader needs permission to add secret versions; the VM has read-only secret
 access. Avoid uploading a second configuration concurrently with a release.
 Disable obsolete versions after verifying a release to control the active-version
-count. An explicit deployment stages the latest payloads into a root-only release
+count; CI does this only for the runtime secret. An explicit deployment stages the latest payloads into a root-only release
 directory and commits the local snapshot after successful startup. Reboots do not
 select newer secret versions. Downloaded files are under `/etc/fantasybuilder`; they are never
 written to instance metadata or command output. Terraform creates the secret

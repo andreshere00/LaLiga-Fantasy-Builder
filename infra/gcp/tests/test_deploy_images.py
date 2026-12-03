@@ -61,6 +61,15 @@ elif [[ "$1 $2 $3" == 'secrets versions add' ]]; then
     fi
   done
   exit "${FAIL_ADD:-0}"
+elif [[ "$1 $2 $3" == 'secrets versions list' ]]; then
+  echo list >> "$CALL_LOG"
+  [[ "$4" == "$GCP_RUNTIME_SECRET" && "$*" == *'--filter=state:ENABLED'* ]] || exit 98
+  printf '%s' "${ENABLED_VERSIONS-}"
+  exit "${FAIL_LIST:-0}"
+elif [[ "$1 $2 $3" == 'secrets versions disable' ]]; then
+  [[ "$*" == *"--secret=$GCP_RUNTIME_SECRET "* ]] || exit 98
+  echo "disable $4" >> "$CALL_LOG"
+  [[ "$4" != "${FAIL_DISABLE:-}" ]] || exit 1
 else
   exit 99
 fi
@@ -87,6 +96,7 @@ fi
             "GCP_DEPLOY_INSTANCE": "fantasybuilder",
             "GCP_RUNTIME_SECRET": "fantasybuilder-runtime-env",
             "DEPLOY_URL": "https://example.com",
+            "ENABLED_VERSIONS": "",
         }
 
     def deploy(self, **overrides: str) -> subprocess.CompletedProcess:
@@ -107,7 +117,8 @@ fi
         result = self.deploy()
         self.assertEqual(result.returncode, 0, result.stderr)
         self.assertEqual(
-            self.log.read_text().splitlines(), ["preflight", "access", "add", "deploy", "health"]
+            self.log.read_text().splitlines(),
+            ["preflight", "access", "add", "deploy", "health", "list"],
         )
         uploaded = (self.folder / "uploaded.env").read_bytes()
         self.assertTrue(uploaded.startswith(b'# Keep exact bytes\r\nPASSWORD="private-$value"\r\n'))
@@ -115,7 +126,43 @@ fi
         self.assertEqual(uploaded.count(b"@sha256:"), 5)
         self.assertNotIn("private-$value", result.stdout + result.stderr)
 
+    def test_deploy_old_versions_disables_all_but_two_newest_after_health(self) -> None:
+        """Versions are ordered numerically, whatever order the listing returns."""
+        result = self.deploy(ENABLED_VERSIONS="9\n11\n2\n10\n")
+        self.assertEqual(result.returncode, 0, result.stderr)
+        self.assertEqual(
+            self.log.read_text().splitlines()[4:], ["health", "list", "disable 9", "disable 2"]
+        )
+        self.assertNotIn("::warning::", result.stdout)
+
+    def test_deploy_two_enabled_versions_disables_nothing(self) -> None:
+        """The current and previous configuration always stay usable."""
+        result = self.deploy(ENABLED_VERSIONS="4\n3\n")
+        self.assertEqual(result.returncode, 0, result.stderr)
+        self.assertNotIn("disable", self.log.read_text())
+
     # ---- Error paths ---- #
+
+    def test_deploy_list_failure_warns_without_failing_release(self) -> None:
+        """A missing pruning permission must not mark a healthy deployment as failed."""
+        result = self.deploy(FAIL_LIST="1", ENABLED_VERSIONS="3\n2\n1\n")
+        self.assertEqual(result.returncode, 0, result.stderr)
+        self.assertIn("::warning::", result.stdout)
+        self.assertNotIn("disable", self.log.read_text())
+
+    def test_deploy_disable_failure_continues_and_warns(self) -> None:
+        """One stuck version must not keep the others enabled or fail the release."""
+        result = self.deploy(FAIL_DISABLE="2", ENABLED_VERSIONS="4\n3\n2\n1\n")
+        self.assertEqual(result.returncode, 0, result.stderr)
+        self.assertIn("::warning::", result.stdout)
+        self.assertEqual(self.log.read_text().splitlines()[-2:], ["disable 2", "disable 1"])
+
+    def test_deploy_unexpected_listing_disables_nothing(self) -> None:
+        """Unrecognised output cannot be turned into version numbers to disable."""
+        result = self.deploy(ENABLED_VERSIONS="5\n4\n3\nprojects/x/versions/1\n")
+        self.assertEqual(result.returncode, 0, result.stderr)
+        self.assertIn("::warning::", result.stdout)
+        self.assertNotIn("disable", self.log.read_text())
 
     def test_deploy_cloud_failures_stop_subsequent_steps(self) -> None:
         """SSH, upload, startup and HTTPS failures must fail the job without retries."""

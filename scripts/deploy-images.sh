@@ -40,4 +40,26 @@ gcloud secrets versions add "$GCP_RUNTIME_SECRET" --project="$GCP_PROJECT_ID" \
 gcloud "${ssh_args[@]}" --command='sudo -n /usr/local/sbin/fantasybuilder-deploy'
 curl --fail --silent --show-error --retry 5 --retry-delay 5 --max-time 30 \
   --output /dev/null "$DEPLOY_URL/"
+# Each deployment adds a runtime secret version. Keep the two newest enabled ones and
+# disable (never destroy) the rest. The release is already live, so failures only warn.
+prune_runtime_versions() {
+  local listing version failed=0
+  local -a stale=()
+  listing=$(gcloud secrets versions list "$GCP_RUNTIME_SECRET" --project="$GCP_PROJECT_ID" \
+    --filter='state:ENABLED' --format='value(name.basename())' --quiet) || return 1
+  # Version numbers only grow, so a numeric sort orders them by age.
+  while IFS= read -r version; do
+    [[ -z "$version" ]] && continue
+    [[ "$version" =~ ^[0-9]+$ ]] || return 1
+    stale+=("$version")
+  done < <(printf '%s\n' "$listing" | sort -rn | tail -n +3)
+  for version in ${stale[@]+"${stale[@]}"}; do
+    gcloud secrets versions disable "$version" --secret="$GCP_RUNTIME_SECRET" \
+      --project="$GCP_PROJECT_ID" --quiet || failed=1
+  done
+  return "$failed"
+}
+if ! prune_runtime_versions; then
+  echo '::warning::Deployed, but old runtime secret versions could not be disabled.'
+fi
 echo "Development deployment completed for $GITHUB_SHA."
