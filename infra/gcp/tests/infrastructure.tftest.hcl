@@ -52,6 +52,14 @@ run "private_backends_and_protected_storage" {
   }
 }
 
+run "default_service_accounts_are_disabled" {
+  command = plan
+  assert {
+    condition     = google_project_default_service_accounts.compute.action == "DISABLE" && google_project_default_service_accounts.compute.project == var.project_id
+    error_message = "The project's default service accounts must stay disabled."
+  }
+}
+
 run "budget_and_operator_access" {
   command = plan
   variables {

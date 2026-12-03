@@ -25,6 +25,14 @@ does not publish an application with development credentials.
 | Optional operator IAM | OS administrator login, Compute read access, instance-scoped IAP access, and service-account use. |
 | Optional billing budget | Project usage before credits at 50%, 90%, and 100% thresholds. Alerts do not stop spending. |
 
+Terraform also disables the project's default service accounts
+(`google_project_default_service_accounts`), including the Compute Engine one. Nothing in
+this module runs as them. Check that no other workload in the project does before applying.
+The provider selects default accounts itself, so an App Engine default account would be
+disabled too. It acts once and does not detect a later manual re-enable or role grant;
+run the [security check](#security-check) for that. Destroying the resource re-enables the
+accounts without restoring removed roles.
+
 The VM service account can read only this repository and these five secrets and
 create objects only in the backup bucket. It cannot delete or download backups.
 No service-account keys, application secrets, secret payload data sources, or
