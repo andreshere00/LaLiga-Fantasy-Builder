@@ -11,6 +11,29 @@ from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[1]
 
+# Stands in for the metadata server and the Cloud Storage upload API.
+FAKE_CURL = """
+import base64, hashlib, json, os, sys
+
+args = sys.argv[1:]
+url = args[-1]
+with open(os.environ["COMMAND_LOG"], "a") as log:
+    log.write(" ".join(args) + "\\n")
+if "metadata.google.internal" in url:
+    print(json.dumps({"access_token": "fixture-token"}))
+    sys.exit(0)
+if "Bearer fixture-token" not in sys.stdin.read():
+    sys.exit(2)
+if os.environ.get("FAIL_UPLOAD", "never") in url:
+    sys.exit(22)
+with open(args[args.index("--upload-file") + 1], "rb") as source:
+    checksum = base64.b64encode(hashlib.md5(source.read()).digest()).decode()
+if os.environ.get("CORRUPT_UPLOAD"):
+    checksum = "mismatch"
+with open(args[args.index("--output") + 1], "w") as response:
+    json.dump({"md5Hash": checksum}, response)
+"""
+
 # ---- Mocks, fixtures & helpers ---- #
 
 
@@ -102,6 +125,23 @@ class RuntimeTests(unittest.TestCase):
             "esac",
         )
 
+    def backup_commands(self) -> Path:
+        """Install host doubles for a backup run and return the upload request log."""
+        (self.config / "enabled").touch()
+        (self.folder / "uuid").write_text("test-uuid")
+        self.command("flock", "exit 0")
+        self.command("docker", 'printf "dump of %s" "${@: -1}"')
+        fake = self.folder / "fake_curl.py"
+        fake.write_text(FAKE_CURL)
+        self.command("curl", f"exec python3 '{fake}' \"$@\"")
+        return self.log
+
+    def run_backup(self) -> subprocess.CompletedProcess[bytes]:
+        """Run the real backup script against the installed doubles."""
+        return subprocess.run(
+            ["bash", str(self.script("backup"))], env=self.env, capture_output=True
+        )
+
     # ---- Error paths ---- #
 
     def test_fetch_secrets_missing_payload_keeps_previous_configuration(self) -> None:
@@ -181,34 +221,65 @@ class RuntimeTests(unittest.TestCase):
 
     def test_backup_failed_dump_does_not_upload_partial_database(self) -> None:
         """Failed pg_dump output must never become a successful remote backup."""
-        (self.config / "enabled").touch()
-        (self.folder / "uuid").write_text("test-uuid")
-        self.command("flock", "exit 0")
+        requests = self.backup_commands()
         self.command("docker", "printf 'partial dump'; exit 42")
-        marker = self.folder / "uploaded"
-        self.command("gcloud", f"touch '{marker}'")
-        result = subprocess.run(
-            ["bash", str(self.script("backup"))], env=self.env, capture_output=True
-        )
+
+        result = self.run_backup()
+
         self.assertEqual(result.returncode, 42)
-        self.assertFalse(marker.exists())
+        self.assertFalse(requests.exists())
         self.assertFalse([path for path in self.folder.glob("backup.*") if path.is_dir()])
 
     def test_backup_second_dump_failure_uploads_neither_database(self) -> None:
-        """Both local dumps must finish before any part of the pair is uploaded."""
-        (self.config / "enabled").touch()
-        (self.folder / "uuid").write_text("test-uuid")
-        self.command("flock", "exit 0")
+        """All local dumps must finish before any part of the set is uploaded."""
+        requests = self.backup_commands()
         self.command("docker", 'case "$*" in *fantasy_auth*) exit 42 ;; esac; printf "dump"')
-        marker = self.folder / "uploaded"
-        self.command("gcloud", f"touch '{marker}'")
-        result = subprocess.run(
-            ["bash", str(self.script("backup"))], env=self.env, capture_output=True
-        )
+
+        result = self.run_backup()
+
         self.assertEqual(result.returncode, 42)
-        self.assertFalse(marker.exists())
+        self.assertFalse(requests.exists())
+
+    def test_backup_rejected_upload_withholds_the_completion_manifest(self) -> None:
+        """A set with a missing database must never be marked complete."""
+        requests = self.backup_commands()
+        self.env["FAIL_UPLOAD"] = "fantasy_auth.dump"
+
+        result = self.run_backup()
+
+        self.assertEqual(result.returncode, 22)
+        self.assertNotIn("manifest.json", requests.read_text())
+
+    def test_backup_checksum_mismatch_withholds_the_completion_manifest(self) -> None:
+        """A stored object that differs from the local dump is not a backup."""
+        requests = self.backup_commands()
+        self.env["CORRUPT_UPLOAD"] = "1"
+
+        result = self.run_backup()
+
+        self.assertNotEqual(result.returncode, 0)
+        self.assertIn(b"checksum does not match", result.stderr)
+        self.assertNotIn("manifest.json", requests.read_text())
 
     # ---- Happy path ---- #
+
+    def test_backup_complete_set_uploads_with_create_only_requests(self) -> None:
+        """Every database precedes the manifest and the token stays off the command line."""
+        requests = self.backup_commands()
+
+        result = self.run_backup()
+
+        self.assertEqual(result.returncode, 0, result.stderr.decode())
+        log = requests.read_text()
+        self.assertNotIn("fixture-token", log)
+        uploads = [line for line in log.splitlines() if "--upload-file" in line]
+        self.assertTrue(all("--request POST" in line for line in uploads))
+        self.assertTrue(all("ifGenerationMatch=0" in line for line in uploads))
+        names = [line.rsplit("%2F", 1)[1] for line in uploads]
+        self.assertEqual(
+            names,
+            ["fantasy_identity.dump", "fantasy_auth.dump", "fantasy_app.dump", "manifest.json"],
+        )
 
     def test_release_healthy_candidate_commits_private_configuration(self) -> None:
         """Only a healthy release becomes the all-files configuration snapshot."""
@@ -308,9 +379,7 @@ class RuntimeTests(unittest.TestCase):
         for name, service in services.items():
             holds_write_token = "AUTO_MARKET_SERVICE_TOKEN" in service.get("environment", {})
             self.assertEqual(holds_write_token, name in {"auth", "auto-market-worker"}, name)
-        self.assertEqual(
-            services["auto-market-worker"]["command"], ["fantasy-auto-market-worker"]
-        )
+        self.assertEqual(services["auto-market-worker"]["command"], ["fantasy-auto-market-worker"])
         self.assertEqual(
             services["identity"]["environment"]["BETTER_AUTH_URL"], "https://example.com"
         )

@@ -390,7 +390,11 @@ downtime. Backups and deployments share an operation lock. All three local datab
 dumps must succeed before uploads begin. Each backup consists of three uniquely
 named `pg_dump --format=custom` objects and a `manifest.json` completion marker,
 uploaded last. Only prefixes containing that marker are complete backup sets;
-an interrupted upload may leave incomplete objects without a marker. Role definitions
+an interrupted upload may leave incomplete objects without a marker. The VM can only
+create objects, so the script calls the Cloud Storage upload API directly (never
+overwriting) and compares the returned MD5 with the local file; `gcloud storage cp`
+also needs read access and fails with `storage.objects.get`. Do not grant the VM read
+access to the bucket. Role definitions
 and vault/identity secrets are not stored with database dumps. Keep the secrets
 recoverable independently and verify all three uploads regularly; this template does
 not provision an external alerting service.

@@ -6,6 +6,13 @@ entry, not a claim that every optional provider or deployment gate is complete.
 
 ## [Unreleased]
 
+### Infrastructure
+
+- Nightly database backups upload again: the GCP VM may only create bucket objects, and
+  `gcloud storage cp` also asked to read them, so every run failed with 403. The backup
+  script now uses the create-only upload API and verifies each stored checksum. Existing
+  VMs get the fix after a Terraform apply and a run of the startup script.
+
 ## [0.7.6] - 2026-12-01
 
 ### Frontend
