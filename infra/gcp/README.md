@@ -495,6 +495,30 @@ updated units/configuration. Schedule OS/Docker updates separately. Source image
 initialize only empty disks; an advancing Debian image family never refreshes a
 populated database disk automatically.
 
+## Security check
+
+[`scripts/gcp-security-check.sh`](../../scripts/gcp-security-check.sh) looks for drift that
+Terraform does not correct. It only lists configuration, changes nothing and never reads a
+secret payload:
+
+```bash
+scripts/gcp-security-check.sh your-existing-project-id
+```
+
+Set `NAME_PREFIX` if you changed `name_prefix`. It exits 1 when:
+
+- a service account holds `roles/editor` or `roles/owner` on the project. The one exception
+  is `roles/editor` on Google's own `<number>@cloudservices.gserviceaccount.com` agent;
+- an enabled ingress firewall rule opens TCP 22 or 3389 to `0.0.0.0/0` or `::/0`;
+- a network named `default` exists;
+- a `<prefix>-*-env` secret has more than two enabled versions. CI prunes only the runtime
+  secret, so disable old versions of the other four by hand after verifying a release.
+
+It exits 2 when a listing fails, so missing permissions never look like a clean project. The
+caller needs to read the project IAM policy, firewall rules, networks, secrets and secret
+versions. The CI deployer cannot; run it as an operator. Grants inherited by a group, grants
+on single resources and firewall policies are not inspected.
+
 ## Validate without deploying
 
 ```bash
@@ -508,6 +532,8 @@ bash -n infra/gcp/templates/release.sh
 bash -n infra/gcp/templates/start.sh
 bash -n infra/gcp/templates/backup.sh
 bash -n infra/gcp/templates/deploy.sh
+bash -n scripts/deploy-images.sh
+bash -n scripts/gcp-security-check.sh
 ```
 
 Terraform tests use a mocked Google provider and create no GCP resources. Runtime
