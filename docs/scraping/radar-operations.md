@@ -176,7 +176,7 @@ available for initial setup.
 The timer runs Wednesday 07:10 Europe/Madrid with up to ten minutes of jitter.
 It invokes `weekly` directly, before any network operation: refresh the catalog,
 account for observed candidates across all 20 clubs, fetch approved identities,
-validate and publish with the current eligibility policy (no minute cutoff).
+validate and publish with the current eligibility policy (300-minute league cutoff).
 Discovery does not automatically approve identities or search blocked sources.
 A durable Madrid ISO-week marker prevents further downloads even after failure;
 do not remove it to retry the same week. Missed runs are not caught up on another

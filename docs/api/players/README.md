@@ -147,10 +147,10 @@ introduced. See [badge sources](../../frontend-club-crest-sources.md).
 ## Role-specific performance radar
 
 The active local 2026/27 dataset covers all current LaLiga clubs and serves only
-reviewed La Liga observations with verified minutes, without a minimum-minute
-cutoff. Inactive/historical catalog entries, other competitions and older seasons are excluded by a
-hash-bound publication policy; unknown minutes are not treated as zero.
-The 26 observations formerly excluded by the 300-minute cutoff are now served.
+reviewed La Liga observations with at least 300 league minutes, as reported by the
+radar source. Players below the cutoff, inactive/historical catalog entries, other
+competitions and older seasons are excluded by a hash-bound publication policy;
+unknown minutes are not treated as zero.
 This selection does not establish a native percentile population or enable comparisons. See the
 [league-wide discovery and weekly runbook](../../scraping/radar-laliga-2026-27.md)
 for coverage, pending identities and the local Wednesday recurrence.
