@@ -364,6 +364,60 @@ database rollback. Stop and inspect sanitized logs before recovery or retrying.
 Restore data only through the reviewed recovery
 procedure, never by deleting the production volume.
 
+### Upgrading an existing installation for the database network
+
+PostgreSQL and Redis now live only on the internal `db` network. Identity, the identity
+migration, Auth, API and both workers join it; the frontend, gateway, scraper and radar job
+do not. Traffic stays unencrypted inside this single host.
+
+The change is in the Compose template, which reaches a running VM only through the
+startup script. `terraform apply` updates instance metadata but executes nothing, and an
+image-only CI activation keeps using the installed file. Plan a short interruption, because
+PostgreSQL, Redis and their clients are recreated. Do not run this while CI is deploying.
+
+1. Take a backup and confirm its `manifest.json` exists:
+
+   ```bash
+   sudo systemctl start fantasybuilder-backup.service
+   ```
+
+2. On your workstation, review the plan (the VM must show an in-place metadata update, never
+   a replacement) and apply it:
+
+   ```bash
+   terraform -chdir=infra/gcp plan -out=deployment.tfplan
+   ```
+
+   ```bash
+   terraform -chdir=infra/gcp apply deployment.tfplan
+   ```
+
+3. On the VM, install the new files by rerunning the startup script:
+
+   ```bash
+   sudo google_metadata_script_runner startup
+   ```
+
+4. Recreate the containers. This loads the latest secret versions and waits for health:
+
+   ```bash
+   sudo /usr/local/sbin/fantasybuilder-deploy
+   ```
+
+5. Verify. The first command lists only PostgreSQL, Redis and their long-running clients.
+   The second must print `isolated`:
+
+   ```bash
+   sudo docker network inspect fantasybuilder_db --format '{{range .Containers}}{{.Name}} {{end}}'
+   ```
+
+   ```bash
+   sudo docker exec fantasybuilder-frontend-1 sh -c 'getent hosts postgres redis || echo isolated'
+   ```
+
+Named volumes keep the PostgreSQL and Caddy data; never add `--volumes` to a Compose
+command while upgrading. To roll back, revert the commit, apply, and repeat steps 3 and 4.
+
 ## Operations and recovery
 
 The bootstrap installs root-owned systemd units and scripts. It does not clone a

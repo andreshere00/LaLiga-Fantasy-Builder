@@ -207,6 +207,61 @@ class RuntimeTests(unittest.TestCase):
             ["bash", str(self.script("backup"))], env=self.env, capture_output=True
         )
 
+    def render_compose(self) -> dict:
+        """Render the real Compose model, radar profile included, with fixture values."""
+        runtime = self.folder / "runtime.env"
+        values = {
+            key: "fixture-only-not-a-real-secret"
+            for key in [
+                "POSTGRES_PASSWORD",
+                "IDENTITY_DB_PASSWORD",
+                "VAULT_DB_PASSWORD",
+                "APP_DB_PASSWORD",
+                "SCOUTING_SERVICE_TOKEN",
+                "AUTO_MARKET_SERVICE_TOKEN",
+                "AUTO_MARKET_DATABASE_URL",
+                "INTERNAL_SERVICE_TOKEN",
+                "SCRAPING_SERVICE_TOKEN",
+            ]
+        }
+        # systemd supplies public host settings; runtime.env contains no APP_DOMAIN.
+        unit = configparser.ConfigParser(interpolation=None, strict=False)
+        unit.read(ROOT / "templates/fantasybuilder-radar@.service")
+        host_path = unit["Service"]["EnvironmentFile"].replace(
+            "/etc/fantasybuilder", str(self.config)
+        )
+        host_environment = dict(
+            line.split("=", 1) for line in Path(host_path).read_text().splitlines()
+        )
+        values.update(
+            {
+                f"{name}_IMAGE": f"example.invalid/{name.lower()}:fixture"
+                for name in ["IDENTITY", "AUTH", "API", "SCRAPING", "FRONTEND"]
+            }
+        )
+        runtime.write_text("".join(f"{key}={value}\n" for key, value in values.items()))
+        result = subprocess.run(
+            [
+                "docker",
+                "compose",
+                "--env-file",
+                str(runtime),
+                "-f",
+                str(ROOT / "templates/compose.yml"),
+                "--profile",
+                "radar-jobs",
+                "config",
+                "--no-env-resolution",
+                "--format",
+                "json",
+            ],
+            env={**self.env, **host_environment},
+            capture_output=True,
+            text=True,
+            check=True,
+        )
+        return json.loads(result.stdout)
+
     # ---- Error paths ---- #
 
     def test_fetch_secrets_missing_payload_keeps_previous_configuration(self) -> None:
@@ -413,58 +468,7 @@ class RuntimeTests(unittest.TestCase):
     )
     def test_compose_render_exposes_only_gateway_and_scopes_credentials(self) -> None:
         """Render the real Compose model to check isolation across service boundaries."""
-        runtime = self.folder / "runtime.env"
-        values = {
-            key: "fixture-only-not-a-real-secret"
-            for key in [
-                "POSTGRES_PASSWORD",
-                "IDENTITY_DB_PASSWORD",
-                "VAULT_DB_PASSWORD",
-                "APP_DB_PASSWORD",
-                "SCOUTING_SERVICE_TOKEN",
-                "AUTO_MARKET_SERVICE_TOKEN",
-                "AUTO_MARKET_DATABASE_URL",
-                "INTERNAL_SERVICE_TOKEN",
-                "SCRAPING_SERVICE_TOKEN",
-            ]
-        }
-        # systemd supplies public host settings; runtime.env contains no APP_DOMAIN.
-        unit = configparser.ConfigParser(interpolation=None, strict=False)
-        unit.read(ROOT / "templates/fantasybuilder-radar@.service")
-        host_path = unit["Service"]["EnvironmentFile"].replace(
-            "/etc/fantasybuilder", str(self.config)
-        )
-        host_environment = dict(
-            line.split("=", 1) for line in Path(host_path).read_text().splitlines()
-        )
-        values.update(
-            {
-                f"{name}_IMAGE": f"example.invalid/{name.lower()}:fixture"
-                for name in ["IDENTITY", "AUTH", "API", "SCRAPING", "FRONTEND"]
-            }
-        )
-        runtime.write_text("".join(f"{key}={value}\n" for key, value in values.items()))
-        result = subprocess.run(
-            [
-                "docker",
-                "compose",
-                "--env-file",
-                str(runtime),
-                "-f",
-                str(ROOT / "templates/compose.yml"),
-                "--profile",
-                "radar-jobs",
-                "config",
-                "--no-env-resolution",
-                "--format",
-                "json",
-            ],
-            env={**self.env, **host_environment},
-            capture_output=True,
-            text=True,
-            check=True,
-        )
-        services = json.loads(result.stdout)["services"]
+        services = self.render_compose()["services"]
         self.assertEqual(
             [name for name, service in services.items() if service.get("ports")], ["gateway"]
         )
@@ -497,6 +501,36 @@ class RuntimeTests(unittest.TestCase):
         self.assertEqual(api_mounts["/data/radar"]["source"], job_mounts["/data/radar"]["source"])
         for secret in ["DATABASE_URL", "INTERNAL_SERVICE_TOKEN", "OPENAI_API_KEY"]:
             self.assertNotIn(secret, job.get("environment", {}))
+
+    @unittest.skipUnless(
+        shutil.which("docker"), "Docker CLI is needed to render Compose, not to run containers"
+    )
+    def test_compose_render_attaches_only_data_clients_to_the_database_network(self) -> None:
+        """Stored data is reachable only by the services that open PostgreSQL or Redis."""
+        model = self.render_compose()
+        members = {name: set(service["networks"]) for name, service in model["services"].items()}
+        stores = {"postgres", "redis"}
+        clients = {
+            "identity",
+            "identity-migrate",
+            "auth",
+            "api",
+            "scouting-worker",
+            "auto-market-worker",
+        }
+
+        self.assertTrue(model["networks"]["db"]["internal"])
+        self.assertEqual({name for name, nets in members.items() if "db" in nets}, stores | clients)
+        for store in stores:
+            self.assertEqual(members[store], {"db"}, store)
+        for name in ["frontend", "scraping", "gateway", "radar-job"]:
+            for store in stores:
+                self.assertFalse(members[name] & members[store], f"{name} can reach {store}")
+        for name, service in model["services"].items():
+            environment = service.get("environment", {})
+            urls = [str(value) for key, value in environment.items() if key.endswith("_URL")]
+            if any("@postgres:" in url or "//redis:" in url for url in urls):
+                self.assertIn("db", members[name], name)
 
     # ---- Edge cases ---- #
 

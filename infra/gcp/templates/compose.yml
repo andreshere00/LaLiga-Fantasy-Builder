@@ -28,7 +28,7 @@ services:
       interval: 5s
       timeout: 5s
       retries: 20
-    networks: [internal]
+    networks: [db]
 
   redis:
     <<: *runtime
@@ -38,7 +38,7 @@ services:
       interval: 5s
       timeout: 3s
       retries: 20
-    networks: [internal]
+    networks: [db]
 
   identity-migrate:
     image: ${IDENTITY_IMAGE:?Set IDENTITY_IMAGE}
@@ -50,7 +50,7 @@ services:
     depends_on:
       postgres:
         condition: service_healthy
-    networks: [internal]
+    networks: [db]
     logging:
       driver: json-file
       options: {max-size: "10m", max-file: "3"}
@@ -70,7 +70,7 @@ services:
     depends_on:
       identity-migrate:
         condition: service_completed_successfully
-    networks: [internal, egress]
+    networks: [internal, egress, db]
 
   auth:
     <<: *runtime
@@ -97,7 +97,7 @@ services:
         condition: service_healthy
       redis:
         condition: service_healthy
-    networks: [internal, egress]
+    networks: [internal, egress, db]
 
   api:
     <<: *runtime
@@ -122,7 +122,7 @@ services:
         condition: service_healthy
       scraping:
         condition: service_healthy
-    networks: [internal, egress]
+    networks: [internal, egress, db]
 
   scouting-worker:
     <<: *runtime
@@ -138,7 +138,7 @@ services:
     depends_on:
       api:
         condition: service_healthy
-    networks: [internal, egress]
+    networks: [internal, egress, db]
 
   auto-market-worker:
     <<: *runtime
@@ -154,7 +154,7 @@ services:
     depends_on:
       api:
         condition: service_healthy
-    networks: [internal, egress]
+    networks: [internal, egress, db]
 
   radar-job:
     image: ${API_IMAGE:?Set API_IMAGE}
@@ -221,6 +221,10 @@ services:
 
 networks:
   internal:
+    internal: true
+  # PostgreSQL and Redis live only here. Attach a service only if it opens one of them, so the
+  # internet-facing frontend, gateway and scraper have no route to stored data.
+  db:
     internal: true
   egress:
 
