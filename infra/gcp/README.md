@@ -164,9 +164,9 @@ disables, never destroys, the enabled versions of the runtime secret except the 
 one and the one the host was running before, which it identifies by the digest of the
 host's committed snapshot. Candidates left by failed runs are therefore disabled. If
 the previous version cannot be identified, nothing is disabled. A pruning failure only
-adds a workflow warning. Re-enable a version with
-`gcloud secrets versions enable` if a rollback needs it. The other four secrets are
-not pruned automatically. SSH keys
+adds a workflow warning. To return to an earlier version, see
+[Rolling back the runtime secret](#rolling-back-the-runtime-secret). The other four
+secrets are not pruned automatically. SSH keys
 expire after 30 minutes. The `development-deployment` concurrency group serializes
 activation without cancelling a running release. Backups and host releases also
 share the existing VM operation lock. Do not upload runtime configuration or run
@@ -378,6 +378,33 @@ release; failed candidate files are retained for inspection. There is no automat
 database rollback. Stop and inspect sanitized logs before recovery or retrying.
 Restore data only through the reviewed recovery
 procedure, never by deleting the production volume.
+
+### Rolling back the runtime secret
+
+Deployments always read the `latest` version, which is the most recently added one.
+Re-enabling an older version therefore changes nothing by itself: add its payload again as
+a new version. From your workstation, outside any CI deployment, with the version number to
+restore (use the actual secret name if you changed `name_prefix`):
+
+```bash
+(
+  set -euo pipefail
+  umask 077
+  PROJECT_ID=your-existing-project-id
+  VERSION=the-version-number
+  secret=fantasybuilder-runtime-env
+  payload=$(mktemp)
+  trap 'rm -f "$payload"' EXIT
+  gcloud secrets versions enable "$VERSION" --secret="$secret" --project="$PROJECT_ID"
+  gcloud secrets versions access "$VERSION" --secret="$secret" --project="$PROJECT_ID" \
+    --out-file="$payload"
+  gcloud secrets versions add "$secret" --project="$PROJECT_ID" --data-file="$payload"
+)
+```
+
+Then run `sudo /usr/local/sbin/fantasybuilder-deploy` on the VM. The runtime secret holds
+the image digests, so this restores those images too, until the next `main` deployment.
+It does not roll back databases.
 
 ### Upgrading an existing installation for the database network
 
