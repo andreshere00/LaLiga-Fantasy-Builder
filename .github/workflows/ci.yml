@@ -95,6 +95,11 @@ jobs:
       - name: Check image publishing policy
         run: python3 -m unittest discover -s infra/gcp/tests -p 'test_*images.py'
 
+      - name: Check host runtime and project security scripts
+        run: |
+          python3 -m unittest discover -s infra/gcp/tests -p 'test_runtime.py'
+          python3 -m unittest discover -s infra/gcp/tests -p 'test_security_check.py'
+
       - name: Set up Docker Buildx
         uses: docker/setup-buildx-action@v3
 

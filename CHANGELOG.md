@@ -21,6 +21,7 @@ entry, not a claim that every optional provider or deployment gate is complete.
 - `scripts/gcp-security-check.sh` is a read-only drift check that fails on basic roles held by
   service accounts, SSH or RDP open to the internet, a `default` network, or more than two
   enabled versions of an application secret.
+- CI now runs the host runtime, Compose isolation and security check tests.
 
 ## [0.7.7] - 2026-12-03
 
