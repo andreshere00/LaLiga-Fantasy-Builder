@@ -6,6 +6,14 @@ entry, not a claim that every optional provider or deployment gate is complete.
 
 ## [Unreleased]
 
+### Infrastructure
+
+- On the GCP VM, PostgreSQL and Redis moved to a separate internal `db` network joined only
+  by their clients, so the frontend, gateway, scraper and radar job can no longer reach
+  them. Existing VMs need a Terraform apply, a startup-script run and a deployment.
+- Terraform disables the project's default service accounts, including the Compute Engine
+  one, which the application never used.
+
 ## [0.7.7] - 2026-12-03
 
 ### Player radar

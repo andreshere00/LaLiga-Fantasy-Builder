@@ -413,7 +413,7 @@ PostgreSQL, Redis and their clients are recreated. Do not run this while CI is d
    ```
 
 5. Verify. The first command lists only PostgreSQL, Redis and their long-running clients.
-   The second must print `isolated`:
+   The second must print only `isolated`:
 
    ```bash
    sudo docker network inspect fantasybuilder_db --format '{{range .Containers}}{{.Name}} {{end}}'
