@@ -391,8 +391,10 @@ dumps must succeed before uploads begin. Each backup consists of three uniquely
 named `pg_dump --format=custom` objects and a `manifest.json` completion marker,
 uploaded last. Only prefixes containing that marker are complete backup sets;
 an interrupted upload may leave incomplete objects without a marker. The VM can only
-create objects, so the script calls the Cloud Storage upload API directly (never
-overwriting) and compares the returned MD5 with the local file; `gcloud storage cp`
+create objects, so the script calls the Cloud Storage resumable upload API directly (never
+overwriting) and compares the returned MD5 with the local file. A dropped connection
+continues from the bytes the session already holds, and only a stalled transfer ends an
+upload, so large dumps are neither capped nor re-created; `gcloud storage cp`
 also needs read access and fails with `storage.objects.get`. Do not grant the VM read
 access to the bucket. Role definitions
 and vault/identity secrets are not stored with database dumps. Keep the secrets

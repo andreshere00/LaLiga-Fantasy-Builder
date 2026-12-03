@@ -11,27 +11,91 @@ from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[1]
 
-# Stands in for the metadata server and the Cloud Storage upload API.
+# Stands in for the metadata server and the Cloud Storage resumable upload API. DROP_UPLOAD
+# makes the first data request fail with a timeout after storing "partial" bytes, after storing
+# everything ("committed"), or on every data request ("always").
 FAKE_CURL = """
 import base64, hashlib, json, os, sys
+from pathlib import Path
 
 args = sys.argv[1:]
 url = args[-1]
 with open(os.environ["COMMAND_LOG"], "a") as log:
     log.write(" ".join(args) + "\\n")
+
+
+def option(name):
+    return args[args.index(name) + 1] if name in args else None
+
+
+def header(name):
+    for flag, value in zip(args, args[1:]):
+        if flag == "--header" and value.lower().startswith(name.lower() + ":"):
+            return value.split(":", 1)[1].strip()
+
+
+def reply(code, headers="", body=""):
+    if option("--output") not in (None, "/dev/null"):
+        Path(option("--output")).write_text(body)
+    text = f"HTTP/2 {code}\\r\\n{headers}\\r\\n"
+    if option("--dump-header") == "-":
+        sys.stdout.write(text)
+    elif option("--dump-header"):
+        Path(option("--dump-header")).write_text(text)
+    if "--write-out" in args:
+        sys.stdout.write(str(code))
+    sys.exit(0)
+
+
 if "metadata.google.internal" in url:
     print(json.dumps({"access_token": "fixture-token"}))
     sys.exit(0)
-if "Bearer fixture-token" not in sys.stdin.read():
-    sys.exit(2)
-if os.environ.get("FAIL_UPLOAD", "never") in url:
-    sys.exit(22)
-with open(args[args.index("--upload-file") + 1], "rb") as source:
-    checksum = base64.b64encode(hashlib.md5(source.read()).digest()).decode()
-if os.environ.get("CORRUPT_UPLOAD"):
-    checksum = "mismatch"
-with open(args[args.index("--output") + 1], "w") as response:
-    json.dump({"md5Hash": checksum}, response)
+if "uploadType=resumable" in url:
+    if "Bearer fixture-token" not in sys.stdin.read():
+        sys.exit(2)
+    if os.environ.get("FAIL_UPLOAD", "never") in url:
+        sys.exit(22)
+    name = url.split("name=", 1)[1]
+    reply(200, f"location: https://storage.googleapis.com/upload/session/{name}\\r\\n")
+
+sessions = Path(os.environ["COMMAND_LOG"]).parent / "sessions"
+sessions.mkdir(exist_ok=True)
+stored = sessions / url.rsplit("/", 1)[1]
+size = int(header("Content-Range").rsplit("/", 1)[1])
+data = stored.read_bytes() if stored.exists() else b""
+done = stored.with_suffix(".done")
+
+
+def finished(data):
+    checksum = base64.b64encode(hashlib.md5(data).digest()).decode()
+    if os.environ.get("CORRUPT_UPLOAD"):
+        checksum = "mismatch"
+    done.touch()
+    reply(200, body=json.dumps({"md5Hash": checksum}))
+
+
+if header("Content-Range").startswith("bytes */"):
+    if done.exists():
+        finished(data)
+    reply(308, f"range: bytes=0-{len(data) - 1}\\r\\n" if data else "")
+offset = int(header("Content-Range").split()[1].split("-")[0])
+body = sys.stdin.buffer.read()
+if offset != len(data):
+    reply(400)
+dropped = sessions / "dropped"
+mode = os.environ.get("DROP_UPLOAD")
+if mode == "always" or (mode and not dropped.exists()):
+    dropped.touch()
+    if mode == "partial":
+        stored.write_bytes(data + body[:5])
+    elif mode == "committed":
+        stored.write_bytes(data + body)
+        done.touch()
+    sys.exit(28)
+stored.write_bytes(data + body)
+if len(data + body) < size:
+    reply(308)
+finished(data + body)
 """
 
 # ---- Mocks, fixtures & helpers ---- #
@@ -130,6 +194,7 @@ class RuntimeTests(unittest.TestCase):
         (self.config / "enabled").touch()
         (self.folder / "uuid").write_text("test-uuid")
         self.command("flock", "exit 0")
+        self.command("sleep", "exit 0")
         self.command("docker", 'printf "dump of %s" "${@: -1}"')
         fake = self.folder / "fake_curl.py"
         fake.write_text(FAKE_CURL)
@@ -261,6 +326,17 @@ class RuntimeTests(unittest.TestCase):
         self.assertIn(b"checksum does not match", result.stderr)
         self.assertNotIn("manifest.json", requests.read_text())
 
+    def test_backup_upload_that_never_completes_withholds_the_completion_manifest(self) -> None:
+        """Exhausted retries abort the run instead of marking an incomplete set as done."""
+        requests = self.backup_commands()
+        self.env["DROP_UPLOAD"] = "always"
+
+        result = self.run_backup()
+
+        self.assertNotEqual(result.returncode, 0)
+        self.assertIn(b"did not finish after 5 attempts", result.stderr)
+        self.assertNotIn("manifest.json", requests.read_text())
+
     # ---- Happy path ---- #
 
     def test_backup_complete_set_uploads_with_create_only_requests(self) -> None:
@@ -272,14 +348,36 @@ class RuntimeTests(unittest.TestCase):
         self.assertEqual(result.returncode, 0, result.stderr.decode())
         log = requests.read_text()
         self.assertNotIn("fixture-token", log)
-        uploads = [line for line in log.splitlines() if "--upload-file" in line]
-        self.assertTrue(all("--request POST" in line for line in uploads))
-        self.assertTrue(all("ifGenerationMatch=0" in line for line in uploads))
-        names = [line.rsplit("%2F", 1)[1] for line in uploads]
+        starts = [line for line in log.splitlines() if "uploadType=resumable" in line]
+        self.assertTrue(all("--request POST" in line for line in starts))
+        self.assertTrue(all("ifGenerationMatch=0" in line for line in starts))
+        names = [line.rsplit("%2F", 1)[1] for line in starts]
         self.assertEqual(
             names,
             ["fantasy_identity.dump", "fantasy_auth.dump", "fantasy_app.dump", "manifest.json"],
         )
+
+    def test_backup_complete_set_has_no_total_upload_time_limit(self) -> None:
+        """Only a stalled transfer ends an upload, so large dumps are not capped."""
+        requests = self.backup_commands()
+
+        result = self.run_backup()
+
+        self.assertEqual(result.returncode, 0, result.stderr.decode())
+        uploads = [line for line in requests.read_text().splitlines() if "--upload-file" in line]
+        self.assertEqual(len(uploads), 4)
+        self.assertTrue(all("--speed-limit" in line for line in uploads))
+        self.assertTrue(all("--max-time" not in line for line in uploads))
+
+    def test_backup_metadata_token_request_is_retried(self) -> None:
+        """One transient metadata server failure must not fail the nightly run."""
+        requests = self.backup_commands()
+
+        self.run_backup()
+
+        tokens = [line for line in requests.read_text().splitlines() if "metadata.google" in line]
+        self.assertTrue(tokens)
+        self.assertTrue(all("--retry 3" in line for line in tokens))
 
     def test_release_healthy_candidate_commits_private_configuration(self) -> None:
         """Only a healthy release becomes the all-files configuration snapshot."""
@@ -399,6 +497,33 @@ class RuntimeTests(unittest.TestCase):
         self.assertEqual(api_mounts["/data/radar"]["source"], job_mounts["/data/radar"]["source"])
         for secret in ["DATABASE_URL", "INTERNAL_SERVICE_TOKEN", "OPENAI_API_KEY"]:
             self.assertNotIn(secret, job.get("environment", {}))
+
+    # ---- Edge cases ---- #
+
+    def test_backup_dropped_upload_resumes_from_the_stored_bytes(self) -> None:
+        """A lost connection continues the same session and never re-creates the object."""
+        requests = self.backup_commands()
+        self.env["DROP_UPLOAD"] = "partial"
+
+        result = self.run_backup()
+
+        self.assertEqual(result.returncode, 0, result.stderr.decode())
+        log = requests.read_text()
+        self.assertIn("Content-Range: bytes 5-", log)
+        self.assertEqual(log.count("uploadType=resumable"), 4)
+        self.assertIn("manifest.json", log)
+
+    def test_backup_upload_stored_before_the_drop_is_not_sent_again(self) -> None:
+        """A finished object whose reply was lost is confirmed, not uploaded a second time."""
+        requests = self.backup_commands()
+        self.env["DROP_UPLOAD"] = "committed"
+
+        result = self.run_backup()
+
+        self.assertEqual(result.returncode, 0, result.stderr.decode())
+        log = requests.read_text()
+        self.assertEqual(log.count("uploadType=resumable"), 4)
+        self.assertEqual(log.count("--upload-file"), 4)
 
 
 if __name__ == "__main__":
