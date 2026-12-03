@@ -551,7 +551,8 @@ Set `NAME_PREFIX` if you changed `name_prefix`. It exits 1 when:
 - a `<prefix>-*-env` secret has more than two enabled versions. CI prunes only the runtime
   secret, so disable old versions of the other four by hand after verifying a release.
 
-It exits 2 when a listing fails, so missing permissions never look like a clean project. The
+It exits 2 when a listing fails or no secret matches the prefix, so missing permissions or a
+wrong `NAME_PREFIX` never look like a clean project. The
 caller needs to read the project IAM policy, firewall rules, networks, secrets and secret
 versions. The CI deployer cannot; run it as an operator. Grants inherited by a group, grants
 on single resources and firewall policies are not inspected.

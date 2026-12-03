@@ -139,6 +139,13 @@ class SecurityCheckTests(unittest.TestCase):
         self.assertEqual(result.returncode, 2)
         self.assertNotIn("No findings", result.stdout)
 
+    def test_check_prefix_matching_no_secret_never_passes(self) -> None:
+        """A mistyped prefix cannot silently skip the secret version check."""
+        result = self.check(NAME_PREFIX="other-app")
+        self.assertEqual(result.returncode, 2, result.stdout)
+        self.assertIn("NAME_PREFIX", result.stderr)
+        self.assertNotIn("No findings", result.stdout)
+
     # ---- Edge cases ---- #
 
     def test_check_harmless_rules_and_google_agent_are_accepted(self) -> None:

@@ -88,8 +88,10 @@ fi
 
 secrets=$(gcloud secrets list --project="$project" --format='value(name.basename())' --quiet) ||
   incomplete 'list secrets'
+checked=0
 while IFS= read -r secret; do
   [[ "$secret" == "$prefix"-*-env ]] || continue
+  checked=$((checked + 1))
   # stdin is the secret list, so gcloud must not consume it.
   versions=$(gcloud secrets versions list "$secret" --project="$project" \
     --filter='state:ENABLED' --format='value(name.basename())' --quiet </dev/null) ||
@@ -99,6 +101,8 @@ while IFS= read -r secret; do
     finding "secret $secret has $count enabled versions (at most 2)"
   fi
 done <<<"$secrets"
+# A wrong prefix would otherwise skip every secret and still report a clean project.
+((checked > 0)) || incomplete "find any $prefix-*-env secret; check NAME_PREFIX"
 
 if ((findings > 0)); then
   echo "$findings finding(s) in project $project."
