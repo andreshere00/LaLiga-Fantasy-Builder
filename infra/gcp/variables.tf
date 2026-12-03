@@ -140,6 +140,16 @@ variable "radar_discovery_enabled" {
   default     = true
 }
 
+variable "radar_refresh_cadence" {
+  description = "Radar refresh rhythm at 07:10 Europe/Madrid: weekly (Wednesday, default) or daily. Daily asks DataMB for about 330 profiles every day; start weekly and switch after clean runs."
+  type        = string
+  default     = "weekly"
+  validation {
+    condition     = contains(["weekly", "daily"], var.radar_refresh_cadence)
+    error_message = "Use weekly or daily."
+  }
+}
+
 variable "github_actions" {
   description = "Optional main CI image publisher and development deployer. Pin the repository name and numeric ID."
   type = object({

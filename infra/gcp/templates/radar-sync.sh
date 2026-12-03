@@ -16,6 +16,8 @@ if [[ "${RADAR_JOB_ENABLED:-false}" != true ]]; then
   echo 'Radar scheduling is disabled.'
   exit 0
 fi
+cadence=${RADAR_REFRESH_CADENCE:-weekly}
+case "$cadence" in weekly|daily) ;; *) echo 'RADAR_REFRESH_CADENCE must be weekly or daily.' >&2; exit 2 ;; esac
 : "${RADAR_SEASON:?Set the reviewed season}"
 : "${RADAR_MINIMUM_CATALOG_COUNT:?Set a lower bound for the full catalog}"
 : "${RADAR_DATA_DIR:?Set the durable host data directory}"
@@ -55,6 +57,8 @@ if [[ "$mode" == refresh ]]; then
     --observations /data/radar-config/observations.json \
     --eligibility /data/radar-config/eligibility.json "${teams[@]}" --weekday wed \
     --stale-days "${RADAR_STALE_DAYS:-8}" --maximum-days "${RADAR_MAXIMUM_DAYS:-30}")
+  # Only daily names the flag, so weekly keeps working on an API image that predates it.
+  if [[ "$cadence" == daily ]]; then weekly+=(--cadence daily); fi
   if [[ -n "${RADAR_IMPORTS_FILE:-}" ]]; then weekly+=(--imports "$RADAR_IMPORTS_FILE"); fi
   "${weekly[@]}"
   "${job[@]}" report --root /data/radar/published

@@ -24,3 +24,8 @@ admin_members = [
 # Enabled by default. Seed reviewed inputs, catalog/checkpoints and publication
 # before deploying; set false to opt out on an unprepared installation.
 # radar_discovery_enabled = false
+
+# Refresh rhythm for the radar job: "weekly" (Wednesday, default) or "daily", both at
+# 07:10 Europe/Madrid. Daily asks DataMB for about 330 profiles every day (one request every
+# five seconds); run weekly first and switch once the reports are clean.
+# radar_refresh_cadence = "daily"

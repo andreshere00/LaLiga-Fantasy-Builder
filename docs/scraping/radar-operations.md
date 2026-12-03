@@ -1,7 +1,7 @@
 # Player radar ingestion and publication
 
-Updated 2026-11-03. The active local recurrence covers all 20 clubs in
-LaLiga 2026/27 without a minimum-minute cutoff. See the
+Updated 2026-12-03. The active local recurrence covers all 20 clubs in
+LaLiga 2026/27, for players with at least 300 league minutes. See the
 [league-wide selection and discovery runbook](radar-laliga-2026-27.md) for coverage
 and the Wednesday weekly gate. Production deployment is separate from local
 publication; current Terraform enables the weekly VM timer by default unless
@@ -176,7 +176,7 @@ available for initial setup.
 The timer runs Wednesday 07:10 Europe/Madrid with up to ten minutes of jitter.
 It invokes `weekly` directly, before any network operation: refresh the catalog,
 account for observed candidates across all 20 clubs, fetch approved identities,
-validate and publish with the current eligibility policy (no minute cutoff).
+validate and publish with the current eligibility policy (300-minute league cutoff).
 Discovery does not automatically approve identities or search blocked sources.
 A durable Madrid ISO-week marker prevents further downloads even after failure;
 do not remove it to retry the same week. Missed runs are not caught up on another
@@ -204,6 +204,28 @@ Bootstrap installs the timer; the deploy helper loads the current service secret
 and images. Verify the next trigger is Wednesday in Europe/Madrid. Do not start
 `fantasybuilder-radar@refresh.service` merely as a smoke check: on Wednesday it
 can consume the weekly slot and perform acquisition.
+
+### Switching between weekly and daily
+
+`radar_refresh_cadence` (Terraform, default `"weekly"`) selects the rhythm: weekly runs
+on Wednesday at 07:10 Europe/Madrid, `"daily"` every day at 07:10. Both keep up to ten
+minutes of randomized delay, `Persistent=false` and the durable attempt slot, so a failed
+run is never retried the same week or day. Daily refreshes about 330 DataMB profiles each
+day at one request every five seconds (roughly 30 to 35 minutes), so stage it:
+
+1. Run weekly for at least two Wednesdays. After each run check `report` and the journal for
+   `source_unavailable`, `403`, `429` and `cached_stale` counts. Any of them means stay weekly.
+2. Deploy an API image whose `weekly` command accepts `--cadence`; older images reject a
+   daily run. Then set `radar_refresh_cadence = "daily"`, review and apply Terraform, and run
+   the bootstrap and deploy commands above so the new timer and `radar.env` reach the VM.
+3. Confirm `systemctl list-timers --all fantasybuilder-radar-refresh.timer` shows the next
+   trigger tomorrow at 07:10 Madrid, and `grep REFRESH_CADENCE /etc/fantasybuilder/radar.env`
+   shows `daily`. Do not start the service by hand to test: it would consume today's slot.
+4. To go back, set `"weekly"` (or remove the line) and repeat the apply and bootstrap. Do
+   this before rolling back to an image without `--cadence`.
+   Existing releases and the attempt state stay valid in both directions. A switch never
+   reopens a used slot: a day already attempted is not repeated, and returning to weekly
+   after a daily run waits until the next ISO week.
 
 ## Monitoring and rollback
 

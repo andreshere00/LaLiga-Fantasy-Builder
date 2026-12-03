@@ -2,8 +2,9 @@
 
 from __future__ import annotations
 
-from datetime import UTC, datetime
-from typing import Literal
+from collections.abc import Mapping
+from datetime import UTC, date, datetime
+from typing import Any, Literal
 from urllib.parse import urlsplit
 from zoneinfo import ZoneInfo
 
@@ -85,6 +86,49 @@ def discovery_report(
     }
 
 
+WEEKDAYS = ("mon", "tue", "wed", "thu", "fri", "sat", "sun")
+
+
+def weekly_claim_date(week: str, weekday: str) -> str:
+    """Return the Madrid date on which a weekly run claims the ISO week ``week``."""
+    year, number = week.split("-W")
+    return date.fromisocalendar(int(year), int(number), WEEKDAYS.index(weekday) + 1).isoformat()
+
+
+def is_slot_claimed(state: Mapping[str, Any], slot: str, weekday: str) -> bool:
+    """Tell whether the saved attempt already used ``slot``, whichever cadence saved it.
+
+    Args:
+        state: Saved attempt; ``week`` holds an ISO week id (weekly) or a date (daily).
+        slot: Slot of the current run, in the format of the current cadence.
+        weekday: Weekly extraction day, used to date weekly attempts saved without ``date``.
+
+    Returns:
+        True when the current day (daily) or ISO week (weekly) was already attempted.
+    """
+    claimed = state.get("week")
+    if claimed is None:
+        return False
+    if "-W" in slot and "-W" not in claimed:
+        year, number, _ = date.fromisoformat(claimed).isocalendar()
+        claimed = f"{year}-W{number:02d}"
+    elif "-W" not in slot and "-W" in claimed:
+        claimed = state.get("date") or weekly_claim_date(claimed, weekday)
+    return claimed == slot
+
+
+def daily_slot(*, now: datetime | None = None) -> tuple[str, bool]:
+    """Return the Madrid calendar day; every day is an extraction day."""
+    local = (now or datetime.now(UTC)).astimezone(ZoneInfo("Europe/Madrid"))
+    return local.date().isoformat(), True
+
+
+def madrid_day_start(*, now: datetime | None = None) -> datetime:
+    """Return the instant the current Madrid calendar day began."""
+    local = (now or datetime.now(UTC)).astimezone(ZoneInfo("Europe/Madrid"))
+    return local.replace(hour=0, minute=0, second=0, microsecond=0)
+
+
 def weekly_slot(
     weekday: Literal["mon", "tue", "wed", "thu", "fri", "sat", "sun"],
     *,
@@ -93,12 +137,4 @@ def weekly_slot(
     """Return the Madrid calendar week and whether today is the configured extraction day."""
     local = (now or datetime.now(UTC)).astimezone(ZoneInfo("Europe/Madrid"))
     year, week, _ = local.isocalendar()
-    return f"{year}-W{week:02d}", local.weekday() == (
-        "mon",
-        "tue",
-        "wed",
-        "thu",
-        "fri",
-        "sat",
-        "sun",
-    ).index(weekday)
+    return f"{year}-W{week:02d}", local.weekday() == WEEKDAYS.index(weekday)

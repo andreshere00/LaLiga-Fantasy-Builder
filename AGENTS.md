@@ -3,6 +3,13 @@
 Coding agents working in this repository should follow these rules. Deeper
 guides live under [`docs/`](docs/README.md).
 
+## Always-on skills
+
+Under [`.claude/skills/`](.claude/skills): `commit` (atomic smart commits, pre-commit,
+push per finished feature, no agent attribution) and `coding-conventions` (TypeScript and
+Python standards) apply to every task. `ux-best-practices` applies to every change under
+`frontend/src`.
+
 ## Read before changing the API
 
 1. [Architecture](docs/architecture.md) — auth vs API, CRS, trust boundaries.

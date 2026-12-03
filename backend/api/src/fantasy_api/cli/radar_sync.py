@@ -15,7 +15,7 @@ from fantasy_api.config import get_settings
 from fantasy_api.domain.errors import UpstreamError
 from fantasy_api.radar.audits import SupplyAudits
 from fantasy_api.radar.catalog import CatalogInventory, build_inventory, inventory_report
-from fantasy_api.radar.discovery import DiscoveryManifest, discovery_report
+from fantasy_api.radar.discovery import DiscoveryManifest, discovery_report, madrid_day_start
 from fantasy_api.radar.eligibility import RadarEligibility, filter_publication
 from fantasy_api.radar.files import atomic_json, content_id, read_json
 from fantasy_api.radar.registry import IdentityRegistry, propose_identities
@@ -90,6 +90,12 @@ def _parser() -> argparse.ArgumentParser:
                 choices=("mon", "tue", "wed", "thu", "fri", "sat", "sun"),
                 default="wed",
             )
+            job.add_argument(
+                "--cadence",
+                choices=("weekly", "daily"),
+                default="weekly",
+                help="One attempt per Madrid ISO week on --weekday, or one per Madrid day",
+            )
             job.add_argument("--check", action="store_true")
         if command in ("fetch", "weekly"):
             job.add_argument("--imports", type=Path)
@@ -97,7 +103,8 @@ def _parser() -> argparse.ArgumentParser:
                 "--refresh-days",
                 type=int,
                 choices=range(1, 31),
-                default=1 if command == "weekly" else 7,
+                help="Skip profiles younger than this (default: fetch 7, weekly 1; "
+                "daily cadence refetches anything saved before today in Madrid)",
             )
         if command in ("validate", "weekly"):
             job.add_argument("--stale-days", type=int, choices=range(1, 31), default=8)
@@ -113,6 +120,17 @@ def _parser() -> argparse.ArgumentParser:
     return parser
 
 
+def _freshness(args: argparse.Namespace) -> dict:
+    """Pick the skip rule: an explicit age, else today for daily runs, else the default age."""
+    if args.refresh_days is not None:
+        return {"refresh_days": args.refresh_days}
+    if args.command != "weekly":
+        return {"refresh_days": 7}
+    if args.cadence == "daily":
+        return {"fresh_since": madrid_day_start()}
+    return {"refresh_days": 1}
+
+
 async def _fetch(args: argparse.Namespace, tasks: list) -> dict[str, int]:
     """Close the private shared client even when a source or disk fails."""
     settings = get_settings()
@@ -123,9 +141,7 @@ async def _fetch(args: argparse.Namespace, tasks: list) -> dict[str, int]:
     )
     try:
         imports = RadarStore.model_validate(read_json(args.imports)) if args.imports else None
-        return await fetch_tasks(
-            tasks, args.work_dir, scraper, imports=imports, refresh_days=args.refresh_days
-        )
+        return await fetch_tasks(tasks, args.work_dir, scraper, imports=imports, **_freshness(args))
     finally:
         await scraper.aclose()
 

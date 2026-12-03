@@ -1,0 +1,12 @@
+[Unit]
+Description=Discover and refresh LaLiga player radars ${cadence} (Terraform managed)
+
+[Timer]
+OnCalendar=${on_calendar}
+RandomizedDelaySec=600
+# Do not catch up on another day; the CLI also enforces its own weekday or day slot.
+Persistent=false
+Unit=fantasybuilder-radar@refresh.service
+
+[Install]
+WantedBy=timers.target

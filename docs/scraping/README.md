@@ -159,7 +159,7 @@ The parser reads a bounded static JS string with explicit escapes, the single CS
 row, and the exact fifteen-column header array. Dynamic expressions, interpolation,
 changed labels/schema, invalid fractions or a different season fail explicitly.
 It converts the documented 0–1 fractions once to 0–100. Cache is bounded to 256
-profiles for 24 hours, coalesced by the provider lock, and remains in memory;
+profiles for 12 hours, coalesced by the provider lock, and remains in memory;
 restarts clear it. A failed refresh can return the last valid cached snapshot
 for up to seven days, explicitly marked `stale`; invalid data is never cached.
 Use the reviewed ingestion pipeline and immutable releases for durable data;

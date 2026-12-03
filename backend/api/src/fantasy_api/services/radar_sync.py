@@ -165,6 +165,7 @@ async def fetch_tasks(
     *,
     imports: RadarStore | None = None,
     refresh_days: int = 7,
+    fresh_since: datetime | None = None,
     now: datetime | None = None,
 ) -> dict[str, int]:
     """Checkpoint each bounded sequential attempt; retain valid data on transient errors.
@@ -172,6 +173,8 @@ async def fetch_tasks(
     No retry loop: adapter policies own request limits. On provider blocking or
     availability failure, stop the batch. Re-running resumes completed tasks.
     Schema/identity failures are quarantined until the reviewed task changes.
+    A saved snapshot is skipped while younger than ``refresh_days``; ``fresh_since``
+    replaces that age rule and skips only snapshots fetched at or after that instant.
     """
     current = now or datetime.now(UTC)
     counts: Counter[str] = Counter()
@@ -195,8 +198,12 @@ async def fetch_tasks(
                 continue
             if (
                 snapshot
-                and current - snapshot.fetched_at < timedelta(days=refresh_days)
                 and not snapshot.stale
+                and (
+                    snapshot.fetched_at >= fresh_since
+                    if fresh_since
+                    else current - snapshot.fetched_at < timedelta(days=refresh_days)
+                )
             ):
                 counts["skipped_fresh"] += 1
                 continue
