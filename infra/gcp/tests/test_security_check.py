@@ -115,6 +115,7 @@ class SecurityCheckTests(unittest.TestCase):
             rule(ports=None),
             rule(protocol="all", ports=None),
             rule(source="::/0"),
+            rule(protocol="TCP"),
         ]:
             with self.subTest(listing=listing):
                 result = self.check(FIREWALL_RULES=listing)

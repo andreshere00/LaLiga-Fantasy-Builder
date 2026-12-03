@@ -66,7 +66,7 @@ for rule in json.load(sys.stdin):
         str(port)
         for port in (22, 3389)
         if any(
-            allow["IPProtocol"] in ("tcp", "6", "all") and covers(allow.get("ports"), port)
+            allow["IPProtocol"].lower() in ("tcp", "6", "all") and covers(allow.get("ports"), port)
             for allow in rule.get("allowed", [])
         )
     ]
