@@ -6,6 +6,8 @@ entry, not a claim that every optional provider or deployment gate is complete.
 
 ## [Unreleased]
 
+## [0.7.7] - 2026-12-03
+
 ### Player radar
 
 - The LaLiga 2026/27 eligibility policy requires 300 league minutes again: players below

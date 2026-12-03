@@ -6,6 +6,7 @@ data and user-confirmed writes with your linked account.
 
 | Topic | Doc |
 |-------|-----|
+| Changes in v0.7.7 | [CHANGELOG.md](CHANGELOG.md#077---2026-12-03) |
 | Changes in v0.7.6 | [CHANGELOG.md](CHANGELOG.md#076---2026-12-01) |
 | Changes in v0.7.5 | [CHANGELOG.md](CHANGELOG.md#075---2026-12-01) |
 | Changes in v0.7.4 | [CHANGELOG.md](CHANGELOG.md#074---2026-12-01) |
@@ -80,10 +81,13 @@ data and user-confirmed writes with your linked account.
 Radar reads require an application login and a configured local publication.
 The local dataset verified on 3 November 2026 covers 333 players and 348 role
 snapshots across all 20 clubs; 238 active-roster players remain unresolved.
+That count predates the current eligibility rule: published radars now need 300
+league minutes, as reported by the radar source.
 Published data stays outside Git and requires durable storage. Native DataMB
 comparisons remain disabled until their reference population is verified.
-Terraform enables the weekly refresh by default; production activation still
-requires reviewed inputs and deployment configuration. See
+Terraform enables the weekly refresh by default, and `radar_refresh_cadence` can
+switch it to daily; production activation still requires reviewed inputs and
+deployment configuration. See
 [coverage](docs/scraping/radar-laliga-2026-27.md) and the
 [operations runbook](docs/scraping/radar-operations.md).
 
