@@ -22,7 +22,8 @@ entry, not a claim that every optional provider or deployment gate is complete.
 
 - `radar_refresh_cadence` (default `weekly`) lets Terraform run the radar refresh daily at
   07:10 Europe/Madrid. The timer is rendered from a template, `radar.env` carries the choice
-  and `radar-sync.sh` passes it to the CLI; an unknown value fails before any command runs.
+  and `radar-sync.sh` passes `--cadence daily` to the CLI only for daily runs, so weekly runs
+  also work on older API images; an unknown value fails before any command runs.
   Weekly stays the default and the runbook stages the switch.
 
 ## [0.7.6] - 2026-12-01

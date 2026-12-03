@@ -215,12 +215,14 @@ day at one request every five seconds (roughly 30 to 35 minutes), so stage it:
 
 1. Run weekly for at least two Wednesdays. After each run check `report` and the journal for
    `source_unavailable`, `403`, `429` and `cached_stale` counts. Any of them means stay weekly.
-2. Set `radar_refresh_cadence = "daily"`, review and apply Terraform, then run the bootstrap
-   and deploy commands above so the new timer and `radar.env` reach the VM.
+2. Deploy an API image whose `weekly` command accepts `--cadence`; older images reject a
+   daily run. Then set `radar_refresh_cadence = "daily"`, review and apply Terraform, and run
+   the bootstrap and deploy commands above so the new timer and `radar.env` reach the VM.
 3. Confirm `systemctl list-timers --all fantasybuilder-radar-refresh.timer` shows the next
    trigger tomorrow at 07:10 Madrid, and `grep REFRESH_CADENCE /etc/fantasybuilder/radar.env`
    shows `daily`. Do not start the service by hand to test: it would consume today's slot.
-4. To go back, set `"weekly"` (or remove the line) and repeat the apply and bootstrap.
+4. To go back, set `"weekly"` (or remove the line) and repeat the apply and bootstrap. Do
+   this before rolling back to an image without `--cadence`.
    Existing releases and the attempt state stay valid in both directions.
 
 ## Monitoring and rollback

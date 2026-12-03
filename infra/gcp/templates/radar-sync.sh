@@ -55,8 +55,10 @@ if [[ "$mode" == refresh ]]; then
   for team in "${team_ids[@]}"; do teams+=(--team-id "$team"); done
   weekly=("${job[@]}" weekly "${review[@]}" --root /data/radar/published \
     --observations /data/radar-config/observations.json \
-    --eligibility /data/radar-config/eligibility.json "${teams[@]}" --cadence "$cadence" --weekday wed \
+    --eligibility /data/radar-config/eligibility.json "${teams[@]}" --weekday wed \
     --stale-days "${RADAR_STALE_DAYS:-8}" --maximum-days "${RADAR_MAXIMUM_DAYS:-30}")
+  # Only daily names the flag, so weekly keeps working on an API image that predates it.
+  if [[ "$cadence" == daily ]]; then weekly+=(--cadence daily); fi
   if [[ -n "${RADAR_IMPORTS_FILE:-}" ]]; then weekly+=(--imports "$RADAR_IMPORTS_FILE"); fi
   "${weekly[@]}"
   "${job[@]}" report --root /data/radar/published

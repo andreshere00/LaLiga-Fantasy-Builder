@@ -64,7 +64,8 @@ def test_job_refresh_uses_guarded_discovery_before_any_network_stage(tmp_path):
     commands = log.read_text().splitlines()
     assert len(commands) == 2
     assert " weekly " in commands[0]
-    assert "--team-id 4 --team-id 15 --cadence weekly --weekday wed" in commands[0]
+    assert "--team-id 4 --team-id 15 --weekday wed" in commands[0]
+    assert "--cadence" not in commands[0]  # older API images reject the flag
     assert "--eligibility /data/radar-config/eligibility.json" in commands[0]
     assert "--observations /data/radar-config/observations.json" in commands[0]
     assert "--imports /data/radar-review/imports.json" in commands[0]
