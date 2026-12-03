@@ -197,13 +197,17 @@ services:
   frontend:
     <<: *runtime
     image: ${FRONTEND_IMAGE:?Set FRONTEND_IMAGE}
+    # nginx resolves these upstreams only at startup, so restart it whenever one is recreated.
     depends_on:
       identity:
         condition: service_healthy
+        restart: true
       auth:
         condition: service_healthy
+        restart: true
       api:
         condition: service_healthy
+        restart: true
     networks: [internal]
 
   gateway:

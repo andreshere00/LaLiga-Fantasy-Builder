@@ -410,14 +410,16 @@ PostgreSQL, Redis and their clients are recreated. Do not run this while CI is d
    sudo google_metadata_script_runner startup
    ```
 
-4. Recreate the containers. This loads the latest secret versions and waits for health:
+4. Recreate the containers. This loads the latest secret versions and waits for health.
+   The frontend restarts too, because nginx resolves its upstreams only at startup:
 
    ```bash
    sudo /usr/local/sbin/fantasybuilder-deploy
    ```
 
 5. Verify. The first command lists only PostgreSQL, Redis and their long-running clients.
-   The second must print only `isolated`:
+   The second must print only `isolated`. The third, with your domain, must succeed, which
+   shows that the frontend reaches the recreated API:
 
    ```bash
    sudo docker network inspect fantasybuilder_db --format '{{range .Containers}}{{.Name}} {{end}}'
@@ -427,8 +429,13 @@ PostgreSQL, Redis and their clients are recreated. Do not run this while CI is d
    sudo docker exec fantasybuilder-frontend-1 sh -c 'getent hosts postgres redis || echo isolated'
    ```
 
+   ```bash
+   curl --fail --silent --show-error https://fantasybuilder.es/api/health/ready
+   ```
+
 Named volumes keep the PostgreSQL and Caddy data; never add `--volumes` to a Compose
-command while upgrading. To roll back, revert the commit, apply, and repeat steps 3 and 4.
+command while upgrading. To roll back, revert the commit, apply, repeat steps 3 and 4, then
+run `sudo docker restart fantasybuilder-frontend-1`, since the old template does not restart it.
 
 ## Operations and recovery
 

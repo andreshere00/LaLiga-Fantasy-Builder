@@ -532,6 +532,15 @@ class RuntimeTests(unittest.TestCase):
             if any("@postgres:" in url or "//redis:" in url for url in urls):
                 self.assertIn("db", members[name], name)
 
+    @unittest.skipUnless(
+        shutil.which("docker"), "Docker CLI is needed to render Compose, not to run containers"
+    )
+    def test_compose_render_restarts_the_frontend_with_its_upstreams(self) -> None:
+        """Static nginx upstreams must be resolved again after a backend is recreated."""
+        dependencies = self.render_compose()["services"]["frontend"]["depends_on"]
+        for name in ["identity", "auth", "api"]:
+            self.assertTrue(dependencies[name].get("restart"), name)
+
     # ---- Edge cases ---- #
 
     def test_backup_dropped_upload_resumes_from_the_stored_bytes(self) -> None:

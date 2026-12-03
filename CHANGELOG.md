@@ -11,6 +11,8 @@ entry, not a claim that every optional provider or deployment gate is complete.
 - On the GCP VM, PostgreSQL and Redis moved to a separate internal `db` network joined only
   by their clients, so the frontend, gateway, scraper and radar job can no longer reach
   them. Existing VMs need a Terraform apply, a startup-script run and a deployment.
+- On the GCP VM, the frontend now restarts when Identity, Auth or API is recreated, so its
+  proxy does not keep their previous addresses.
 - Terraform disables the project's default service accounts, including the Compute Engine
   one, which the application never used.
 - After a successful deployment, CI disables all but the two newest enabled runtime secret
