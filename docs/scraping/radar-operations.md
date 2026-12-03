@@ -223,7 +223,9 @@ day at one request every five seconds (roughly 30 to 35 minutes), so stage it:
    shows `daily`. Do not start the service by hand to test: it would consume today's slot.
 4. To go back, set `"weekly"` (or remove the line) and repeat the apply and bootstrap. Do
    this before rolling back to an image without `--cadence`.
-   Existing releases and the attempt state stay valid in both directions.
+   Existing releases and the attempt state stay valid in both directions. A switch never
+   reopens a used slot: a day already attempted is not repeated, and returning to weekly
+   after a daily run waits until the next ISO week.
 
 ## Monitoring and rollback
 

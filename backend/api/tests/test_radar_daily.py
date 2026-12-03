@@ -8,7 +8,7 @@ from unittest.mock import AsyncMock
 import pytest
 from fantasy_api.cli import radar_sync
 from fantasy_api.radar.catalog import build_inventory
-from fantasy_api.radar.discovery import daily_slot
+from fantasy_api.radar.discovery import daily_slot, is_slot_claimed
 from fantasy_api.radar.files import atomic_json, read_json
 from fantasy_api.services import radar_jobs
 from test_radar_discovery import weekly_args
@@ -67,6 +67,37 @@ def test_daily_cadence_refetches_profiles_saved_less_than_a_day_ago(tmp_path, mo
 
 
 # ---- Error paths ---- #
+
+
+@pytest.mark.parametrize(
+    "state, slot, expected",
+    [
+        ({"week": "2026-W49", "date": "2026-12-02"}, "2026-12-02", True),
+        ({"week": "2026-W49", "date": "2026-12-02"}, "2026-12-03", False),
+        ({"week": "2026-W49"}, "2026-12-02", True),
+        ({"week": "2026-12-02"}, "2026-W49", True),
+        ({"week": "2026-12-02"}, "2026-W50", False),
+        ({}, "2026-12-02", False),
+    ],
+)
+def test_is_slot_claimed_after_cadence_change_keeps_used_slot(state, slot, expected):
+    assert is_slot_claimed(state, slot, "wed") is expected
+
+
+@pytest.mark.parametrize("first, second", [("weekly", "daily"), ("daily", "weekly")])
+def test_run_weekly_cadence_switched_same_day_makes_no_second_request(
+    tmp_path, monkeypatch, first, second
+):
+    public, _, _ = prepare(tmp_path, monkeypatch)
+    monkeypatch.setattr(radar_jobs, "weekly_slot", lambda day: ("2026-W49", True))
+    public.side_effect = ValueError("source unavailable")
+
+    with pytest.raises(ValueError):
+        radar_sync._weekly(weekly_args(tmp_path, cadence=first))
+    again = radar_sync._weekly(weekly_args(tmp_path, cadence=second))
+
+    assert again["due"] is False
+    public.assert_awaited_once()
 
 
 def test_daily_cadence_failed_attempt_cannot_repeat_network_same_day(tmp_path, monkeypatch):

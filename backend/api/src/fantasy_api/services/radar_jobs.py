@@ -11,6 +11,8 @@ from fantasy_api.radar.discovery import (
     DiscoveryManifest,
     daily_slot,
     discovery_report,
+    is_slot_claimed,
+    weekly_claim_date,
     weekly_slot,
 )
 from fantasy_api.radar.eligibility import RadarEligibility, filter_publication
@@ -51,16 +53,21 @@ async def run_weekly(
     """Claim the attempt's slot before acquiring or publishing any observations.
 
     Weekly runs own one Madrid ISO week on the configured weekday. Daily runs own one Madrid
-    calendar day. A failed or interrupted run consumes its slot; there is no same-slot retry.
+    calendar day. A failed or interrupted run consumes its slot; there is no same-slot retry,
+    also after changing the cadence.
     """
     if args.stale_days >= args.maximum_days:
         raise ValueError("stale threshold must precede maximum age")
     # ``week`` keeps its legacy state key; daily runs store the Madrid date (never a week id).
     week, allowed = daily_slot() if args.cadence == "daily" else weekly_slot(args.weekday)
+    claim = {"week": week, "cadence": args.cadence}
+    if args.cadence == "weekly":
+        # Lets a later daily run know which day of this week was used.
+        claim["date"] = weekly_claim_date(week, args.weekday)
     state_path = args.work_dir / "weekly-attempt.json"
     with publisher_lock(args.work_dir / "weekly-lock"):
         state = read_json(state_path) if state_path.exists() else {}
-        due = allowed and state.get("week") != week
+        due = allowed and not is_slot_claimed(state, week, args.weekday)
         if args.check or not due:
             return {
                 "due": due,
@@ -72,12 +79,7 @@ async def run_weekly(
         # Claim before network access: even a failed run cannot cause repeated weekly downloads.
         atomic_json(
             state_path,
-            {
-                "week": week,
-                "cadence": args.cadence,
-                "status": "started",
-                "team_ids": sorted(set(args.team_id)),
-            },
+            claim | {"status": "started", "team_ids": sorted(set(args.team_id))},
         )
         previous = CatalogInventory.model_validate(read_json(args.work_dir / "catalog.json"))
         payload = await catalog_loader()
@@ -127,8 +129,7 @@ async def run_weekly(
         release = publish_release(args.root, dataset)
         failed = _fetch_failed(counts)
         result = {
-            "week": week,
-            "cadence": args.cadence,
+            **claim,
             "status": "partial" if failed else "complete",
             "release_id": release,
             "fetch": counts,
