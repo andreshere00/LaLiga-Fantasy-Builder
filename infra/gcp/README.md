@@ -160,8 +160,11 @@ artifacts; temporary files and SSH keys are removed on exit.
 
 The job then runs `sudo -n /usr/local/sbin/fantasybuilder-deploy` through IAP and
 checks the public HTTPS page after the helper's Compose health checks. It then
-disables, never destroys, all but the two newest enabled versions of the runtime
-secret. A pruning failure only adds a workflow warning. Re-enable a version with
+disables, never destroys, the enabled versions of the runtime secret except the new
+one and the one the host was running before, which it identifies by the digest of the
+host's committed snapshot. Candidates left by failed runs are therefore disabled. If
+the previous version cannot be identified, nothing is disabled. A pruning failure only
+adds a workflow warning. Re-enable a version with
 `gcloud secrets versions enable` if a rollback needs it. The other four secrets are
 not pruned automatically. SSH keys
 expire after 30 minutes. The `development-deployment` concurrency group serializes

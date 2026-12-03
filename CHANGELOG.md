@@ -15,9 +15,9 @@ entry, not a claim that every optional provider or deployment gate is complete.
   proxy does not keep their previous addresses.
 - Terraform disables the project's default service accounts, including the Compute Engine
   one, which the application never used.
-- After a successful deployment, CI disables all but the two newest enabled runtime secret
-  versions, using a custom role that can only list and disable them. Apply Terraform first;
-  until then deployments succeed with a warning.
+- After a successful deployment, CI disables the enabled runtime secret versions except the
+  new one and the previously running one, using a custom role that can only list and disable
+  them. Apply Terraform first; until then deployments succeed with a warning.
 - `scripts/gcp-security-check.sh` is a read-only drift check that fails on basic roles held by
   service accounts, SSH or RDP open to the internet, a `default` network, or more than two
   enabled versions of an application secret.
