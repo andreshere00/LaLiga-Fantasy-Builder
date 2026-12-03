@@ -27,6 +27,12 @@ entry, not a claim that every optional provider or deployment gate is complete.
   and `radar-sync.sh` passes `--cadence daily` to the CLI only for daily runs, so weekly runs
   also work on older API images; an unknown value fails before any command runs.
   Weekly stays the default and the runbook stages the switch.
+- Nightly database backups upload again: the GCP VM may only create bucket objects, and
+  `gcloud storage cp` also asked to read them, so every run failed with 403. The backup
+  script now uses the create-only resumable upload API, which resumes after a dropped
+  connection and has no total time limit, and verifies each stored checksum without loading
+  the dump into memory. Existing VMs get the fix after a Terraform apply and a run of the
+  startup script.
 
 ## [0.7.6] - 2026-12-01
 
