@@ -123,6 +123,12 @@ def daily_slot(*, now: datetime | None = None) -> tuple[str, bool]:
     return local.date().isoformat(), True
 
 
+def madrid_day_start(*, now: datetime | None = None) -> datetime:
+    """Return the instant the current Madrid calendar day began."""
+    local = (now or datetime.now(UTC)).astimezone(ZoneInfo("Europe/Madrid"))
+    return local.replace(hour=0, minute=0, second=0, microsecond=0)
+
+
 def weekly_slot(
     weekday: Literal["mon", "tue", "wed", "thu", "fri", "sat", "sun"],
     *,

@@ -107,7 +107,7 @@ def test_weekly_success_claims_once_and_fetches_only_selected_teams(
         args.eligibility = tmp_path / "eligibility.json"
     result = radar_sync._weekly(args)
     assert result["status"] == "complete"
-    assert args.refresh_days == 1
+    assert radar_sync._freshness(args) == {"refresh_days": 1}
     assert [t.identity.player_id for t in fetch.call_args.args[1]] == (
         [] if exclude_first else ["1"]
     )

@@ -2,13 +2,13 @@
 
 # ---- Mocks, fixtures & helpers ---- #
 
-from datetime import UTC, datetime, timedelta
+from datetime import UTC, datetime
 from unittest.mock import AsyncMock
 
 import pytest
 from fantasy_api.cli import radar_sync
 from fantasy_api.radar.catalog import build_inventory
-from fantasy_api.radar.discovery import daily_slot, is_slot_claimed
+from fantasy_api.radar.discovery import daily_slot, is_slot_claimed, madrid_day_start
 from fantasy_api.radar.files import atomic_json, read_json
 from fantasy_api.services import radar_jobs
 from test_radar_discovery import weekly_args
@@ -57,13 +57,30 @@ def test_daily_cadence_runs_once_per_day_and_again_the_next_day(tmp_path, monkey
     assert read_json(tmp_path / "weekly-attempt.json")["week"] == "2026-12-03"
 
 
-def test_daily_cadence_refetches_profiles_saved_less_than_a_day_ago(tmp_path, monkeypatch):
+def test_daily_cadence_refetches_profiles_saved_before_today(tmp_path, monkeypatch):
     _, fetch, _ = prepare(tmp_path, monkeypatch)
 
     radar_sync._weekly(weekly_args(tmp_path, cadence="daily"))
 
-    assert fetch.await_args.kwargs["refresh_days"] == radar_jobs.DAILY_REFRESH_DAYS
-    assert timedelta(days=radar_jobs.DAILY_REFRESH_DAYS) < timedelta(hours=23)
+    assert fetch.await_args.kwargs["fresh_since"] == madrid_day_start()
+
+
+@pytest.mark.parametrize("cadence", ["weekly", "daily"])
+def test_weekly_command_explicit_refresh_days_is_honoured(tmp_path, monkeypatch, cadence):
+    _, fetch, _ = prepare(tmp_path, monkeypatch)
+    monkeypatch.setattr(radar_jobs, "weekly_slot", lambda day: ("2026-W49", True))
+
+    radar_sync._weekly(weekly_args(tmp_path, cadence=cadence, refresh_days=3))
+
+    assert fetch.await_args.kwargs["refresh_days"] == 3
+    assert "fresh_since" not in fetch.await_args.kwargs
+
+
+def test_madrid_day_start_afternoon_fetch_of_previous_day_is_older():
+    start = madrid_day_start(now=datetime(2026, 12, 3, 6, 10, tzinfo=UTC))
+
+    assert datetime(2026, 12, 2, 14, 0, tzinfo=UTC) < start
+    assert start == datetime(2026, 12, 2, 23, 0, tzinfo=UTC)
 
 
 # ---- Error paths ---- #
@@ -130,7 +147,7 @@ def test_weekly_cadence_stays_the_default_and_keeps_its_refresh_threshold(tmp_pa
     args = weekly_args(tmp_path)
 
     assert args.cadence == "weekly"
-    assert args.refresh_days == 1
+    assert radar_sync._freshness(args) == {"refresh_days": 1}
 
 
 @pytest.mark.parametrize(

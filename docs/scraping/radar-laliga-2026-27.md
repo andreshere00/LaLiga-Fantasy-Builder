@@ -98,8 +98,9 @@ the eligibility policy and observed candidate manifest mounted read-only.
 `weekly --cadence daily` replaces the weekly rhythm with one attempt per Madrid calendar
 day on any weekday (`--weekday` is then ignored). The slot works the same way: it is claimed
 before any catalog or provider access and a failed run consumes it. A daily run refetches
-profiles saved more than 18 hours earlier and the DataMB adapter keeps its in-memory cache
-for 12 hours, so each day's run asks DataMB for current values. That is roughly 330 profile
+every profile saved before the current Madrid day, unless `--refresh-days` is given. The
+DataMB adapter keeps its in-memory cache for 12 hours, so a profile fetched late the
+previous evening can still come from that cache. That is roughly 330 profile
 requests a day at one request every five seconds; check the `report` output after the first
 runs for `429`/`403` counts before leaving a daily timer in place.
 

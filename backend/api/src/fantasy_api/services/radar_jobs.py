@@ -21,9 +21,6 @@ from fantasy_api.radar.registry import IdentityRegistry
 from fantasy_api.radar.releases import publish_release, publisher_lock
 from fantasy_api.services.radar_sync import IngestionTask, compile_dataset, plan_tasks
 
-# A daily run must refetch what the previous day's run fetched a few minutes later.
-DAILY_REFRESH_DAYS = 0.75
-
 
 @dataclass(frozen=True)
 class WeeklyOptions:
