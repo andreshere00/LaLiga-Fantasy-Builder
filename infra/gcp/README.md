@@ -585,13 +585,19 @@ Set `NAME_PREFIX` if you changed `name_prefix`. It exits 1 when:
 - an enabled ingress firewall rule opens TCP 22 or 3389 to `0.0.0.0/0` or `::/0`;
 - a network named `default` exists;
 - a `<prefix>-*-env` secret has more than two enabled versions. CI prunes only the runtime
-  secret, so disable old versions of the other four by hand after verifying a release.
+  secret, so disable old versions of the other four by hand after verifying a release;
+- a service account or public principal holds `roles/storage.admin`,
+  `roles/storage.objectAdmin` or `roles/storage.objectUser` on the project;
+- the `<project>-<prefix>-host` bootstrap bucket grants anything but read roles to anyone
+  other than the project's owners and editors.
 
 It exits 2 when a listing fails or no secret matches the prefix, so missing permissions or a
-wrong `NAME_PREFIX` never look like a clean project. The
-caller needs to read the project IAM policy, firewall rules, networks, secrets and secret
-versions. The CI deployer cannot; run it as an operator. Grants inherited by a group, grants
-on single resources and firewall policies are not inspected.
+wrong `NAME_PREFIX` never look like a clean project. That includes a project whose bootstrap
+bucket has not been applied yet. The caller needs to read the project IAM policy, firewall
+rules, networks, secrets, secret versions and the bootstrap bucket's IAM policy. The CI
+deployer cannot; run it as an operator. Grants inherited by a group or from a folder or
+organization, custom roles on the project, grants on other single resources and firewall
+policies are not inspected.
 
 ## Validate without deploying
 

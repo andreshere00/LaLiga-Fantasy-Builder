@@ -15,6 +15,9 @@ entry, not a claim that every optional provider or deployment gate is complete.
   short URL in place, and the `bootstrap` Terraform output shows which files change. On an
   existing VM the apply swaps the metadata key in place; reboot or rerun the startup-script
   runner to install the new host files.
+- The GCP security check also reports service accounts or public principals with project
+  storage write roles, and any non-read grant on the bootstrap bucket beyond project owners
+  and editors.
 
 ## [0.7.8] - 2026-12-05
 

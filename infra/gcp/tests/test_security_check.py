@@ -16,6 +16,7 @@ case "$1 $2 $3" in
   'projects get-iam-policy '*) printf '%s' "$IAM_POLICY" ;;
   'compute firewall-rules list') printf '%s' "$FIREWALL_RULES" ;;
   'compute networks list') printf '%s\\n' "$NETWORKS" ;;
+  'storage buckets get-iam-policy') printf '%s' "$BUCKET_POLICY" ;;
   'secrets list '*) printf '%s\\n' "$SECRETS" ;;
   'secrets versions list')
     [[ "$4" != "${CROWDED_SECRET:-}" ]] || echo 3
@@ -69,6 +70,14 @@ class SecurityCheckTests(unittest.TestCase):
             "FIREWALL_RULES": rule(source="35.235.240.0/20"),
             "NETWORKS": "fantasybuilder-network",
             "SECRETS": "fantasybuilder-runtime-env\nfantasybuilder-auth-env\nunrelated",
+            "BUCKET_POLICY": policy(
+                ("roles/storage.legacyBucketOwner", "projectOwner:fantasy-test"),
+                ("roles/storage.legacyBucketOwner", "projectEditor:fantasy-test"),
+                ("roles/storage.legacyBucketReader", "projectViewer:fantasy-test"),
+                ("roles/storage.legacyObjectOwner", "projectOwner:fantasy-test"),
+                ("roles/storage.legacyObjectReader", "projectViewer:fantasy-test"),
+                ("roles/storage.objectViewer", "serviceAccount:vm@fantasy-test.example"),
+            ),
         }
 
     def check(self, **overrides: str) -> subprocess.CompletedProcess:
@@ -134,6 +143,31 @@ class SecurityCheckTests(unittest.TestCase):
         self.assertEqual(result.returncode, 1, result.stderr)
         self.assertIn("fantasybuilder-auth-env has 3", result.stdout)
 
+    def test_check_project_storage_writers_are_reported(self) -> None:
+        """A machine principal with a storage write role could replace the bootstrap."""
+        for role, member in [
+            ("roles/storage.admin", "serviceAccount:job@fantasy-test.iam.gserviceaccount.com"),
+            ("roles/storage.objectAdmin", "serviceAccount:job@fantasy-test.example"),
+            ("roles/storage.objectUser", "allAuthenticatedUsers"),
+        ]:
+            with self.subTest(role=role, member=member):
+                result = self.check(IAM_POLICY=policy((role, member)))
+                self.assertEqual(result.returncode, 1, result.stderr)
+                self.assertIn(f"holds {role} and can write the bootstrap bucket", result.stdout)
+
+    def test_check_bootstrap_bucket_writers_are_reported(self) -> None:
+        """Any grant beyond reads and project owners or editors fails."""
+        for role, member in [
+            ("roles/storage.objectAdmin", "serviceAccount:vm@fantasy-test.example"),
+            ("roles/storage.legacyBucketWriter", "user:someone@example.com"),
+            ("projects/fantasy-test/roles/custom", "serviceAccount:ci@fantasy-test.example"),
+            ("roles/storage.legacyBucketOwner", "projectViewer:fantasy-test"),
+        ]:
+            with self.subTest(role=role, member=member):
+                result = self.check(BUCKET_POLICY=policy((role, member)))
+                self.assertEqual(result.returncode, 1, result.stderr)
+                self.assertIn(f"holds {role} on bucket fantasy-test-fantasybuilder-host", result.stdout)
+
     def test_check_failed_listing_never_passes(self) -> None:
         """Missing permissions or an outage cannot be mistaken for a clean project."""
         result = self.check(FAIL_GCLOUD="1")
@@ -156,6 +190,8 @@ class SecurityCheckTests(unittest.TestCase):
             {"FIREWALL_RULES": rule(disabled=True)},
             {"FIREWALL_RULES": rule(direction="EGRESS")},
             {"FIREWALL_RULES": rule(protocol="udp")},
+            {"IAM_POLICY": policy(("roles/storage.admin", "user:operator@example.com"))},
+            {"IAM_POLICY": policy(("roles/storage.objectViewer", "serviceAccount:a@b.example"))},
             {
                 "IAM_POLICY": policy(
                     ("roles/editor", "serviceAccount:123@cloudservices.gserviceaccount.com")
