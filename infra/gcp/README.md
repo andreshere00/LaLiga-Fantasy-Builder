@@ -536,9 +536,9 @@ A later change uploads a new object named after its content and updates that URL
 place. Earlier objects are left in the bucket, so a failed apply never leaves the URL
 pointing at nothing. The object content is sensitive in the plan: the `bootstrap`
 output shows which host files, template or radar setting change. Apply infrastructure
-changes, review the plan for replacements and that output, then use a maintenance
-reboot or explicitly rerun the guest startup-script runner to install updated
-units/configuration, which applying alone does not:
+changes and review the plan for replacements and that output. Applying alone runs
+nothing: use a maintenance reboot or explicitly rerun the guest startup-script runner
+to install updated units/configuration:
 
 ```bash
 sudo google_metadata_script_runner startup
@@ -580,6 +580,9 @@ and writes nothing if the value cannot be read:
 )
 ```
 
+Do not keep both keys: Compute Engine runs `startup-script` first on each boot, which
+would reinstall the old host files before the new bootstrap replaces them.
+
 If the first bootstrap from Cloud Storage misbehaves, run the saved script on the VM to
 restore the previous host files, then redeploy:
 
@@ -598,9 +601,6 @@ sudo /usr/local/sbin/fantasybuilder-deploy
 
 This lasts only until the next boot, which runs the script in the bucket again. Revert
 the faulty change, keeping URL delivery, and apply before rebooting.
-
-Do not keep both keys: Compute Engine runs `startup-script` first on each boot, which
-would reinstall the old host files before the new bootstrap replaces them.
 
 ## Security check
 
