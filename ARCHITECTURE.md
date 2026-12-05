@@ -154,8 +154,9 @@ trusted Caddy ingress. Adding another proxy requires explicit trusted-proxy
 configuration before relying on client-IP rate limits.
 
 The VM has Shielded VM settings, project SSH keys are blocked, and a dedicated
-service account has only repository-read, per-secret-read, and backup-object-create
-permissions. Administrators may be configured explicitly through Terraform IAM
+service account has only repository-read, per-secret-read, bootstrap-bucket-read, and
+backup-object-create permissions. Its startup script is an object in a private bucket
+that instance metadata references by URL. Administrators may be configured explicitly through Terraform IAM
 members. Docker forwarding rules block container HTTP access to the VM metadata
 server so containers cannot obtain the host's Secret Manager identity. Metadata
 DNS is unaffected. No service-account keys are generated.

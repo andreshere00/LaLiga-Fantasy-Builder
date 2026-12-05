@@ -31,7 +31,10 @@ locals {
     BACKUP_BUCKET=${google_storage_bucket.backups.name}
     SECRET_PREFIX=${var.name_prefix}
   ENV
-  # Only public configuration and script contents enter VM metadata/state.
+  startup_script = templatefile("${path.module}/templates/startup.sh.tftpl", {
+    assets = local.assets, radar_discovery_enabled = var.radar_discovery_enabled
+  })
+  # Only public configuration and script contents enter Cloud Storage and state.
   assets = merge({
     "/etc/fantasybuilder/radar.env" = { mode = "0600", content = local.radar_config }
     "/opt/fantasybuilder/radar-config/eligibility.json" = {
@@ -155,6 +158,31 @@ resource "google_storage_bucket_iam_member" "backup_writer" {
   member = "serviceAccount:${google_service_account.vm.email}"
 }
 
+# The VM runs this bucket's bootstrap as root at boot: only provisioners may write to it.
+resource "google_storage_bucket" "host" {
+  name                        = "${var.project_id}-${var.name_prefix}-host"
+  location                    = var.region
+  storage_class               = "STANDARD"
+  uniform_bucket_level_access = true
+  public_access_prevention    = "enforced"
+  force_destroy               = false
+  labels                      = local.labels
+  depends_on                  = [google_project_service.required]
+}
+
+resource "google_storage_bucket_object" "startup_script" {
+  bucket       = google_storage_bucket.host.name
+  name         = "startup.sh"
+  content      = local.startup_script
+  content_type = "text/x-shellscript"
+}
+
+resource "google_storage_bucket_iam_member" "host_reader" {
+  bucket = google_storage_bucket.host.name
+  role   = "roles/storage.objectViewer"
+  member = "serviceAccount:${google_service_account.vm.email}"
+}
+
 resource "google_artifact_registry_repository" "app" {
   location               = var.region
   repository_id          = var.name_prefix
@@ -252,15 +280,15 @@ resource "google_compute_instance" "app" {
   metadata = {
     enable-oslogin         = "TRUE"
     block-project-ssh-keys = "TRUE"
-    # Metadata updates do not force replacement of the stateful host.
-    startup-script = templatefile("${path.module}/templates/startup.sh.tftpl", {
-      assets = local.assets, radar_discovery_enabled = var.radar_discovery_enabled
-    })
+    # The bootstrap embeds every host file, so it lives in Cloud Storage and metadata
+    # keeps only a stable URL: later bootstrap changes update the object alone.
+    startup-script-url = "gs://${google_storage_bucket.host.name}/${google_storage_bucket_object.startup_script.name}"
   }
   depends_on = [
     google_secret_manager_secret_iam_member.vm_reader,
     google_artifact_registry_repository_iam_member.image_reader,
     google_storage_bucket_iam_member.backup_writer,
+    google_storage_bucket_iam_member.host_reader,
   ]
 }
 

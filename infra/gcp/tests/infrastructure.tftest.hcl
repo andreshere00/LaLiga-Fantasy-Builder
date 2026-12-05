@@ -47,8 +47,17 @@ run "private_backends_and_protected_storage" {
     error_message = "Optional budget and administrator IAM must not create unsolicited grants."
   }
   assert {
-    condition     = length(google_compute_instance.app.metadata["startup-script"]) < 262144
-    error_message = "The encoded bootstrap must fit the metadata script limit."
+    condition = (
+      google_compute_instance.app.metadata["startup-script-url"] == "gs://fantasybuilder-test-fantasybuilder-host/startup.sh" &&
+      !contains(keys(google_compute_instance.app.metadata), "startup-script") &&
+      google_storage_bucket_object.startup_script.bucket == google_storage_bucket.host.name &&
+      nonsensitive(google_storage_bucket_object.startup_script.content) == local.startup_script
+    )
+    error_message = "The VM must boot the rendered bootstrap from Cloud Storage, with no inline copy in metadata."
+  }
+  assert {
+    condition     = google_storage_bucket.host.public_access_prevention == "enforced" && google_storage_bucket.host.uniform_bucket_level_access && google_storage_bucket_iam_member.host_reader.bucket == google_storage_bucket.host.name && google_storage_bucket_iam_member.host_reader.role == "roles/storage.objectViewer"
+    error_message = "The bootstrap runs as root: keep its bucket private and read-only for the VM."
   }
 }
 
@@ -84,8 +93,8 @@ run "weekly_discovery_is_enabled_by_default_and_scoped" {
       length(local.radar_policy.clubs) == 20 &&
       local.radar_policy.season == "2026-27" &&
       local.radar_policy.minimum_minutes == 300 &&
-      strcontains(google_compute_instance.app.metadata["startup-script"], "systemctl enable --now fantasybuilder-radar-refresh.timer") &&
-      !strcontains(google_compute_instance.app.metadata["startup-script"], "systemctl disable --now fantasybuilder-radar-refresh.timer")
+      strcontains(local.startup_script, "systemctl enable --now fantasybuilder-radar-refresh.timer") &&
+      !strcontains(local.startup_script, "systemctl disable --now fantasybuilder-radar-refresh.timer")
     )
     error_message = "Default activation must enable the weekly job with the reviewed 20-club season policy."
   }
@@ -94,10 +103,9 @@ run "weekly_discovery_is_enabled_by_default_and_scoped" {
       strcontains(local.assets["/etc/systemd/system/fantasybuilder-radar-refresh.timer"].content, "OnCalendar=Wed *-*-* 07:10:00 Europe/Madrid") &&
       strcontains(local.assets["/etc/systemd/system/fantasybuilder-radar-refresh.timer"].content, "Persistent=false") &&
       strcontains(local.assets["/etc/fantasybuilder/radar.env"].content, "RADAR_REFRESH_CADENCE=weekly") &&
-      strcontains(google_compute_instance.app.metadata["startup-script"], "systemctl disable --now fantasybuilder-radar-inventory.timer") &&
-      length(google_compute_instance.app.metadata["startup-script"]) < 262144
+      strcontains(local.startup_script, "systemctl disable --now fantasybuilder-radar-inventory.timer")
     )
-    error_message = "Discovery must remain weekly, skip missed days, disable legacy daily runs, and fit VM metadata."
+    error_message = "Discovery must remain weekly, skip missed days and disable legacy daily runs."
   }
 }
 
@@ -110,7 +118,7 @@ run "daily_cadence_is_an_explicit_choice_and_changes_only_the_schedule" {
       strcontains(local.assets["/etc/systemd/system/fantasybuilder-radar-refresh.timer"].content, "OnCalendar=*-*-* 07:10:00 Europe/Madrid") &&
       !strcontains(local.assets["/etc/systemd/system/fantasybuilder-radar-refresh.timer"].content, "Wed") &&
       strcontains(local.assets["/etc/systemd/system/fantasybuilder-radar-refresh.timer"].content, "Persistent=false") &&
-      strcontains(google_compute_instance.app.metadata["startup-script"], "systemctl enable --now fantasybuilder-radar-refresh.timer")
+      strcontains(local.startup_script, "systemctl enable --now fantasybuilder-radar-refresh.timer")
     )
     error_message = "A daily cadence must schedule every day at 07:10 Madrid, never catch up, and keep the timer enabled."
   }
@@ -128,8 +136,8 @@ run "discovery_disabled_stops_the_timer" {
   assert {
     condition = (
       strcontains(local.assets["/etc/fantasybuilder/radar.env"].content, "RADAR_JOB_ENABLED=false") &&
-      strcontains(google_compute_instance.app.metadata["startup-script"], "systemctl disable --now fantasybuilder-radar-refresh.timer") &&
-      !strcontains(google_compute_instance.app.metadata["startup-script"], "systemctl enable --now fantasybuilder-radar-refresh.timer")
+      strcontains(local.startup_script, "systemctl disable --now fantasybuilder-radar-refresh.timer") &&
+      !strcontains(local.startup_script, "systemctl enable --now fantasybuilder-radar-refresh.timer")
     )
     error_message = "Explicitly disabled discovery must stop recurrence, including on previously enabled hosts."
   }

@@ -6,6 +6,15 @@ entry, not a claim that every optional provider or deployment gate is complete.
 
 ## [Unreleased]
 
+### Infrastructure
+
+- The GCP VM boots its startup script from a private Cloud Storage bucket through
+  `startup-script-url`: updating the inline `startup-script` metadata value, about 150 KB,
+  kept failing with a Compute API deadline. The VM can only read that bucket, and later
+  bootstrap changes replace the object without touching instance metadata. On an existing VM
+  the apply swaps the metadata key in place; reboot or rerun the startup-script runner to
+  install the new host files.
+
 ## [0.7.8] - 2026-12-05
 
 ### Infrastructure
