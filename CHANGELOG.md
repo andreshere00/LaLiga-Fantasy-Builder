@@ -6,6 +6,8 @@ entry, not a claim that every optional provider or deployment gate is complete.
 
 ## [Unreleased]
 
+## [0.7.9] - 2026-12-05
+
 ### Infrastructure
 
 - The GCP VM boots its startup script from a private Cloud Storage bucket through
