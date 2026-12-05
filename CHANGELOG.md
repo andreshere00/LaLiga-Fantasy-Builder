@@ -6,6 +6,8 @@ entry, not a claim that every optional provider or deployment gate is complete.
 
 ## [Unreleased]
 
+## [0.7.8] - 2026-12-05
+
 ### Infrastructure
 
 - On the GCP VM, PostgreSQL and Redis moved to a separate internal `db` network joined only
