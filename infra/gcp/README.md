@@ -546,24 +546,58 @@ sudo google_metadata_script_runner startup
 
 Any later reboot installs whatever was last applied, including a new Compose file, so
 add the runtime secrets and databases a new service needs before applying. To roll
-back, apply the previous revision and rerun the runner. Schedule OS/Docker updates
-separately. Source images initialize only empty disks; an advancing Debian image
-family never refreshes a populated database disk automatically.
+back a bootstrap change, revert it, apply and rerun the runner. Do not apply a revision
+from before the bootstrap moved to Cloud Storage: it writes the inline value back, the
+large metadata update that kept failing. Schedule OS/Docker updates separately. Source
+images initialize only empty disks; an advancing Debian image family never refreshes a
+populated database disk automatically.
 
 ### Moving an existing VM off the inline startup script
 
 VMs provisioned earlier carry the bootstrap in the `startup-script` metadata value.
 The next apply creates the bootstrap bucket and object, grants the VM read access, and
 swaps that value for `startup-script-url` in an in-place change of the instance. Stop
-if the plan replaces the VM or the boot disk. Save the old value first if you want it
-at hand:
+if the plan replaces the VM or the boot disk. Before applying, save the old value; it
+is the way back from this first change. The block refuses to overwrite an earlier copy
+and writes nothing if the value cannot be read:
 
 ```bash
-gcloud compute instances describe fantasybuilder --project="$PROJECT_ID" \
-  --zone=us-central1-a --format=json |
-  python3 -c 'import json,sys; print(next(i["value"] for i in json.load(sys.stdin)["metadata"]["items"] if i["key"] == "startup-script"), end="")' \
-  > startup-script.before.sh
+(
+  set -euo pipefail
+  umask 077
+  PROJECT_ID=your-existing-project-id
+  if [ -e startup-script.before.sh ]; then
+    echo 'startup-script.before.sh already exists; keeping it.' >&2
+    exit 1
+  fi
+  draft=$(mktemp)
+  trap 'rm -f "$draft"' EXIT
+  gcloud compute instances describe fantasybuilder --project="$PROJECT_ID" \
+    --zone=us-central1-a --format=json |
+    python3 -c 'import json,sys; print(next(i["value"] for i in json.load(sys.stdin)["metadata"]["items"] if i["key"] == "startup-script"), end="")' \
+    > "$draft"
+  mv "$draft" startup-script.before.sh
+)
 ```
+
+If the first bootstrap from Cloud Storage misbehaves, run the saved script on the VM to
+restore the previous host files, then redeploy:
+
+```bash
+gcloud compute scp startup-script.before.sh fantasybuilder: --project=your-existing-project-id \
+  --zone=us-central1-a --tunnel-through-iap
+```
+
+```bash
+sudo bash startup-script.before.sh
+```
+
+```bash
+sudo /usr/local/sbin/fantasybuilder-deploy
+```
+
+This lasts only until the next boot, which runs the script in the bucket again. Revert
+the faulty change, keeping URL delivery, and apply before rebooting.
 
 Do not keep both keys: Compute Engine runs `startup-script` first on each boot, which
 would reinstall the old host files before the new bootstrap replaces them.
