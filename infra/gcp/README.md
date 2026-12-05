@@ -19,7 +19,7 @@ does not publish an application with development credentials.
 | Shielded Debian 12 VM | OS Login, blocked project SSH keys, dedicated service account. |
 | Separate Terraform boot-disk resource | Docker data survives VM replacement; `auto_delete=false` and `prevent_destroy=true`. |
 | Private backup bucket | Regional Standard storage, daily database dumps, lifecycle expiry after 14 days plus a 7-day soft-delete recovery window. |
-| Private host bootstrap bucket | Holds `startup.sh`, which the `startup-script-url` metadata value points to and the VM runs as root at boot. |
+| Private host bootstrap bucket | Holds the startup scripts, one object per content. The VM runs the one that `startup-script-url` metadata points to as root at boot. |
 | Artifact Registry Docker repository | App images, cleanup of old untagged versions, protection for the three most recent versions. Tagged releases require deliberate cleanup. |
 | Five Secret Manager secret containers | Runtime, identity, auth, API, and scraper dotenv files; secret versions are uploaded outside Terraform. |
 | Optional GitHub publisher and deployer | Separate keyless identities restricted to this repository ID, `main` pushes, and the CI workflow; registry writer and VM deployment permissions. |
@@ -429,8 +429,8 @@ PostgreSQL, Redis and their clients are recreated. Do not run this while CI is d
    sudo systemctl start fantasybuilder-backup.service
    ```
 
-2. On your workstation, review the plan (the bootstrap object changes; the VM and boot disk
-   must never be replaced) and apply it:
+2. On your workstation, review the plan (a new bootstrap object replaces the old one and the
+   VM updates in place; the VM and boot disk must never be replaced) and apply it:
 
    ```bash
    terraform -chdir=infra/gcp plan -out=deployment.tfplan
@@ -525,17 +525,20 @@ live writes. Full provider/recovery checks remain in the
 
 VM deletion protection defaults to true. The separate disk additionally has
 `prevent_destroy`, secrets have deletion protection, and a non-empty backup
-bucket cannot be force-deleted. An intentional teardown requires explicit
+or bootstrap bucket cannot be force-deleted. An intentional teardown requires explicit
 configuration changes after recovery has been verified. These guards preserve
 billable resources too: retained disks, addresses, buckets, images, and secret
 versions can keep accruing charges after a VM is stopped or removed.
 
 Startup scripts run at boot. The bootstrap embeds every host file, so Terraform
 uploads it to the private bootstrap bucket and instance metadata holds only its URL.
-A later change replaces that object and leaves the VM resource alone; it does not
-execute on a running VM. Apply infrastructure changes, review the plan for
-replacements, then use a maintenance reboot or explicitly rerun the guest
-startup-script runner to install updated units/configuration:
+A later change uploads a new object named after its content and updates that URL in
+place. Earlier objects are left in the bucket, so a failed apply never leaves the URL
+pointing at nothing. The object content is sensitive in the plan: the `bootstrap`
+output shows which host files, template or radar setting change. Apply infrastructure
+changes, review the plan for replacements and that output, then use a maintenance
+reboot or explicitly rerun the guest startup-script runner to install updated
+units/configuration, which applying alone does not:
 
 ```bash
 sudo google_metadata_script_runner startup

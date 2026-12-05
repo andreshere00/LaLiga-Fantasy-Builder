@@ -170,11 +170,14 @@ resource "google_storage_bucket" "host" {
   depends_on                  = [google_project_service.required]
 }
 
+# Named after its content, and never deleted by a replacement: the URL in metadata always
+# points at an uploaded object, even when an apply fails halfway.
 resource "google_storage_bucket_object" "startup_script" {
-  bucket       = google_storage_bucket.host.name
-  name         = "startup.sh"
-  content      = local.startup_script
-  content_type = "text/x-shellscript"
+  bucket          = google_storage_bucket.host.name
+  name            = "startup-${substr(sha256(local.startup_script), 0, 16)}.sh"
+  content         = local.startup_script
+  content_type    = "text/x-shellscript"
+  deletion_policy = "ABANDON"
 }
 
 resource "google_storage_bucket_iam_member" "host_reader" {
@@ -281,7 +284,7 @@ resource "google_compute_instance" "app" {
     enable-oslogin         = "TRUE"
     block-project-ssh-keys = "TRUE"
     # The bootstrap embeds every host file, so it lives in Cloud Storage and metadata
-    # keeps only a stable URL: later bootstrap changes update the object alone.
+    # keeps only its short URL, which changes in place with the content.
     startup-script-url = "gs://${google_storage_bucket.host.name}/${google_storage_bucket_object.startup_script.name}"
   }
   depends_on = [

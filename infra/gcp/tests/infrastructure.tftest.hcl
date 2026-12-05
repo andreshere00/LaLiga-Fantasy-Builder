@@ -48,7 +48,7 @@ run "private_backends_and_protected_storage" {
   }
   assert {
     condition = (
-      google_compute_instance.app.metadata["startup-script-url"] == "gs://fantasybuilder-test-fantasybuilder-host/startup.sh" &&
+      google_compute_instance.app.metadata["startup-script-url"] == "gs://fantasybuilder-test-fantasybuilder-host/startup-${substr(sha256(local.startup_script), 0, 16)}.sh" &&
       !contains(keys(google_compute_instance.app.metadata), "startup-script") &&
       google_storage_bucket_object.startup_script.bucket == google_storage_bucket.host.name &&
       nonsensitive(google_storage_bucket_object.startup_script.content) == local.startup_script
@@ -58,6 +58,18 @@ run "private_backends_and_protected_storage" {
   assert {
     condition     = google_storage_bucket.host.public_access_prevention == "enforced" && google_storage_bucket.host.uniform_bucket_level_access && google_storage_bucket_iam_member.host_reader.bucket == google_storage_bucket.host.name && google_storage_bucket_iam_member.host_reader.role == "roles/storage.objectViewer"
     error_message = "The bootstrap runs as root: keep its bucket private and read-only for the VM."
+  }
+  assert {
+    condition     = google_storage_bucket_object.startup_script.deletion_policy == "ABANDON"
+    error_message = "A replacement must never delete the object that instance metadata may still reference."
+  }
+  assert {
+    condition = (
+      output.bootstrap.url == google_compute_instance.app.metadata["startup-script-url"] &&
+      output.bootstrap.files["/opt/fantasybuilder/compose.yml"] == "0644 ${sha256(local.assets["/opt/fantasybuilder/compose.yml"].content)}" &&
+      length(output.bootstrap.files) == length(local.assets)
+    )
+    error_message = "A plan must show which host files a bootstrap change touches."
   }
 }
 
