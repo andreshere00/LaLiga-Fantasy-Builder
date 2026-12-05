@@ -58,6 +58,8 @@ flowchart TB
       end
       backup[("Private Cloud Storage bucket<br/>daily DB backups · bounded retention")]
       pg -.->|"three logical dumps + completion manifest"| backup
+      bootstrap[("Private Cloud Storage bucket<br/>startup scripts · read-only for the VM")]
+      bootstrap -.->|"startup script run as root at boot"| vm
     end
 
     users -->|"HTTPS · fantasybuilder.es"| caddy
