@@ -43,12 +43,20 @@ run "private_backends_and_protected_storage" {
     error_message = "Keep the five service-separated secret containers protected."
   }
   assert {
-    condition     = length(google_billing_budget.app) == 0 && length(google_project_iam_member.operator) == 0 && length(google_service_account.image_publisher) == 0 && length(google_service_account.deployer) == 0 && length(google_iam_workload_identity_pool.github) == 0
+    condition     = length(google_billing_budget.app) == 0 && length(google_project_iam_member.operator) == 0 && length(google_service_account.image_publisher) == 0 && length(google_service_account.deployer) == 0 && length(google_project_iam_custom_role.secret_pruner) == 0 && length(google_iam_workload_identity_pool.github) == 0
     error_message = "Optional budget and administrator IAM must not create unsolicited grants."
   }
   assert {
     condition     = length(google_compute_instance.app.metadata["startup-script"]) < 262144
     error_message = "The encoded bootstrap must fit the metadata script limit."
+  }
+}
+
+run "default_service_accounts_are_disabled" {
+  command = plan
+  assert {
+    condition     = google_project_default_service_accounts.compute.action == "DISABLE" && google_project_default_service_accounts.compute.project == var.project_id
+    error_message = "The project's default service accounts must stay disabled."
   }
 }
 

@@ -6,6 +6,25 @@ entry, not a claim that every optional provider or deployment gate is complete.
 
 ## [Unreleased]
 
+## [0.7.8] - 2026-12-05
+
+### Infrastructure
+
+- On the GCP VM, PostgreSQL and Redis moved to a separate internal `db` network joined only
+  by their clients, so the frontend, gateway, scraper and radar job can no longer reach
+  them. Existing VMs need a Terraform apply, a startup-script run and a deployment.
+- On the GCP VM, the frontend now restarts when Identity, Auth or API is recreated, so its
+  proxy does not keep their previous addresses.
+- Terraform disables the project's default service accounts, including the Compute Engine
+  one, which the application never used.
+- After a successful deployment, CI disables the enabled runtime secret versions except the
+  new one and the previously running one, using a custom role that can only list and disable
+  them. Apply Terraform first; until then deployments succeed with a warning.
+- `scripts/gcp-security-check.sh` is a read-only drift check that fails on basic roles held by
+  service accounts, SSH or RDP open to the internet, a `default` network, or more than two
+  enabled versions of an application secret.
+- CI now runs the host runtime, Compose isolation and security check tests.
+
 ## [0.7.7] - 2026-12-03
 
 ### Player radar

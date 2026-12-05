@@ -25,6 +25,14 @@ does not publish an application with development credentials.
 | Optional operator IAM | OS administrator login, Compute read access, instance-scoped IAP access, and service-account use. |
 | Optional billing budget | Project usage before credits at 50%, 90%, and 100% thresholds. Alerts do not stop spending. |
 
+Terraform also disables the project's default service accounts
+(`google_project_default_service_accounts`), including the Compute Engine one. Nothing in
+this module runs as them. Check that no other workload in the project does before applying.
+The provider selects default accounts itself, so an App Engine default account would be
+disabled too. It acts once and does not detect a later manual re-enable or role grant;
+run the [security check](#security-check) for that. Destroying the resource re-enables the
+accounts without restoring removed roles.
+
 The VM service account can read only this repository and these five secrets and
 create objects only in the backup bucket. It cannot delete or download backups.
 No service-account keys, application secrets, secret payload data sources, or
@@ -129,8 +137,8 @@ rm /tmp/fantasybuilder-ci-variables.json
 
 Terraform enables token-exchange APIs, creates the identity pool/provider and
 publisher service account, and grants only repository-level Artifact Registry
-writer access to the publisher account. The separate deployer can read and add
-versions of only the runtime secret, discover Compute resources, use OS Login
+writer access to the publisher account. The separate deployer can read, add, list
+and disable (through a two-permission custom role) versions of only the runtime secret, discover Compute resources, use OS Login
 with sudo on this VM, and connect through instance-scoped IAP on port 22. It can
 act as the attached VM service account as required by OS Login. Consequently,
 the deployment identity is trusted with host administration and can reach the
@@ -151,7 +159,14 @@ preserved byte-for-byte. Payloads are never sourced, printed or uploaded as CI
 artifacts; temporary files and SSH keys are removed on exit.
 
 The job then runs `sudo -n /usr/local/sbin/fantasybuilder-deploy` through IAP and
-checks the public HTTPS page after the helper's Compose health checks. SSH keys
+checks the public HTTPS page after the helper's Compose health checks. It then
+disables, never destroys, the enabled versions of the runtime secret except the new
+one and the one the host was running before, which it identifies by the digest of the
+host's committed snapshot. Candidates left by failed runs are therefore disabled. If
+the previous version cannot be identified, nothing is disabled. A pruning failure only
+adds a workflow warning. To return to an earlier version, see
+[Rolling back the runtime secret](#rolling-back-the-runtime-secret). The other four
+secrets are not pruned automatically. SSH keys
 expire after 30 minutes. The `development-deployment` concurrency group serializes
 activation without cancelling a running release. Backups and host releases also
 share the existing VM operation lock. Do not upload runtime configuration or run
@@ -248,7 +263,7 @@ done
 The uploader needs permission to add secret versions; the VM has read-only secret
 access. Avoid uploading a second configuration concurrently with a release.
 Disable obsolete versions after verifying a release to control the active-version
-count. An explicit deployment stages the latest payloads into a root-only release
+count; CI does this only for the runtime secret. An explicit deployment stages the latest payloads into a root-only release
 directory and commits the local snapshot after successful startup. Reboots do not
 select newer secret versions. Downloaded files are under `/etc/fantasybuilder`; they are never
 written to instance metadata or command output. Terraform creates the secret
@@ -364,6 +379,94 @@ database rollback. Stop and inspect sanitized logs before recovery or retrying.
 Restore data only through the reviewed recovery
 procedure, never by deleting the production volume.
 
+### Rolling back the runtime secret
+
+Deployments always read the `latest` version, which is the most recently added one.
+Re-enabling an older version therefore changes nothing by itself: add its payload again as
+a new version. From your workstation, outside any CI deployment, with the version number to
+restore (use the actual secret name if you changed `name_prefix`):
+
+```bash
+(
+  set -euo pipefail
+  umask 077
+  PROJECT_ID=your-existing-project-id
+  VERSION=the-version-number
+  secret=fantasybuilder-runtime-env
+  payload=$(mktemp)
+  trap 'rm -f "$payload"' EXIT
+  gcloud secrets versions enable "$VERSION" --secret="$secret" --project="$PROJECT_ID"
+  gcloud secrets versions access "$VERSION" --secret="$secret" --project="$PROJECT_ID" \
+    --out-file="$payload"
+  gcloud secrets versions add "$secret" --project="$PROJECT_ID" --data-file="$payload"
+)
+```
+
+Then run `sudo /usr/local/sbin/fantasybuilder-deploy` on the VM. The runtime secret holds
+the image digests, so this restores those images too, until the next `main` deployment.
+It does not roll back databases.
+
+### Upgrading an existing installation for the database network
+
+PostgreSQL and Redis now live only on the internal `db` network. Identity, the identity
+migration, Auth, API and both workers join it; the frontend, gateway, scraper and radar job
+do not. Traffic stays unencrypted inside this single host.
+
+The change is in the Compose template, which reaches a running VM only through the
+startup script. `terraform apply` updates instance metadata but executes nothing, and an
+image-only CI activation keeps using the installed file. Plan a short interruption, because
+PostgreSQL, Redis and their clients are recreated. Do not run this while CI is deploying.
+
+1. Take a backup and confirm its `manifest.json` exists:
+
+   ```bash
+   sudo systemctl start fantasybuilder-backup.service
+   ```
+
+2. On your workstation, review the plan (the VM must show an in-place metadata update, never
+   a replacement) and apply it:
+
+   ```bash
+   terraform -chdir=infra/gcp plan -out=deployment.tfplan
+   ```
+
+   ```bash
+   terraform -chdir=infra/gcp apply deployment.tfplan
+   ```
+
+3. On the VM, install the new files by rerunning the startup script:
+
+   ```bash
+   sudo google_metadata_script_runner startup
+   ```
+
+4. Recreate the containers. This loads the latest secret versions and waits for health.
+   The frontend restarts too, because nginx resolves its upstreams only at startup:
+
+   ```bash
+   sudo /usr/local/sbin/fantasybuilder-deploy
+   ```
+
+5. Verify. The first command lists only PostgreSQL, Redis and their long-running clients.
+   The second must print only `isolated`. The third, with your domain, must succeed, which
+   shows that the frontend reaches the recreated API:
+
+   ```bash
+   sudo docker network inspect fantasybuilder_db --format '{{range .Containers}}{{.Name}} {{end}}'
+   ```
+
+   ```bash
+   sudo docker exec fantasybuilder-frontend-1 sh -c 'getent hosts postgres redis || echo isolated'
+   ```
+
+   ```bash
+   curl --fail --silent --show-error https://fantasybuilder.es/api/health/ready
+   ```
+
+Named volumes keep the PostgreSQL and Caddy data; never add `--volumes` to a Compose
+command while upgrading. To roll back, revert the commit, apply, repeat steps 3 and 4, then
+run `sudo docker restart fantasybuilder-frontend-1`, since the old template does not restart it.
+
 ## Operations and recovery
 
 The bootstrap installs root-owned systemd units and scripts. It does not clone a
@@ -429,6 +532,31 @@ updated units/configuration. Schedule OS/Docker updates separately. Source image
 initialize only empty disks; an advancing Debian image family never refreshes a
 populated database disk automatically.
 
+## Security check
+
+[`scripts/gcp-security-check.sh`](../../scripts/gcp-security-check.sh) looks for drift that
+Terraform does not correct. It only lists configuration, changes nothing and never reads a
+secret payload:
+
+```bash
+scripts/gcp-security-check.sh your-existing-project-id
+```
+
+Set `NAME_PREFIX` if you changed `name_prefix`. It exits 1 when:
+
+- a service account holds `roles/editor` or `roles/owner` on the project. The one exception
+  is `roles/editor` on Google's own `<number>@cloudservices.gserviceaccount.com` agent;
+- an enabled ingress firewall rule opens TCP 22 or 3389 to `0.0.0.0/0` or `::/0`;
+- a network named `default` exists;
+- a `<prefix>-*-env` secret has more than two enabled versions. CI prunes only the runtime
+  secret, so disable old versions of the other four by hand after verifying a release.
+
+It exits 2 when a listing fails or no secret matches the prefix, so missing permissions or a
+wrong `NAME_PREFIX` never look like a clean project. The
+caller needs to read the project IAM policy, firewall rules, networks, secrets and secret
+versions. The CI deployer cannot; run it as an operator. Grants inherited by a group, grants
+on single resources and firewall policies are not inspected.
+
 ## Validate without deploying
 
 ```bash
@@ -442,6 +570,8 @@ bash -n infra/gcp/templates/release.sh
 bash -n infra/gcp/templates/start.sh
 bash -n infra/gcp/templates/backup.sh
 bash -n infra/gcp/templates/deploy.sh
+bash -n scripts/deploy-images.sh
+bash -n scripts/gcp-security-check.sh
 ```
 
 Terraform tests use a mocked Google provider and create no GCP resources. Runtime

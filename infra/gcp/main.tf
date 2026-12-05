@@ -117,6 +117,15 @@ resource "google_compute_firewall" "iap_ssh" {
   }
 }
 
+# Nothing here runs as a default service account; the VM has its own. Disabling them keeps a
+# forgotten identity (which GCP may grant roles/editor) from being usable. This is applied
+# once and not drift-checked, so scripts/gcp-security-check.sh watches the role grants.
+resource "google_project_default_service_accounts" "compute" {
+  project    = var.project_id
+  action     = "DISABLE"
+  depends_on = [google_project_service.required]
+}
+
 resource "google_service_account" "vm" {
   account_id   = "${var.name_prefix}-vm"
   display_name = "Fantasy Builder VM: secrets, image pulls, backup uploads"

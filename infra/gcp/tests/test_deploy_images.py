@@ -41,6 +41,14 @@ class DeployImagesTests(unittest.TestCase):
             "gcloud": """#!/bin/bash
 set -eu
 if [[ "$1 $2" == 'compute ssh' ]]; then
+  if [[ "${@: -1}" == *'sha256sum'* ]]; then
+    echo digest >> "$CALL_LOG"
+    [[ -n "${LIVE_VERSION-}" ]] || exit 1
+    python3 -c 'import hashlib, os
+payload = "payload-" + os.environ["LIVE_VERSION"]
+print(hashlib.sha256(payload.encode()).hexdigest(), " runtime.env")'
+    exit 0
+  fi
   if [[ "${@: -1}" == *'test -x'* ]]; then
     echo preflight >> "$CALL_LOG"
     exit "${FAIL_SSH:-0}"
@@ -48,9 +56,14 @@ if [[ "$1 $2" == 'compute ssh' ]]; then
   echo deploy >> "$CALL_LOG"
   exit "${FAIL_DEPLOY:-0}"
 elif [[ "$1 $2 $3" == 'secrets versions access' ]]; then
-  echo access >> "$CALL_LOG"
+  if [[ "$4" == latest ]]; then echo access >> "$CALL_LOG"; else echo "read $4" >> "$CALL_LOG"; fi
   for arg in "$@"; do
-    if [[ "$arg" == --out-file=* ]]; then cp "$ORIGINAL_ENV" "${arg#*=}"; fi
+    [[ "$arg" == --out-file=* ]] || continue
+    if [[ "$4" == latest ]]; then
+      cp "$ORIGINAL_ENV" "${arg#*=}"
+    else
+      printf 'payload-%s' "$4" > "${arg#*=}"
+    fi
   done
 elif [[ "$1 $2 $3" == 'secrets versions add' ]]; then
   echo add >> "$CALL_LOG"
@@ -61,6 +74,15 @@ elif [[ "$1 $2 $3" == 'secrets versions add' ]]; then
     fi
   done
   exit "${FAIL_ADD:-0}"
+elif [[ "$1 $2 $3" == 'secrets versions list' ]]; then
+  echo list >> "$CALL_LOG"
+  [[ "$4" == "$GCP_RUNTIME_SECRET" && "$*" == *'--filter=state:ENABLED'* ]] || exit 98
+  printf '%s' "${ENABLED_VERSIONS-}"
+  exit "${FAIL_LIST:-0}"
+elif [[ "$1 $2 $3" == 'secrets versions disable' ]]; then
+  [[ "$*" == *"--secret=$GCP_RUNTIME_SECRET "* ]] || exit 98
+  echo "disable $4" >> "$CALL_LOG"
+  [[ "$4" != "${FAIL_DISABLE:-}" ]] || exit 1
 else
   exit 99
 fi
@@ -87,6 +109,8 @@ fi
             "GCP_DEPLOY_INSTANCE": "fantasybuilder",
             "GCP_RUNTIME_SECRET": "fantasybuilder-runtime-env",
             "DEPLOY_URL": "https://example.com",
+            "ENABLED_VERSIONS": "",
+            "LIVE_VERSION": "",
         }
 
     def deploy(self, **overrides: str) -> subprocess.CompletedProcess:
@@ -107,7 +131,8 @@ fi
         result = self.deploy()
         self.assertEqual(result.returncode, 0, result.stderr)
         self.assertEqual(
-            self.log.read_text().splitlines(), ["preflight", "access", "add", "deploy", "health"]
+            self.log.read_text().splitlines(),
+            ["preflight", "digest", "access", "add", "deploy", "health", "list"],
         )
         uploaded = (self.folder / "uploaded.env").read_bytes()
         self.assertTrue(uploaded.startswith(b'# Keep exact bytes\r\nPASSWORD="private-$value"\r\n'))
@@ -115,15 +140,69 @@ fi
         self.assertEqual(uploaded.count(b"@sha256:"), 5)
         self.assertNotIn("private-$value", result.stdout + result.stderr)
 
+    def test_deploy_old_versions_keeps_the_new_and_previously_running_ones(self) -> None:
+        """Versions are ordered numerically, whatever order the listing returns."""
+        result = self.deploy(ENABLED_VERSIONS="9\n11\n2\n10\n", LIVE_VERSION="10")
+        self.assertEqual(result.returncode, 0, result.stderr)
+        self.assertEqual(
+            self.log.read_text().splitlines()[5:],
+            ["health", "list", "read 10", "disable 9", "disable 2"],
+        )
+        self.assertNotIn("::warning::", result.stdout)
+
+    def test_deploy_failed_candidate_is_disabled_instead_of_the_running_version(self) -> None:
+        """A newer version that never started must not displace the last working one."""
+        result = self.deploy(ENABLED_VERSIONS="3\n2\n1\n", LIVE_VERSION="1")
+        self.assertEqual(result.returncode, 0, result.stderr)
+        self.assertEqual(self.log.read_text().splitlines()[-3:], ["read 2", "read 1", "disable 2"])
+
+    def test_deploy_two_enabled_versions_disables_nothing(self) -> None:
+        """The current and previous configuration always stay usable."""
+        result = self.deploy(ENABLED_VERSIONS="4\n3\n")
+        self.assertEqual(result.returncode, 0, result.stderr)
+        self.assertNotIn("disable", self.log.read_text())
+        self.assertNotIn("::warning::", result.stdout)
+
     # ---- Error paths ---- #
+
+    def test_deploy_list_failure_warns_without_failing_release(self) -> None:
+        """A missing pruning permission must not mark a healthy deployment as failed."""
+        result = self.deploy(FAIL_LIST="1", ENABLED_VERSIONS="3\n2\n1\n")
+        self.assertEqual(result.returncode, 0, result.stderr)
+        self.assertIn("::warning::", result.stdout)
+        self.assertNotIn("disable", self.log.read_text())
+
+    def test_deploy_unidentified_running_version_disables_nothing(self) -> None:
+        """Without a host snapshot or a matching version, pruning must not guess."""
+        for live in ["", "99"]:
+            with self.subTest(live=live):
+                self.log.unlink(missing_ok=True)
+                result = self.deploy(ENABLED_VERSIONS="3\n2\n1\n", LIVE_VERSION=live)
+                self.assertEqual(result.returncode, 0, result.stderr)
+                self.assertIn("::warning::", result.stdout)
+                self.assertNotIn("disable", self.log.read_text())
+
+    def test_deploy_disable_failure_continues_and_warns(self) -> None:
+        """One stuck version must not keep the others enabled or fail the release."""
+        result = self.deploy(FAIL_DISABLE="2", ENABLED_VERSIONS="4\n3\n2\n1\n", LIVE_VERSION="3")
+        self.assertEqual(result.returncode, 0, result.stderr)
+        self.assertIn("::warning::", result.stdout)
+        self.assertEqual(self.log.read_text().splitlines()[-2:], ["disable 2", "disable 1"])
+
+    def test_deploy_unexpected_listing_disables_nothing(self) -> None:
+        """Unrecognised output cannot be turned into version numbers to disable."""
+        result = self.deploy(ENABLED_VERSIONS="5\n4\n3\nprojects/x/versions/1\n")
+        self.assertEqual(result.returncode, 0, result.stderr)
+        self.assertIn("::warning::", result.stdout)
+        self.assertNotIn("disable", self.log.read_text())
 
     def test_deploy_cloud_failures_stop_subsequent_steps(self) -> None:
         """SSH, upload, startup and HTTPS failures must fail the job without retries."""
         for variable, expected in [
             ("FAIL_SSH", ["preflight"]),
-            ("FAIL_ADD", ["preflight", "access", "add"]),
-            ("FAIL_DEPLOY", ["preflight", "access", "add", "deploy"]),
-            ("FAIL_HEALTH", ["preflight", "access", "add", "deploy", "health"]),
+            ("FAIL_ADD", ["preflight", "digest", "access", "add"]),
+            ("FAIL_DEPLOY", ["preflight", "digest", "access", "add", "deploy"]),
+            ("FAIL_HEALTH", ["preflight", "digest", "access", "add", "deploy", "health"]),
         ]:
             with self.subTest(variable=variable):
                 self.log.unlink(missing_ok=True)

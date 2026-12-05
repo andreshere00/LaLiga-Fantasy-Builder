@@ -73,6 +73,23 @@ resource "google_secret_manager_secret_iam_member" "deployer_runtime" {
   member    = "serviceAccount:${google_service_account.deployer[0].email}"
 }
 
+# Lets a deployment retire the runtime versions it supersedes. No enable or destroy.
+resource "google_project_iam_custom_role" "secret_pruner" {
+  count       = var.github_actions == null ? 0 : 1
+  role_id     = "${replace(var.name_prefix, "-", "_")}_secret_pruner"
+  title       = "Fantasy Builder secret version pruner"
+  description = "List and disable secret versions."
+  permissions = ["secretmanager.versions.disable", "secretmanager.versions.list"]
+  depends_on  = [google_project_service.required]
+}
+
+resource "google_secret_manager_secret_iam_member" "deployer_pruner" {
+  count     = var.github_actions == null ? 0 : 1
+  secret_id = google_secret_manager_secret.environment["runtime"].id
+  role      = google_project_iam_custom_role.secret_pruner[0].id
+  member    = "serviceAccount:${google_service_account.deployer[0].email}"
+}
+
 resource "google_compute_instance_iam_member" "deployer_login" {
   count         = var.github_actions == null ? 0 : 1
   project       = var.project_id

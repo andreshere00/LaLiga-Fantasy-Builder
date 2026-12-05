@@ -147,7 +147,9 @@ sharing the server's resources across four users.
 Only ports 80 and 443 accept public traffic. SSH uses IAP and OS Login. Backend
 ports and PostgreSQL/Redis have no host publications. Compose's `internal`
 network carries private traffic; services requiring external providers also join
-an egress-capable network. Identity receives the actual client address from the
+an egress-capable network. PostgreSQL and Redis sit on a separate `db` network
+that only their clients join, so the frontend, gateway, scraper and radar job
+cannot reach them. Identity receives the actual client address from the
 trusted Caddy ingress. Adding another proxy requires explicit trusted-proxy
 configuration before relying on client-IP rate limits.
 

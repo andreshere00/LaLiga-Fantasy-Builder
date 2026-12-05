@@ -6,6 +6,7 @@ data and user-confirmed writes with your linked account.
 
 | Topic | Doc |
 |-------|-----|
+| Changes in v0.7.8 | [CHANGELOG.md](CHANGELOG.md#078---2026-12-05) |
 | Changes in v0.7.7 | [CHANGELOG.md](CHANGELOG.md#077---2026-12-03) |
 | Changes in v0.7.6 | [CHANGELOG.md](CHANGELOG.md#076---2026-12-01) |
 | Changes in v0.7.5 | [CHANGELOG.md](CHANGELOG.md#075---2026-12-01) |
