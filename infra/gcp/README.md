@@ -76,6 +76,26 @@ private and backed up. For collaborative use, migrate state into a separate,
 private GCS backend with restricted access and versioning. The database-backup
 bucket is not intended as a Terraform-state bucket.
 
+### Rebuilding lost state
+
+If the local state is lost, import the existing resources instead of applying into an empty
+state. Recreate `terraform.tfvars` from the live configuration, including optional features
+that are already enabled (GitHub deployment, budget, radar discovery), then run
+`terraform import` for each resource. Import cannot expand
+`google_secret_manager_secret_iam_member.vm_reader` while the secrets it iterates over are
+not yet in state. For the import only, add `import_override.tf`:
+
+```hcl
+resource "google_secret_manager_secret_iam_member" "vm_reader" {
+  for_each  = local.secret_ids
+  secret_id = "projects/${var.project_id}/secrets/${each.value}"
+}
+```
+
+Delete that file before planning. The first plan may update labels and Terraform-only
+settings that import leaves blank. Stop if it creates, replaces or destroys a resource that
+already exists.
+
 ## 2. Build and upload images
 
 ### Automatic publishing and development deployment on main
@@ -293,7 +313,9 @@ provisioning/bootstrap path, as an image-only CI activation does not update it.
 
 The existing API image also runs `scouting-worker`; no sixth image, public port,
 Secret Manager container, or managed database is added. PostgreSQL gains a third
-logical database. Upgrade the runtime and data before activating the new images:
+logical database. A VM that runs neither worker yet needs the automatic market keys
+above too, because the current Compose file requires all four. Hold merges to `main`
+until step 7: CI deployment writes the same secret and activates on the same VM.
 
 1. Retain a verified backup and recoverable identity/vault secrets. Preserve all
    existing passwords and encryption keys.
@@ -301,22 +323,33 @@ logical database. Upgrade the runtime and data before activating the new images:
    the private runtime dotenv payload. The latter must differ from
    `INTERNAL_SERVICE_TOKEN`. Compose supplies the same scouting token to Auth,
    API and worker and constructs `SCOUTING_DATABASE_URL` for API/worker.
-3. Provision `fantasy_api` and `fantasy_app` on the existing cluster using the
+3. Upload that runtime secret and run `fantasybuilder-deploy` while the old Compose file
+   is still installed. Reboots use the saved local snapshot, so it must hold the new keys
+   before a Compose file that requires them can reach the VM.
+4. Provision `fantasy_api` and `fantasy_app` on the existing cluster using the
    [scouting SQL instructions](../../docs/api/scouting/README.md#storage-and-operation).
    The PostgreSQL entrypoint runs only on fresh volumes; never delete the volume
-   to trigger initialization.
-4. Review and apply any Terraform changes, and refresh the installed host Compose,
-   initialization and backup templates through the provisioning/bootstrap path.
-   An image-only CI activation does not refresh these files. Confirm the installed
-   backup script includes `fantasy_app` before treating new backups as complete.
-5. Upload the updated runtime secret and deploy matching Auth/API/frontend images
-   with `fantasybuilder-deploy`. API applies ordered app migrations under a lock;
-   Auth applies grant migrations. The worker starts after API readiness, uses the
+   to trigger initialization. The image trusts loopback connections inside the PostgreSQL
+   container, so test the new password against the container's network address.
+5. Review and apply any Terraform changes, then rerun the startup script to refresh the
+   installed host Compose, initialization and backup templates. An image-only CI
+   activation does not refresh these files, and rerunning the script does not restart
+   containers. Confirm the installed backup script includes `fantasy_app` before treating
+   new backups as complete.
+6. Run `fantasybuilder-deploy`. From step 5 on, a reboot or a `main` deployment also starts
+   the new Compose file, workers included. API applies ordered app migrations under a lock;
+   Auth applies grant migrations. Each worker starts after API readiness, uses the
    API image and has no HTTP health endpoint.
-6. Check API readiness, worker container status and aggregate last-success/lag
-   logs. Verify saving a favorite and explicitly enabling a league watch. Check a
-   complete three-database backup and rehearse recovery with the worker stopped.
-   Use synthetic events for alert validation; no real bid or clause payment is needed.
+7. Check API readiness, worker container status and aggregate last-success/lag
+   logs. Verify saving a favorite and explicitly enabling a league watch. Run a backup,
+   confirm all three dumps and `manifest.json`, and rehearse recovery with the workers
+   stopped. Use synthetic events for alert validation; no real bid or clause payment is
+   needed.
+
+Once `auto-market-worker` runs, an armed rule can spend real Fantasy budget unattended.
+Auth may already hold write grants from earlier attempts to arm a rule. To stop spending,
+stop `fantasybuilder-auto-market-worker-1` and delete the rows in `auto_market_grants`
+(database `fantasy_auth`); stopping alone lasts only until the next reboot or deployment.
 
 The worker shares the VM's memory and CPU budget. Include polling and database
 backup activity in capacity checks; this documentation does not claim the
@@ -579,6 +612,12 @@ and writes nothing if the value cannot be read:
   mv "$draft" startup-script.before.sh
 )
 ```
+
+Updates of the large inline value repeatedly failed with `setMetadata` error code 4, a
+60-second server deadline, on both a running and a stopped VM, while adding a small key
+succeeded. The cause is unknown; replacing the value with a URL went through. If a failed
+apply leaves the VM stopped and you start it, the old inline script runs again and
+overwrites any host file edited by hand.
 
 Do not keep both keys: Compute Engine runs `startup-script` first on each boot, which
 would reinstall the old host files before the new bootstrap replaces them.
