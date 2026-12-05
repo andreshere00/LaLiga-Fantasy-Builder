@@ -19,6 +19,7 @@ does not publish an application with development credentials.
 | Shielded Debian 12 VM | OS Login, blocked project SSH keys, dedicated service account. |
 | Separate Terraform boot-disk resource | Docker data survives VM replacement; `auto_delete=false` and `prevent_destroy=true`. |
 | Private backup bucket | Regional Standard storage, daily database dumps, lifecycle expiry after 14 days plus a 7-day soft-delete recovery window. |
+| Private host bootstrap bucket | Holds the startup scripts, one object per content. The VM runs the one that `startup-script-url` metadata points to as root at boot. |
 | Artifact Registry Docker repository | App images, cleanup of old untagged versions, protection for the three most recent versions. Tagged releases require deliberate cleanup. |
 | Five Secret Manager secret containers | Runtime, identity, auth, API, and scraper dotenv files; secret versions are uploaded outside Terraform. |
 | Optional GitHub publisher and deployer | Separate keyless identities restricted to this repository ID, `main` pushes, and the CI workflow; registry writer and VM deployment permissions. |
@@ -33,8 +34,10 @@ disabled too. It acts once and does not detect a later manual re-enable or role 
 run the [security check](#security-check) for that. Destroying the resource re-enables the
 accounts without restoring removed roles.
 
-The VM service account can read only this repository and these five secrets and
-create objects only in the backup bucket. It cannot delete or download backups.
+The VM service account can read only this repository, these five secrets and the
+bootstrap bucket, and create objects only in the backup bucket. It cannot delete or
+download backups, or change its own bootstrap. Anyone who can write to the bootstrap
+bucket controls the VM, so leave write access to the provisioning identity.
 No service-account keys, application secrets, secret payload data sources, or
 secret-version resources are used by Terraform.
 Docker's forwarding chain blocks container HTTP calls to the metadata server;
@@ -334,6 +337,9 @@ sudo docker compose version
 sudo /usr/local/sbin/fantasybuilder-deploy
 ```
 
+If the journal shows that the script could not be downloaded on a new VM, the bucket
+grant may not have propagated yet: run `sudo google_metadata_script_runner startup`.
+
 The deployment helper stages all five secret files, validates Compose without
 printing resolved values, pulls images, runs identity migrations, starts the
 stack, and waits for health checks. Only then does it atomically switch
@@ -413,7 +419,7 @@ migration, Auth, API and both workers join it; the frontend, gateway, scraper an
 do not. Traffic stays unencrypted inside this single host.
 
 The change is in the Compose template, which reaches a running VM only through the
-startup script. `terraform apply` updates instance metadata but executes nothing, and an
+startup script. `terraform apply` uploads the new script but executes nothing, and an
 image-only CI activation keeps using the installed file. Plan a short interruption, because
 PostgreSQL, Redis and their clients are recreated. Do not run this while CI is deploying.
 
@@ -423,8 +429,8 @@ PostgreSQL, Redis and their clients are recreated. Do not run this while CI is d
    sudo systemctl start fantasybuilder-backup.service
    ```
 
-2. On your workstation, review the plan (the VM must show an in-place metadata update, never
-   a replacement) and apply it:
+2. On your workstation, review the plan (a new bootstrap object replaces the old one and the
+   VM updates in place; the VM and boot disk must never be replaced) and apply it:
 
    ```bash
    terraform -chdir=infra/gcp plan -out=deployment.tfplan
@@ -519,18 +525,82 @@ live writes. Full provider/recovery checks remain in the
 
 VM deletion protection defaults to true. The separate disk additionally has
 `prevent_destroy`, secrets have deletion protection, and a non-empty backup
-bucket cannot be force-deleted. An intentional teardown requires explicit
+or bootstrap bucket cannot be force-deleted. An intentional teardown requires explicit
 configuration changes after recovery has been verified. These guards preserve
 billable resources too: retained disks, addresses, buckets, images, and secret
 versions can keep accruing charges after a VM is stopped or removed.
 
-Startup scripts run at boot. Terraform updates metadata without replacing the
-VM; it does not immediately execute updated bootstrap contents on a running VM.
-Apply infrastructure changes, review the plan for replacements, then use a
-maintenance reboot or explicitly rerun the guest startup-script runner to install
-updated units/configuration. Schedule OS/Docker updates separately. Source images
-initialize only empty disks; an advancing Debian image family never refreshes a
+Startup scripts run at boot. The bootstrap embeds every host file, so Terraform
+uploads it to the private bootstrap bucket and instance metadata holds only its URL.
+A later change uploads a new object named after its content and updates that URL in
+place. Earlier objects are left in the bucket, so a failed apply never leaves the URL
+pointing at nothing. The object content is sensitive in the plan: the `bootstrap`
+output shows which host files, template or radar setting change. Apply infrastructure
+changes and review the plan for replacements and that output. Applying alone runs
+nothing: use a maintenance reboot or explicitly rerun the guest startup-script runner
+to install updated units/configuration:
+
+```bash
+sudo google_metadata_script_runner startup
+```
+
+Any later reboot installs whatever was last applied, including a new Compose file, so
+add the runtime secrets and databases a new service needs before applying. To roll
+back a bootstrap change, revert it, apply and rerun the runner. Do not apply a revision
+from before the bootstrap moved to Cloud Storage: it writes the inline value back, the
+large metadata update that kept failing. Schedule OS/Docker updates separately. Source
+images initialize only empty disks; an advancing Debian image family never refreshes a
 populated database disk automatically.
+
+### Moving an existing VM off the inline startup script
+
+VMs provisioned earlier carry the bootstrap in the `startup-script` metadata value.
+The next apply creates the bootstrap bucket and object, grants the VM read access, and
+swaps that value for `startup-script-url` in an in-place change of the instance. Stop
+if the plan replaces the VM or the boot disk. Before applying, save the old value; it
+is the way back from this first change. The block refuses to overwrite an earlier copy
+and writes nothing if the value cannot be read:
+
+```bash
+(
+  set -euo pipefail
+  umask 077
+  PROJECT_ID=your-existing-project-id
+  if [ -e startup-script.before.sh ]; then
+    echo 'startup-script.before.sh already exists; keeping it.' >&2
+    exit 1
+  fi
+  draft=$(mktemp)
+  trap 'rm -f "$draft"' EXIT
+  gcloud compute instances describe fantasybuilder --project="$PROJECT_ID" \
+    --zone=us-central1-a --format=json |
+    python3 -c 'import json,sys; print(next(i["value"] for i in json.load(sys.stdin)["metadata"]["items"] if i["key"] == "startup-script"), end="")' \
+    > "$draft"
+  mv "$draft" startup-script.before.sh
+)
+```
+
+Do not keep both keys: Compute Engine runs `startup-script` first on each boot, which
+would reinstall the old host files before the new bootstrap replaces them.
+
+If the first bootstrap from Cloud Storage misbehaves, run the saved script on the VM to
+restore the previous host files, then redeploy:
+
+```bash
+gcloud compute scp startup-script.before.sh fantasybuilder: --project=your-existing-project-id \
+  --zone=us-central1-a --tunnel-through-iap
+```
+
+```bash
+sudo bash startup-script.before.sh
+```
+
+```bash
+sudo /usr/local/sbin/fantasybuilder-deploy
+```
+
+This lasts only until the next boot, which runs the script in the bucket again. Revert
+the faulty change, keeping URL delivery, and apply before rebooting.
 
 ## Security check
 
@@ -549,13 +619,19 @@ Set `NAME_PREFIX` if you changed `name_prefix`. It exits 1 when:
 - an enabled ingress firewall rule opens TCP 22 or 3389 to `0.0.0.0/0` or `::/0`;
 - a network named `default` exists;
 - a `<prefix>-*-env` secret has more than two enabled versions. CI prunes only the runtime
-  secret, so disable old versions of the other four by hand after verifying a release.
+  secret, so disable old versions of the other four by hand after verifying a release;
+- a service account or public principal holds `roles/storage.admin`,
+  `roles/storage.objectAdmin` or `roles/storage.objectUser` on the project;
+- the `<project>-<prefix>-host` bootstrap bucket grants anything but read roles to anyone
+  other than the project's owners and editors.
 
 It exits 2 when a listing fails or no secret matches the prefix, so missing permissions or a
-wrong `NAME_PREFIX` never look like a clean project. The
-caller needs to read the project IAM policy, firewall rules, networks, secrets and secret
-versions. The CI deployer cannot; run it as an operator. Grants inherited by a group, grants
-on single resources and firewall policies are not inspected.
+wrong `NAME_PREFIX` never look like a clean project. That includes a project whose bootstrap
+bucket has not been applied yet. The caller needs to read the project IAM policy, firewall
+rules, networks, secrets, secret versions and the bootstrap bucket's IAM policy. The CI
+deployer cannot; run it as an operator. Grants inherited by a group or from a folder or
+organization, custom roles on the project, grants on other single resources and firewall
+policies are not inspected.
 
 ## Validate without deploying
 
@@ -612,7 +688,7 @@ Unknown candidates still require identity review. The API reads the resulting
 release locally. Missed runs are skipped rather than downloaded on another day;
 failed attempts consume the weekly slot. See the
 [runbook](../../docs/scraping/radar-operations.md) for setup and monitoring.
-Changing VM metadata with Terraform does not immediately rerun bootstrap on an
+Updating the bootstrap with Terraform does not immediately rerun it on an
 existing host; follow the documented bootstrap/deployment procedure before
 expecting the timer state to change. Source activation (`DATAMB_ENABLED=true` in
 the scraping service), application deployment and Terraform apply are separate

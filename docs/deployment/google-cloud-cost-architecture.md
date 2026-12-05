@@ -75,7 +75,7 @@ eligibility. Region choice also determines where account and vault data reside.
 | `e2-small` compute | $12.23 | $0.016752855/hour × 730 hours. |
 | One attached external IPv4 address | $3.65 | Approximately $0.005/hour; reserve it for stable DNS. |
 | 30 GiB `pd-standard` disk | $0 if eligible | Stay within the account's unused standard-disk free allowance; the allowance is shared, not per VM. |
-| Small backup bucket | $0 if eligible, otherwise usage charges | Regional Standard storage in an eligible US region; retained backups and operations must fit the account's allowance. |
+| Small backup and bootstrap buckets | $0 if eligible, otherwise usage charges | Regional Standard storage in an eligible US region; retained backups and operations must fit the account's allowance. |
 | Internet traffic | $0 within the selected tier's allowance | Explicitly choose Standard Network Tier for the VM's address; its first 200 GiB/month per account are free. Premium Tier has different rates. |
 | Container image storage | Small usage-dependent charge | Artifact Registry has only 0.5 GB free; multiple application images and retained revisions can exceed it. Use cleanup policies. |
 | DNS | No additional GCP charge | Keep the registrar's existing DNS service; Cloud DNS is unnecessary. |

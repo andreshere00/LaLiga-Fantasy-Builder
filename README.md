@@ -6,15 +6,7 @@ data and user-confirmed writes with your linked account.
 
 | Topic | Doc |
 |-------|-----|
-| Changes in v0.7.8 | [CHANGELOG.md](CHANGELOG.md#078---2026-12-05) |
-| Changes in v0.7.7 | [CHANGELOG.md](CHANGELOG.md#077---2026-12-03) |
-| Changes in v0.7.6 | [CHANGELOG.md](CHANGELOG.md#076---2026-12-01) |
-| Changes in v0.7.5 | [CHANGELOG.md](CHANGELOG.md#075---2026-12-01) |
-| Changes in v0.7.4 | [CHANGELOG.md](CHANGELOG.md#074---2026-12-01) |
-| Changes in v0.7.3 | [CHANGELOG.md](CHANGELOG.md#073---2026-12-01) |
-| Changes in v0.7.2 | [CHANGELOG.md](CHANGELOG.md#072---2026-12-01) |
-| Changes in v0.7.1 | [CHANGELOG.md](CHANGELOG.md#071---2026-11-27) |
-| Changes in v0.7.0 | [CHANGELOG.md](CHANGELOG.md#070---2026-11-24) |
+| Changes in v0.7.x | [0.7.8](CHANGELOG.md#078---2026-12-05) · [0.7.7](CHANGELOG.md#077---2026-12-03) · [0.7.6](CHANGELOG.md#076---2026-12-01) · [0.7.5](CHANGELOG.md#075---2026-12-01) · [0.7.4](CHANGELOG.md#074---2026-12-01) · [0.7.3](CHANGELOG.md#073---2026-12-01) · [0.7.2](CHANGELOG.md#072---2026-12-01) · [0.7.1](CHANGELOG.md#071---2026-11-27) · [0.7.0](CHANGELOG.md#070---2026-11-24) |
 | Changes in v0.6.2 | [CHANGELOG.md](CHANGELOG.md#062---2026-11-17) |
 | Changes in v0.6.1 | [CHANGELOG.md](CHANGELOG.md#061---2026-11-13) |
 | Changes in v0.6.0 | [CHANGELOG.md](CHANGELOG.md#060---2026-11-11) |

@@ -27,6 +27,16 @@ output "backup_bucket" {
   value = "gs://${google_storage_bucket.backups.name}"
 }
 
+output "bootstrap" {
+  description = "Fingerprints of the root bootstrap, so a plan shows what changes in the sensitive object."
+  value = {
+    url                     = "gs://${google_storage_bucket.host.name}/${google_storage_bucket_object.startup_script.name}"
+    radar_discovery_enabled = var.radar_discovery_enabled
+    template_sha256         = filesha256("${path.module}/templates/startup.sh.tftpl")
+    files                   = { for file, asset in local.assets : file => "${asset.mode} ${sha256(asset.content)}" }
+  }
+}
+
 output "vm_service_account" {
   value = google_service_account.vm.email
 }
