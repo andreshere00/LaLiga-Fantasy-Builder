@@ -15,6 +15,7 @@
 *.tfvars.json
 !*.tfvars.example
 crash.log
+startup-script.before.sh
 
 # Python / uv
 backend/**/.venv/

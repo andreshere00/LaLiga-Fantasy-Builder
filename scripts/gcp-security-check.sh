@@ -32,14 +32,17 @@ policy=$(gcloud projects get-iam-policy "$project" --format=json --quiet) ||
   incomplete 'read the project IAM policy'
 grants=$(printf '%s' "$policy" | python3 -I -c '
 import json, re, sys
+storage_writers = ("roles/storage.admin", "roles/storage.objectAdmin", "roles/storage.objectUser")
 for binding in json.load(sys.stdin).get("bindings", []):
     role = binding["role"]
-    if role not in ("roles/editor", "roles/owner"):
-        continue
     for member in binding.get("members", []):
         google_agent = re.fullmatch(r"serviceAccount:\d+@cloudservices\.gserviceaccount\.com", member)
-        if member.startswith("serviceAccount:") and not (google_agent and role == "roles/editor"):
-            print(member.split(":", 1)[1], "holds", role)
+        if role in ("roles/editor", "roles/owner"):
+            if member.startswith("serviceAccount:") and not (google_agent and role == "roles/editor"):
+                print(member.split(":", 1)[1], "holds", role)
+        # People and groups provision; any other principal could replace the root bootstrap.
+        elif role in storage_writers and not member.startswith(("user:", "group:")):
+            print(member.split(":", 1)[-1], "holds", role, "and can write the bootstrap bucket")
 ') || incomplete 'parse the project IAM policy'
 
 # Only enabled ingress rules open anything. A missing port list means every port.
@@ -103,6 +106,26 @@ while IFS= read -r secret; do
 done <<<"$secrets"
 # A wrong prefix would otherwise skip every secret and still report a clean project.
 ((checked > 0)) || incomplete "find any $prefix-*-env secret; check NAME_PREFIX"
+
+# The VM runs this bucket's objects as root: beyond the project's own owners and editors,
+# only read grants belong on it.
+bucket="$project-$prefix-host"
+bucket_policy=$(gcloud storage buckets get-iam-policy "gs://$bucket" --project="$project" \
+  --format=json --quiet) || incomplete "read the IAM policy of bucket $bucket"
+writers=$(printf '%s' "$bucket_policy" | python3 -I -c '
+import json, sys
+readers = ("objectViewer", "legacyObjectReader", "legacyBucketReader")
+for binding in json.load(sys.stdin).get("bindings", []):
+    role = binding["role"]
+    if role in ["roles/storage." + name for name in readers]:
+        continue
+    for member in binding.get("members", []):
+        if not member.startswith(("projectOwner:", "projectEditor:")):
+            print(member.split(":", 1)[-1], "holds", role, "on bucket", sys.argv[1])
+' "$bucket") || incomplete "parse the IAM policy of bucket $bucket"
+while IFS= read -r message; do
+  [[ -z "$message" ]] || finding "$message"
+done <<<"$writers"
 
 if ((findings > 0)); then
   echo "$findings finding(s) in project $project."

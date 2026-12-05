@@ -6,6 +6,21 @@ entry, not a claim that every optional provider or deployment gate is complete.
 
 ## [Unreleased]
 
+## [0.7.9] - 2026-12-05
+
+### Infrastructure
+
+- The GCP VM boots its startup script from a private Cloud Storage bucket through
+  `startup-script-url`: updating the inline `startup-script` metadata value, about 150 KB,
+  kept failing with a Compute API deadline. The VM can only read that bucket. Each bootstrap
+  change uploads an object named after its content, keeps the earlier ones and updates the
+  short URL in place, and the `bootstrap` Terraform output shows which files change. On an
+  existing VM the apply swaps the metadata key in place; reboot or rerun the startup-script
+  runner to install the new host files.
+- The GCP security check also reports service accounts or public principals with project
+  storage write roles, and any non-read grant on the bootstrap bucket beyond project owners
+  and editors.
+
 ## [0.7.8] - 2026-12-05
 
 ### Infrastructure
