@@ -1244,6 +1244,7 @@ const endpointContracts: Array<{
   { method: "POST", path: /^\/api\/auto-market\/leagues\/[^/]+\/rules$/, response: autoResultSchema, request: autoRuleWriteSchema },
   { method: "PUT", path: /^\/api\/auto-market\/leagues\/[^/]+\/rules\/[^/]+$/, response: autoResultSchema, request: autoRuleWriteSchema },
   { method: "DELETE", path: /^\/api\/auto-market\/leagues\/[^/]+\/rules\/[^/]+$/, response: autoResultSchema },
+  { method: "POST", path: /^\/api\/auto-market\/leagues\/[^/]+\/grant$/, response: autoResultSchema },
   { method: "GET", path: /^\/api\/auto-market\/leagues\/[^/]+\/executions$/, response: autoExecutionsSchema, query: autoExecutionsQuerySchema },
   { method: "DELETE", path: /^\/api\/auto-market\/account$/, response: autoResultSchema },
   { method: "POST", path: /^\/api\/lineup-builder\/leagues\/[^/]+\/build$/, response: lineupBuildResponseSchema, request: lineupBuildRequestSchema },

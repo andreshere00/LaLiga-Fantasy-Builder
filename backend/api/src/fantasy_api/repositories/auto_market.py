@@ -10,6 +10,7 @@ from typing import Any
 
 import asyncpg
 
+from fantasy_api.domain.auto_market import WriteGrant
 from fantasy_api.domain.errors import NotFoundError, UpstreamError
 from fantasy_api.repositories.application_database import ApplicationDatabase
 from fantasy_api.schemas.auto_market import (
@@ -141,6 +142,7 @@ class AutoMarketSession:
             rules=[rule_from_row(row) for row in rows],
             status=state["status"] if state else "inactive",
             checked_at=state["checked_at"] if state else None,
+            grant_expires_at=state["grant_expires_at"] if state else None,
         )
 
     async def rule(self, league: str, rule_id: int) -> Any:
@@ -256,7 +258,7 @@ class AutoMarketSession:
         self,
         league: str,
         league_name: str,
-        grant: str,
+        grant: WriteGrant,
         write: AutoRuleWrite,
         player_name: str,
         baseline: int,
@@ -336,20 +338,22 @@ class AutoMarketSession:
         if updated is None:
             raise NotFoundError("armed rule not found")
 
-    async def resume(self, league: str, grant: str) -> None:
-        """Store a fresh grant and wake a league paused for reconnection or membership."""
-        await self.conn.execute(
-            "UPDATE auto_market_leagues SET grant_id=$3,"
+    async def resume(self, league: str, grant: WriteGrant) -> bool:
+        """Store a fresh grant and wake a paused league; ``False`` when the league is idle."""
+        row = await self.conn.fetchrow(
+            "UPDATE auto_market_leagues SET grant_id=$3,grant_expires_at=$4,"
             "status=CASE WHEN status IN ('needs_reauth','not_member') "
             "THEN 'active' ELSE status END,"
             "next_check=CASE WHEN status IN ('needs_reauth','not_member') THEN now() "
             "ELSE next_check END,"
             "failures=CASE WHEN status IN ('needs_reauth','not_member') THEN 0 ELSE failures END "
-            "WHERE owner_id=$1 AND league_id=$2 AND status <> 'inactive'",
+            "WHERE owner_id=$1 AND league_id=$2 AND status <> 'inactive' RETURNING league_id",
             self.owner,
             league,
-            grant,
+            grant.grant_id,
+            grant.expires_at,
         )
+        return row is not None
 
     async def cancel(self, league: str, rule_id: int) -> bool:
         """Cancel a live rule; return whether the league has no live rules left."""
@@ -368,7 +372,8 @@ class AutoMarketSession:
     async def deactivate_if_idle(self, league: str) -> bool:
         """Pause the league when no live rule remains, clearing its grant reference."""
         row = await self.conn.fetchrow(
-            "UPDATE auto_market_leagues l SET status='inactive',grant_id=NULL "
+            "UPDATE auto_market_leagues l SET status='inactive',grant_id=NULL,"
+            "grant_expires_at=NULL "
             "WHERE owner_id=$1 AND league_id=$2 AND status <> 'inactive' AND NOT EXISTS "
             "(SELECT 1 FROM auto_market_rules r WHERE r.owner_id=l.owner_id "
             "AND r.league_id=l.league_id AND r.state = ANY($3)) RETURNING league_id",
@@ -414,14 +419,16 @@ class AutoMarketSession:
         """Erase this owner's rules and attempt history."""
         await self.conn.execute("DELETE FROM auto_market_leagues WHERE owner_id=$1", self.owner)
 
-    async def _activate(self, league: str, name: str, grant: str) -> None:
+    async def _activate(self, league: str, name: str, grant: WriteGrant) -> None:
         """Create or resume the league row and schedule an immediate pass."""
         await self.conn.execute(
-            "INSERT INTO auto_market_leagues(owner_id,league_id,league_name,grant_id) "
-            "VALUES ($1,$2,$3,$4) ON CONFLICT(owner_id,league_id) DO UPDATE SET "
-            "league_name=$3,grant_id=$4,status='active',next_check=now(),failures=0",
+            "INSERT INTO auto_market_leagues(owner_id,league_id,league_name,grant_id,"
+            "grant_expires_at) VALUES ($1,$2,$3,$4,$5) ON CONFLICT(owner_id,league_id) "
+            "DO UPDATE SET league_name=$3,grant_id=$4,grant_expires_at=$5,status='active',"
+            "next_check=now(),failures=0",
             self.owner,
             league,
             name,
-            grant,
+            grant.grant_id,
+            grant.expires_at,
         )

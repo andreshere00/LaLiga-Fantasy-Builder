@@ -35,10 +35,11 @@ verified JWT `sub`; a caller `user_id` is never accepted. Write bodies use `extr
 
 | Method | Path | Behavior |
 | --- | --- | --- |
-| GET | `/auto-market/leagues/{league_id}/rules` | Rules newest first with derived threshold, latest attempt and worker status |
+| GET | `/auto-market/leagues/{league_id}/rules` | Rules newest first with derived threshold, latest attempt, worker status and `grantExpiresAt` |
 | POST | `/auto-market/leagues/{league_id}/rules` | Arm a rule (201). Verifies league membership and the player, snapshots the baseline and creates the write delegation |
 | PUT | `/auto-market/leagues/{league_id}/rules/{rule_id}` | Replace an `armed` rule and re-baseline it. Listed, running or finished rules return 404 |
 | DELETE | `/auto-market/leagues/{league_id}/rules/{rule_id}` | Cancel an `armed` or `listed` rule; revokes the delegation when it was the last live rule |
+| POST | `/auto-market/leagues/{league_id}/grant` | Renew the league's write delegation for 30 days and resume it (no body). See [Renewing the permission](#renewing-the-permission) |
 | GET | `/auto-market/leagues/{league_id}/executions?limit=50` | Newest attempted market writes |
 | DELETE | `/auto-market/account` | Erase rules and history, revoke every write delegation |
 
@@ -60,11 +61,33 @@ Background writes use an **explicit opaque write grant**, never a persisted brow
 
 1. `POST .../rules` creates it through Auth `PUT /internal/auto-market/leagues/{league_id}/grant`
    with the caller's JWT and `INTERNAL_SERVICE_TOKEN`. It expires after 30 days and is renewed
-   each time a rule is armed.
+   when a rule is armed or saved, or when you [renew it](#renewing-the-permission). Auth returns
+   the expiry, which the API stores per league (migration `0005_auto_market_grant_expiry.sql`).
 2. The worker redeems it with `POST /internal/auto-market/leagues/{league_id}/bearer` and the
    separate `AUTO_MARKET_SERVICE_TOKEN`. A scouting read grant cannot redeem a write bearer.
 3. Cancelling the last live rule, deleting the account, unlinking or re-pairing LaLiga revokes
    it. See [Auth](../../../backend/auth/README.md#auto-market-write-delegation).
+
+### Renewing the permission
+
+**Renew permission** in the *Auto market* sheet, after its confirmation, calls
+`POST /auto-market/leagues/{league_id}/grant`. That confirmation is the explicit user action
+that lets **every live rule of the league**, auto-buys included, act for 30 more days; the
+dialog shows how many rules of each side it covers. Rules are not edited or re-baselined, so
+`listed` list-only rules keep running without being cancelled.
+
+The route needs your JWT. It returns 404, without creating a delegation, when the league has no
+live rule or you are no longer in it, and 401 `needs_reauth` when your LaLiga session ended
+(link the account again, then renew). A league paused as `needs_reauth` or `not_member` is
+checked again at once. The worker cannot renew: it holds only `AUTO_MARKET_SERVICE_TOKEN`,
+which redeems a grant and never extends it. Nothing renews automatically.
+
+`grantExpiresAt` is `null` for a league with no live rule, and for rules stored before this
+field existed until the next arm, save or renewal. It is the expiry Auth reported then: after
+unlinking or re-pairing LaLiga the delegation is revoked at once, whatever the date says.
+
+Auth and the API must be upgraded together: an older API rejects the new grant response, and a
+newer API rejects the old one, so arming, saving and renewing answer 502 until both match.
 
 Arm-time ownership checks are best effort when upstream omits the manager; the worker
 rechecks ownership and availability immediately before every write.
@@ -107,9 +130,8 @@ and keeps selling to offers at the floor. Offers whose `status` is not exactly `
 A list-only rule ends only when you cancel it (the current listing stays on the market), the
 player leaves your squad (`executed`), its `expiresAt` passes (`expired`, even while `listed`),
 or a listing write fails (`failed`). It cannot be edited once `listed`. The write delegation
-still expires 30 days after the last rule was armed or saved in that league; the league then
-pauses as `needs_reauth` and nothing is relisted until you arm a rule again (cancel one and
-re-arm it if every player already has one).
+still expires 30 days after the last arm, save or [renewal](#renewing-the-permission) in that
+league; the league then pauses as `needs_reauth` and nothing is relisted until you renew it.
 
 A buy is skipped, and the rule stays `armed`, when the amount exceeds `maxSpend`, the bidding
 limit (cash plus 20% of squad value), cash for a clause, or the 24-player squad cap (players

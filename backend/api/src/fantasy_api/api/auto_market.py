@@ -81,6 +81,17 @@ async def cancel_rule(
     return AutoMarketResult()
 
 
+@router.post("/leagues/{league_id}/grant", response_model=AutoMarketResult)
+async def renew_grant(
+    league_id: Identifier,
+    authorization: str | None = Header(default=None),
+) -> AutoMarketResult:
+    """Renew the league's write permission. This request is the user's confirmation."""
+    user, jwt = await get_current_user(authorization)
+    await _service().renew(user.user_id, jwt, league_id)
+    return AutoMarketResult()
+
+
 @router.get("/leagues/{league_id}/executions", response_model=AutoExecutionsResponse)
 async def list_executions(
     league_id: Identifier,
