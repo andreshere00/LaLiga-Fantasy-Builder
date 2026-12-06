@@ -8,6 +8,11 @@ entry, not a claim that every optional provider or deployment gate is complete.
 
 ### Automatic market rules
 
+- List-only sell rules (*Only list them*, *Never, I choose*) now keep the player on the market:
+  they stay `listed`, list again at the current value whenever the listing ends, adopt a
+  listing that already exists, and never accept offers. They end when cancelled, when the
+  player leaves the squad, at their deadline or on a failed write. Rules already closed as
+  done are not revived: arm them again once. The 30-day write delegation still applies.
 - A listing past its `expirationDate` no longer counts as being on the market, so the worker
   can list the player again even while the market snapshot still shows the lapsed row.
 

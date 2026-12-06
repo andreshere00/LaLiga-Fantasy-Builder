@@ -328,11 +328,14 @@ async def test_evaluate_sell_list_only_lists_at_value_without_waiting_or_accepti
     assert [b for _, _, b in state["writes"]] == [{"playerId": "s7", "salePrice": 106_000_000}]
     stored = repo.rules[1]["rule"]
     assert (stored.state, stored.listed_price, stored.accept_floor) == (
-        "executed",
+        "listed",
         106_000_000,
         None,
     )
     assert repo.log == [(1, "list", "ok", None, 106_000_000)]
+    assert repo.league["status"] == "active" and repo.league["next_check"] == NOW + timedelta(
+        minutes=5
+    )
 
 
 async def test_evaluate_sell_list_now_lists_below_the_threshold_then_sells_at_the_floor():
@@ -410,8 +413,8 @@ async def test_evaluate_sell_list_now_adopts_an_existing_listing_without_a_secon
         list_now=True,
     )
     repo, state, _ = await run(only, market=on_market)
-    assert state["writes"] == [] and repo.state() == "executed"
-    assert repo.log == [(1, "skip", "skipped", "already_listed", None)]
+    assert state["writes"] == [] and repo.state() == "listed"
+    assert repo.rules[1]["rule"].accept_floor is None
     repo, state, _ = await run(rule(list_now=True), market=on_market)
     assert state["writes"] == [] and repo.state() == "listed"
     assert repo.rules[1]["rule"].accept_floor == 105_000_000
@@ -470,6 +473,72 @@ async def test_evaluate_listed_listing_past_its_expiration_is_listed_again():
 
     # Assert
     assert len(state["writes"]) == 1 and repo.state() == "listed"
+
+
+def list_only_listed(**changes):
+    """A list-only rule whose player was put on the market a day ago."""
+    return rule(
+        **{
+            "state": "listed",
+            "trigger_kind": "none",
+            "trigger_percent": None,
+            "threshold_amount": 100_000_000,
+            "price_mode": "market_value",
+            "list_now": True,
+            "listed_price": 104_000_000,
+            "listed_at": NOW - timedelta(days=1),
+        }
+        | changes
+    )
+
+
+async def test_evaluate_list_only_lapsed_listing_is_listed_again_at_the_current_value():
+    # Arrange
+    listed = list_only_listed()
+
+    # Act
+    repo, state, _ = await run(listed)
+
+    # Assert
+    assert [b for _, _, b in state["writes"]] == [{"playerId": "s7", "salePrice": 106_000_000}]
+    stored = repo.rules[1]["rule"]
+    assert (stored.state, stored.listed_price, stored.accept_floor) == ("listed", 106_000_000, None)
+
+
+async def test_evaluate_list_only_open_listing_with_a_high_offer_never_accepts_or_relists():
+    # Arrange
+    on_market = [{"id": "m1", "discr": "marketPlayerTeam", "playerMaster": {"id": "7"}}]
+    offers = [{"id": "o1", "money": 999_000_000, "status": "pending", "marketId": "m1"}]
+
+    # Act
+    repo, state, _ = await run(list_only_listed(), market=on_market, offers=offers)
+
+    # Assert
+    assert state["writes"] == [] and repo.state() == "listed" and repo.log == []
+    assert repo.league["next_check"] == NOW + timedelta(minutes=5)
+
+
+async def test_evaluate_list_only_listed_past_its_deadline_expires_without_listing():
+    # Arrange
+    listed = list_only_listed(expires_at=NOW - timedelta(minutes=1))
+
+    # Act
+    repo, state, _ = await run(listed)
+
+    # Assert
+    assert state["writes"] == [] and repo.state() == "expired"
+
+
+async def test_evaluate_list_only_listed_player_left_squad_closes_without_listing():
+    # Arrange
+    cards = world()["cards"]
+    cards["7"]["managerId"] = "2"
+
+    # Act
+    repo, state, _ = await run(list_only_listed(), cards=cards)
+
+    # Assert
+    assert state["writes"] == [] and repo.state() == "executed"
 
 
 @pytest.mark.parametrize(
