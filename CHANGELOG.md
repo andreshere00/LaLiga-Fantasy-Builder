@@ -6,6 +6,13 @@ entry, not a claim that every optional provider or deployment gate is complete.
 
 ## [Unreleased]
 
+### Documentation
+
+- The GCP upgrade steps for the workers now save the new runtime keys into the VM snapshot
+  before the new Compose file can reach it, and describe how to stop automatic market
+  spending. The GCP guide also covers rebuilding lost Terraform state by import and the
+  failed inline startup-script metadata updates.
+
 ## [0.7.9] - 2026-12-05
 
 ### Infrastructure
