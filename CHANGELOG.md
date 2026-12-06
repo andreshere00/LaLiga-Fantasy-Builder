@@ -6,6 +6,8 @@ entry, not a claim that every optional provider or deployment gate is complete.
 
 ## [Unreleased]
 
+## [0.7.12] - 2026-12-06
+
 ### Infrastructure
 
 - The VM bootstrap now creates a persistent 2 GB swap file (`/swapfile`, `vm.swappiness=10`).
