@@ -6,6 +6,14 @@ entry, not a claim that every optional provider or deployment gate is complete.
 
 ## [Unreleased]
 
+### Scraping
+
+- The scraping service's in-memory page cache is now bounded by size as well as by entry count:
+  it evicts the least recently used pages above 128 MiB (`SCRAPER_CACHE_MAX_BYTES`, at most
+  384 MiB; `SCRAPER_CACHE_MAX_ENTRIES` keeps the 512-entry limit). Before, 512 full pages could
+  reach about 360 MB, since one page takes about 700 KB in memory, and push the container past
+  its 512 MB limit. `/internal/health` reports `cache.bytes` and `cache.max_bytes`.
+
 ### Tooling
 
 - The pre-commit test hooks now run only the tests affected by the staged files instead of every

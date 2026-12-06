@@ -24,6 +24,8 @@ class ScraperSettings(BaseSettings):
         max_redirects: Redirect hops followed manually.
         max_body_bytes: Decoded body cap for pages.
         max_sitemap_bytes: Decoded body cap for sitemaps.
+        cache_max_entries: Entries the in-memory cache keeps before evicting.
+        cache_max_bytes: Estimated bytes the in-memory cache keeps before evicting.
         ttl_*_s: Fresh lifetimes in seconds.
         swr_*_s: Extra window during which stale values survive a failed refresh.
     """
@@ -42,6 +44,8 @@ class ScraperSettings(BaseSettings):
     max_redirects: int = Field(default=3, ge=0, le=3)
     max_body_bytes: int = 4 * 1024 * 1024
     max_sitemap_bytes: int = 8 * 1024 * 1024
+    cache_max_entries: int = Field(default=512, ge=1)
+    cache_max_bytes: int = Field(default=128 * 1024 * 1024, ge=1024 * 1024, le=384 * 1024 * 1024)
     ttl_profile_s: int = 600
     ttl_market_s: int = 300
     ttl_competition_s: int = 21_600
