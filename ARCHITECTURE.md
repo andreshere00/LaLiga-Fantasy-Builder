@@ -40,17 +40,17 @@ sequenceDiagram
     participant API
     participant Auth
     participant LaLiga
-    Browser->>Identity: Same-origin /auth sign-in; secure session cookie
+    Browser->>Identity: Same-origin /auth sign-in, secure session cookie
     Browser->>Identity: GET /auth/token using session
     Identity-->>Browser: Short-lived Ed25519 application JWT
     Browser->>API: /api/... with Bearer application JWT
-    API->>API: Verify JWT via identity JWKS; authorize sub
+    API->>API: Verify JWT via identity JWKS, authorize sub
     API->>Auth: Private bearer request, application JWT + service token
-    Auth->>Auth: Verify identity and ownership; decrypt/refresh connection
+    Auth->>Auth: Verify identity and ownership, decrypt/refresh connection
     Auth-->>API: Short-lived LaLiga bearer on private connection
     API->>LaLiga: Caller-scoped upstream request
     LaLiga-->>API: Fantasy data
-    API-->>Browser: Validated JSON; no LaLiga credentials
+    API-->>Browser: Validated JSON, no LaLiga credentials
 ```
 
 Authorization comes from the verified JWT `sub`, never a caller-supplied user ID.
