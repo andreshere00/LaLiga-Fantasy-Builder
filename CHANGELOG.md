@@ -11,6 +11,8 @@ entry, not a claim that every optional provider or deployment gate is complete.
 - Market and Players show one **Filters** button on phones and tablets instead of a wrapped row of column
   labels; it opens a sheet with every column's filter. Phone cards are tighter, the header and toolbar no
   longer stay pinned on landscape phones, and the standings retry button no longer shows empty scrollbars.
+- On tablets and landscape screens the Lineup pitch is sized to fit between the header and the bottom
+  navigation, so the whole formation shows without scrolling (never narrower than 320px).
 
 ## [0.7.12] - 2026-12-06
 

@@ -77,7 +77,9 @@
     --lineup-col-side: min(22.5vw, 100%);
     --lineup-col-sidebar: var(--lineup-col-side);
     --lineup-col-squad: var(--lineup-col-side);
-    --lineup-col-pitch: min(90vw, 100%);
+    --lineup-pitch-fit-w: max(320px, calc((100dvh - var(--app-header-height, 65px) - var(--app-bottom-nav-height, 0px) - 16px) * 611 / 761));
+    /* Whole pitch fits between header and bottom nav; 320px floor keeps tiles legible on short screens. */
+    --lineup-col-pitch: min(90vw, 100%, var(--lineup-pitch-fit-w));
     --lineup-board-col-gap: min(var(--lineup-gap-1-20), clamp(12px, 3vw, 24px));
     --lineup-tile-w: min(calc(var(--lineup-col-pitch) / 5), 22vw);
     --lineup-tile-h: calc(var(--lineup-tile-w) * 4 / 3);

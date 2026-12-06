@@ -94,6 +94,8 @@ fixed to the bottom of the viewport. It accounts for device safe areas, keeps
 the active destination visible, and reserves space below the footer so content
 is not covered. Branding and account options stay in the top header; desktop
 navigation remains in the header.
+When Lineup stacks (narrow or portrait-ish windows), the pitch is capped so its full height fits
+between the header and the bottom navigation, with a 320px minimum width on very short screens.
 Links never use text underlines, including on hover, focus, and visited states;
 keyboard focus indicators remain visible.
 Market **Sell options** and catalog **Owned by** group each manager's avatar
