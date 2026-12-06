@@ -16,7 +16,7 @@ does not publish an application with development credentials.
 | Custom VPC and subnet | Isolate this VM from default-network firewall rules. |
 | Reserved Standard Tier IPv4 | Stable DNS destination, with the costed network tier. |
 | Web and IAP firewall rules | Public TCP 80/443; TCP 22 only from `35.235.240.0/20`. |
-| Shielded Debian 12 VM | OS Login, blocked project SSH keys, dedicated service account. The bootstrap adds a 2 GB `/swapfile` (`vm.swappiness=10`) so a memory spike cannot stall SSH and deployments. | Every compose service has a `mem_limit`, so one that leaks is restarted alone, and a one-minute timer (`fantasybuilder-autoheal`) restarts any container Docker reports `unhealthy`.
+| Shielded Debian 12 VM | OS Login, blocked project SSH keys, dedicated service account. The bootstrap adds a 2 GB `/swapfile` (`vm.swappiness=10`) so a memory spike cannot stall SSH and deployments. Every compose service has a `mem_limit`, so one that leaks is restarted alone, and a one-minute timer (`fantasybuilder-autoheal`) restarts any container Docker reports `unhealthy`.
 | Separate Terraform boot-disk resource | Docker data survives VM replacement; `auto_delete=false` and `prevent_destroy=true`. |
 | Private backup bucket | Regional Standard storage, daily database dumps, lifecycle expiry after 14 days plus a 7-day soft-delete recovery window. |
 | Private host bootstrap bucket | Holds the startup scripts, one object per content. The VM runs the one that `startup-script-url` metadata points to as root at boot. |
