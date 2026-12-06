@@ -41,7 +41,7 @@ if [[ "$mode" == refresh ]]; then
   fi
 fi
 exec 9>"${RADAR_JOB_LOCK:-/run/lock/fantasybuilder-operation.lock}"
-flock -n 9 || { echo 'Another application operation is running.' >&2; exit 1; }
+flock -w 120 9 || { echo 'Another application operation is running.' >&2; exit 1; }
 export CONFIG_DIR=${CONFIG_DIR:-/etc/fantasybuilder/current}
 compose=(docker compose --env-file "$CONFIG_DIR/runtime.env" -f "${RADAR_COMPOSE_FILE:-/opt/fantasybuilder/compose.yml}" --profile radar-jobs)
 job=("${compose[@]}" run --rm --no-deps -T radar-job)

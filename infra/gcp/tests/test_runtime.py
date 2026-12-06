@@ -215,7 +215,9 @@ class RuntimeTests(unittest.TestCase):
             f'if [[ "$1" == ps ]]; then printf "{unhealthy}"; fi',
         )
         return subprocess.run(
-            ["bash", str(self.script("autoheal"))], env=self.env, capture_output=True
+            ["bash", str(self.script("autoheal"))],
+            env={**self.env, "AUTOHEAL_STATE_DIR": str(self.folder / "autoheal")},
+            capture_output=True,
         )
 
     def render_compose(self) -> dict:
@@ -546,9 +548,6 @@ class RuntimeTests(unittest.TestCase):
     @unittest.skipUnless(
         shutil.which("docker"), "Docker CLI is needed to render Compose, not to run containers"
     )
-    @unittest.skipUnless(
-        shutil.which("docker"), "Docker CLI is needed to render Compose, not to run containers"
-    )
     def test_compose_render_limits_memory_for_every_service(self) -> None:
         """A leaking service must hit its own ceiling instead of starving the host."""
         services = self.render_compose()["services"]
@@ -564,7 +563,18 @@ class RuntimeTests(unittest.TestCase):
         self.assertIn("label=com.docker.compose.project=fantasybuilder", log)
         self.assertIn("flock -n 9", log)
         self.assertIn("docker restart --time 30 fantasybuilder-scraping-1", log)
+        self.assertNotIn("fantasybuilder-frontend-1", log)
 
+    def test_autoheal_unhealthy_upstream_restarts_the_frontend_too(self) -> None:
+        """nginx resolves upstreams at startup, so it must follow a restarted API."""
+        self.command("flock", "exit 0")
+        result = self.run_autoheal("fantasybuilder-api-1\\n")
+        self.assertEqual(result.returncode, 0, result.stderr.decode())
+        self.assertIn("docker restart --time 30 fantasybuilder-frontend-1", self.log.read_text())
+
+    @unittest.skipUnless(
+        shutil.which("docker"), "Docker CLI is needed to render Compose, not to run containers"
+    )
     def test_compose_render_restarts_the_frontend_with_its_upstreams(self) -> None:
         """Static nginx upstreams must be resolved again after a backend is recreated."""
         dependencies = self.render_compose()["services"]["frontend"]["depends_on"]
