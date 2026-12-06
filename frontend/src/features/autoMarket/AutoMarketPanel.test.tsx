@@ -169,7 +169,7 @@ describe("AutoMarketPanel", () => {
     });
   });
 
-  it("AutoMarketPanel_list_all_arms_one_list_only_rule_per_player_missing_from_the_market_and_without_a_live_sell_rule", async () => {
+  it("AutoMarketPanel_list_all_arms_one_list_only_rule_per_player_without_a_live_sell_rule", async () => {
     rules = [rule({ playerId: "7" })];
     mount([squad(), squad({ id: "s8", masterPlayerId: "8", name: "Gavi" }), squad({ id: "s7", masterPlayerId: "7", name: "Pedri" }),
       squad({ id: "s10", masterPlayerId: "10", name: "OnMarket", onMarket: true })]);
@@ -177,16 +177,15 @@ describe("AutoMarketPanel", () => {
     await openPanel(1);
     fireEvent.click(screen.getByRole("button", { name: "List all my players…" }));
     expect(await screen.findByText(/Nothing is sold automatically/)).toBeTruthy();
-    expect(screen.getByText("2 players to put on the market. 1 already on it are left as they are.")).toBeTruthy();
+    expect(screen.getByText("3 players without an active sell rule. Already on the market: 1. Current listings are kept until they end.")).toBeTruthy();
     const listed = screen.getByRole("region", { name: "Players to put on the market" });
     expect(within(listed).getAllByRole("listitem").map((item) => item.firstChild?.textContent))
-      .toEqual(["Ferran", "Gavi"]);
+      .toEqual(["Ferran", "Gavi", "OnMarket"]);
     expect(within(listed).queryByText("Pedri")).toBeNull();
-    expect(within(listed).queryByText("OnMarket")).toBeNull();
-    fireEvent.click(screen.getByRole("button", { name: "List 2 players" }));
-    await waitFor(() => expect(notify).toHaveBeenCalledWith("2 rules armed. Each will run once."));
+    fireEvent.click(screen.getByRole("button", { name: "List 3 players" }));
+    await waitFor(() => expect(notify).toHaveBeenCalledWith("3 auto-listings armed. They keep the players on the market until you cancel them."));
     const bodies = calls.filter((call) => call.method === "POST").map((call) => call.body);
-    expect(bodies).toEqual(["9", "8"].map((id) => ({
+    expect(bodies).toEqual(["9", "8", "10"].map((id) => ({
       side: "sell", target: "market", playerId: id, playerTeamId: `s${id}`,
       triggerKind: "none", priceMode: "market_value",
     })));
@@ -214,7 +213,7 @@ describe("AutoMarketPanel", () => {
     mount();
     await waitFor(() => expect(screen.getByRole("button", { name: "Auto market, 2 active" })).toBeTruthy());
     await openPanel(2);
-    expect(screen.getByText("Lists the player at their market value. Nothing is sold automatically.")).toBeTruthy();
+    expect(screen.getByText("Keeps the player listed at their market value. Nothing is sold automatically.")).toBeTruthy();
     expect(screen.getByText(/Lists the player now and accepts an offer of at least/)).toBeTruthy();
   });
 
@@ -288,7 +287,7 @@ describe("AutoMarketPanel", () => {
 
   // ---- Error paths ---- //
   it.each([
-    ["needs_reauth", /paused because your LaLiga session expired/],
+    ["needs_reauth", /paused because your LaLiga session or their 30-day permission expired/],
     ["not_member", /no longer in the league/],
     ["degraded", /LaLiga was unavailable on the last check/],
   ])("AutoMarketPanel_explains_a_%s_league_instead_of_hiding_the_rules", async (value, message) => {
@@ -322,15 +321,25 @@ describe("AutoMarketPanel", () => {
     expect(screen.getByText("The rule is acting now and cannot be changed.")).toBeTruthy();
   });
 
+  it("AutoMarketPanel_listed_list_only_rule_says_it_will_be_listed_again", async () => {
+    rules = [rule({ state: "listed", triggerKind: "none", triggerPercent: null, priceMode: "market_value", listNow: true })];
+    mount([squad({ onMarket: true })]);
+    await waitFor(() => expect(screen.getByRole("button", { name: "Auto market, 1 active" })).toBeTruthy());
+    await openPanel(1);
+    expect(screen.getByText("On the market, relisted when it ends")).toBeTruthy();
+    fireEvent.click(screen.getByRole("button", { name: "Cancel rule for Pedri" }));
+    expect(screen.getByText("Cancel the rule for Pedri? The player will not be listed again; a current listing stays on the market.")).toBeTruthy();
+  });
+
   it("AutoMarketPanel_explains_unavailable_edit_and_list_all_actions", async () => {
-    rules = [rule({ state: "listed" })];
+    rules = [rule({ state: "listed", playerId: "9" })];
     mount([squad({ onMarket: true })]);
     await waitFor(() => expect(screen.getByRole("button", { name: "Auto market, 1 active" })).toBeTruthy());
     await openPanel(1);
     expect((screen.getByRole("button", { name: "Edit rule for Pedri" }) as HTMLButtonElement).disabled).toBe(true);
     expect(screen.getByText("The player is already listed, so the rule can no longer be edited.")).toBeTruthy();
     expect((screen.getByRole("button", { name: "List all my players…" }) as HTMLButtonElement).disabled).toBe(true);
-    expect(screen.getByText("All your players are already on the market.")).toBeTruthy();
+    expect(screen.getByText("All your players already have an auto-sell.")).toBeTruthy();
   });
 
   it("ruleErrorMessage_maps_failures_to_specific_actions_without_upstream_text", () => {
