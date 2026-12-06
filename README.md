@@ -253,6 +253,12 @@ Per-service notes: [auth](backend/auth/README.md), [API](backend/api/README.md),
 uv run poe test
 ```
 
+The pre-commit hooks run only the tests affected by the staged files (modified tests, tests
+that import a modified module or helper, tests that name a modified fixture or contract file),
+via `scripts/affected_tests.py`. They skip the coverage gates; CI and `uv run poe test` run the
+full suites. Set `PRE_COMMIT_ALL_TESTS=1` to make the hooks run everything, or use
+`uv run python scripts/affected_tests.py --list <files>` to preview a selection.
+
 Frontend only: `cd frontend && bun run test`. Hooks lint (also a pre-commit and CI step):
 `cd frontend && bun run lint`.
 

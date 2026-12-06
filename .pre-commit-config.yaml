@@ -1,4 +1,6 @@
-# Pre-commit hooks for linting, formatting, OpenAPI, and coverage-gated tests.
+# Pre-commit hooks for linting, formatting, OpenAPI, and affected-only tests.
+# The test hooks run only tests reached by the staged files (scripts/affected_tests.py);
+# CI runs the full coverage-gated suites. PRE_COMMIT_ALL_TESTS=1 forces a full run.
 # Install once with: uv run poe install  (or: uv run pre-commit install)
 default_language_version:
   python: python3.14
@@ -38,15 +40,17 @@ repos:
           |docs/api/endpoint-schemas\.md|scripts/.*openapi.*)$
 
       - id: test-frontend
-        name: frontend tests and TypeScript build
-        entry: bash -c 'cd frontend && bun run test && bun run build'
+        name: frontend tests (affected only) and TypeScript build
+        entry: uv run python scripts/affected_tests.py --frontend
         language: system
-        pass_filenames: false
+        pass_filenames: true
+        require_serial: true
         files: ^(frontend/|contracts/|backend/.*/openapi\.json$)
 
       - id: test
-        name: test (pytest, ≥90% coverage)
-        entry: uv run poe test
+        name: test (pytest, affected only)
+        entry: uv run python scripts/affected_tests.py
         language: system
-        pass_filenames: false
-        types: [python]
+        pass_filenames: true
+        require_serial: true
+        files: ^(backend/(api|auth|scraping)/|contracts/|\.pre-commit-config\.yaml$)

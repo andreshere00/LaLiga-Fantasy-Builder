@@ -6,6 +6,13 @@ entry, not a claim that every optional provider or deployment gate is complete.
 
 ## [Unreleased]
 
+### Tooling
+
+- The pre-commit test hooks now run only the tests affected by the staged files instead of every
+  suite: modified tests, tests importing a modified module or helper, and tests that name a
+  modified fixture or contract file (`scripts/affected_tests.py`). CI still runs the full
+  coverage-gated suites; `PRE_COMMIT_ALL_TESTS=1` restores a full local run.
+
 ## [0.7.10] - 2026-12-06
 
 ### Automatic market rules
