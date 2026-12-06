@@ -6,6 +6,8 @@ entry, not a claim that every optional provider or deployment gate is complete.
 
 ## [Unreleased]
 
+## [0.7.11] - 2026-12-06
+
 ### Tooling
 
 - The pre-commit test hooks now run only the tests affected by the staged files instead of every
