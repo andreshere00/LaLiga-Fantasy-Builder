@@ -54,6 +54,7 @@ systemctl enable --now docker
 /usr/local/sbin/fantasybuilder-metadata-guard
 systemctl enable fantasybuilder.service
 systemctl enable --now fantasybuilder-backup.timer
+systemctl enable --now fantasybuilder-autoheal.timer
 # Terraform owns recurrence. Disable the legacy daily inventory schedule.
 if test -f /etc/systemd/system/fantasybuilder-radar-inventory.timer; then
   systemctl disable --now fantasybuilder-radar-inventory.timer

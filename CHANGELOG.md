@@ -15,6 +15,9 @@ entry, not a claim that every optional provider or deployment gate is complete.
 - Every compose service now has a memory limit (`mem_limit`), so one that leaks is killed
   and restarted by Docker on its own instead of starving the host. The scraper gets the
   largest limit (512 MB) because it keeps up to 512 pages in memory.
+- A new `fantasybuilder-autoheal.timer` restarts every minute any container Docker reports
+  `unhealthy`. Docker's restart policy only acts when a process exits. The timer skips while a
+  release, backup or radar job holds the operation lock.
 
 ## [0.7.11] - 2026-12-06
 

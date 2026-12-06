@@ -65,6 +65,14 @@ run "private_backends_and_protected_storage" {
     error_message = "The bootstrap must keep a persistent 2 GB swap file so memory pressure cannot stall SSH."
   }
   assert {
+    condition = (
+      strcontains(local.startup_script, "systemctl enable --now fantasybuilder-autoheal.timer") &&
+      contains(keys(local.assets), "/usr/local/sbin/fantasybuilder-autoheal") &&
+      contains(keys(local.assets), "/etc/systemd/system/fantasybuilder-autoheal.timer")
+    )
+    error_message = "The host must restart containers that Docker reports unhealthy."
+  }
+  assert {
     condition     = google_storage_bucket.host.public_access_prevention == "enforced" && google_storage_bucket.host.uniform_bucket_level_access && google_storage_bucket_iam_member.host_reader.bucket == google_storage_bucket.host.name && google_storage_bucket_iam_member.host_reader.role == "roles/storage.objectViewer"
     error_message = "The bootstrap runs as root: keep its bucket private and read-only for the VM."
   }
