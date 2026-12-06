@@ -31,6 +31,8 @@ def service(tmp_path: Path) -> Path:
     write(base / "tests/test_core.py", "from pkg.core import VALUE\n")
     write(base / "tests/test_api.py", "import pkg.api\nimport helper\n")
     write(base / "tests/test_lonely.py", "import pkg.lonely\n")
+    write(base / "tests/test_uses_tests.py", "from tests.test_core import VALUE\n")
+    write(base / "scripts/tool.py")
     write(base / "tests/test_data.py", 'NAME = "payload.json"\n')
     write(base / "tests/sub/conftest.py")
     write(base / "tests/sub/test_sub.py")
@@ -51,7 +53,7 @@ def select(root: Path, *changed: str) -> dict:
 
 def test_select_backend_changed_source_returns_direct_and_transitive_tests(service):
     assert select(service, "backend/svc/src/pkg/core.py") == {
-        "svc": ["test_api.py", "test_core.py"]
+        "svc": ["test_api.py", "test_core.py", "test_uses_tests.py"]
     }
 
 
@@ -60,7 +62,9 @@ def test_select_backend_changed_relative_importer_returns_its_tests_only(service
 
 
 def test_select_backend_changed_test_returns_that_test(service):
-    assert select(service, "backend/svc/tests/test_core.py") == {"svc": ["test_core.py"]}
+    assert select(service, "backend/svc/tests/test_core.py") == {
+        "svc": ["test_core.py", "test_uses_tests.py"]
+    }
 
 
 def test_select_backend_changed_helper_returns_importing_tests(service):
@@ -82,11 +86,21 @@ def test_select_backend_file_outside_service_matches_by_basename(service):
 
 def test_select_backend_changed_package_init_returns_all_importers(service):
     assert select(service, "backend/svc/src/pkg/__init__.py") == {
-        "svc": ["test_api.py", "test_core.py", "test_lonely.py"]
+        "svc": ["test_api.py", "test_core.py", "test_lonely.py", "test_uses_tests.py"]
     }
 
 
+def test_select_backend_repo_script_named_by_a_test_returns_that_test(service):
+    write(service / "scripts/runner.py")
+    write(service / "backend/svc/tests/test_runner.py", 'P = "scripts/runner.py"')
+    assert select(service, "scripts/runner.py") == {"svc": ["test_runner.py"]}
+
+
 # ---- Error paths ---- #
+
+
+def test_select_backend_unindexed_service_file_returns_full_suite(service):
+    assert select(service, "backend/svc/scripts/tool.py") == {"svc": "ALL"}
 
 
 def test_select_backend_pyproject_change_returns_full_suite(service):
@@ -116,6 +130,12 @@ def test_select_frontend_global_config_returns_everything(tmp_path):
         [tmp_path / "frontend/package.json"], tmp_path
     )
     assert everything and not related and not extra
+
+
+def test_select_frontend_src_json_is_passed_to_related(tmp_path):
+    write(tmp_path / "frontend/src/en.json")
+    _, related, _ = affected.select_frontend([tmp_path / "frontend/src/en.json"], tmp_path)
+    assert related == ["src/en.json"]
 
 
 def test_select_frontend_code_and_data_split_related_and_extra(tmp_path):

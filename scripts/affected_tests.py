@@ -79,6 +79,7 @@ class ServiceIndex:
         for file in self.files:
             for root in roots:
                 self._register(file, directory / root)
+            self._register(file, directory)  # ``from tests.x import y``
             if "tests" in file.relative_to(directory).parts[:1]:
                 self._register(file, file.parent)
         for file in self.files:
@@ -185,16 +186,18 @@ def select_backend(
         full = False
         for file in files:
             inside = file.is_relative_to(directory)
+            indexed = inside and file.relative_to(directory).parts[0] in {"src", "tests"}
             if inside and file.parent == directory and file.name in FULL_SUITE_FILES:
                 full = True
-            elif file.suffix == ".py" and inside:
+            elif file.suffix == ".py" and indexed:
                 seeds.add(file)
-            elif file.suffix != ".py":
+            elif file.suffix == ".py" and not inside and (root / "backend") not in file.parents:
+                seeds |= index.mentioning(file)  # repo scripts that tests load by path
+            elif file.suffix != ".py" or inside:
                 found = index.mentioning(file)
                 seeds |= found
-                src_or_tests = inside and file.relative_to(directory).parts[0] in {"src", "tests"}
-                if not found and src_or_tests and file.suffix != ".md":
-                    full = True
+                if not found and inside and file.suffix != ".md" and file.name != "Dockerfile":
+                    full = True  # unindexed file of the service: be safe
         if full:
             selection[name] = ALL
         elif tests := index.affected_tests(seeds):
@@ -240,6 +243,7 @@ def select_frontend(files: list[Path], root: Path = ROOT) -> tuple[bool, list[st
     tests = _frontend_tests(frontend)
     related: list[str] = []
     extra: set[Path] = set()
+    texts = {t: t.read_text(encoding="utf-8", errors="ignore") for t in tests}
     for file in files:
         inside = file.is_relative_to(frontend)
         if inside and file.name in FRONTEND_GLOBAL:
@@ -247,7 +251,8 @@ def select_frontend(files: list[Path], root: Path = ROOT) -> tuple[bool, list[st
         if inside and file.suffix in FRONTEND_CODE:
             related.append(str(file.relative_to(frontend)))
             continue
-        texts = {t: t.read_text(encoding="utf-8", errors="ignore") for t in tests}
+        if inside and file.is_relative_to(frontend / "src"):
+            related.append(str(file.relative_to(frontend)))  # json/svg imported by modules
         hits = {t for t, text in texts.items() if file.name in text}
         if not hits and inside:
             names = [
