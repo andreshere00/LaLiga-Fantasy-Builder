@@ -79,7 +79,7 @@ export function BulkSellDialog({ open, cards, alreadyListed = 0, pending, error,
       ) : null}
       <p className="auto-rule-consent">
         {t(mode === "list"
-          ? "These rules keep working, even when this app is closed, until you cancel them or the player leaves your squad. Their permission lasts 30 days from the last rule you arm in this league."
+          ? "These rules keep working, even when this app is closed, until you cancel them or the player leaves your squad. Their permission lasts 30 days from the last rule you arm in this league, and you can renew it in Auto market."
           : "Each rule acts once, on its own, even when this app is closed. You can edit or cancel any of them, one by one, until it acts.")}
       </p>
       {error ? <p className="market-dialog-error" role="alert">{t(error)}</p> : null}

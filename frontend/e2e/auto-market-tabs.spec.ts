@@ -17,7 +17,7 @@ for (const { theme, width } of [{ theme: "light", width: 1440 }, { theme: "dark"
     await page.route("**/api/auto-market/leagues/*/rules", (route) => route.fulfill({ json: {
       rules: [rule(1, "sell", "armed", "Seller One"), rule(2, "buy", "armed", "Buyer Two"),
         rule(3, "sell", "executed", "Done Three")],
-      status: "active", checkedAt: null,
+      status: "active", checkedAt: null, grantExpiresAt: "2099-02-15T12:00:00Z",
     } }));
     await page.goto("/market");
     await page.getByRole("button", { name: /^Market options/ }).click();
@@ -28,6 +28,14 @@ for (const { theme, width } of [{ theme: "light", width: 1440 }, { theme: "dark"
     await expect(sheet.getByText("Seller One")).toBeVisible();
     await expect(sheet.getByText("Buyer Two")).toHaveCount(0);
     await expect(sheet.getByText("Done Three")).not.toBeVisible();
+
+    await expect(sheet.getByText(/^Permission to act expires on /)).toBeVisible();
+    await sheet.getByRole("button", { name: "Renew permission" }).click();
+    const renewal = sheet.getByRole("group", { name: "Confirm renewal" });
+    await expect(renewal.getByRole("button", { name: "Not now" })).toBeFocused();
+    await sheet.screenshot({ path: info.outputPath(`auto-market-renewal-${theme}-${width}.png`) });
+    await renewal.getByRole("button", { name: "Not now" }).click();
+    await expect(sheet.getByRole("button", { name: "Renew permission" })).toBeFocused();
 
     await selling.focus();
     await page.keyboard.press("ArrowRight");
