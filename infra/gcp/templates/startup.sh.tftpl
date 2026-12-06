@@ -21,12 +21,11 @@ fi
 # A 2 GB VM with no swap thrashes when memory runs out, until sshd and Docker stop
 # responding. Swap gives a memory spike somewhere to go. Safe to rerun on every boot.
 if ! swapon --show=NAME --noheadings | grep -qx /swapfile; then
-  if ! test -f /swapfile; then
-    fallocate -l 2G /swapfile
-    chmod 0600 /swapfile
-    mkswap /swapfile
-  fi
-  swapon /swapfile
+  {
+    test -f /swapfile || { fallocate -l 2G /swapfile && chmod 0600 /swapfile; }
+    # A file left without a swap signature (interrupted setup) is formatted again.
+    swapon /swapfile 2>/dev/null || { mkswap /swapfile && swapon /swapfile; }
+  } || echo 'Swap setup failed; continuing without swap.' >&2
 fi
 grep -qE '^/swapfile[[:space:]]' /etc/fstab || echo '/swapfile none swap sw 0 0' >> /etc/fstab
 echo 'vm.swappiness=10' > /etc/sysctl.d/99-fantasybuilder-swap.conf
