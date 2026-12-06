@@ -39,7 +39,7 @@
  .players-mobile-value-details .market-release-clause { margin-top:0; }
  .players-mobile-value-details .market-clause-detail { display:block; }
  .players-mobile-value-details .market-clause-protection { display:inline-flex; vertical-align:middle; margin-right:4px; }
- .players-mobile-value-details :is(.market-bid-value,.market-clause-detail) { font-size:11px; }
+ .players-mobile-value-details :is(.market-bid-value,.market-clause-detail) { font-size:12px; }
  .players-page .players-team-cell { font-size:12px; line-height:1.4; }
  .players-page .market-name-wrap { flex-wrap:wrap; gap:4px; }
  .players-page .players-list .market-head-row { display:grid; }
@@ -67,7 +67,7 @@
 .players-page.comparison-page .players-actions-cell { padding-block:0; }
 .players-page.comparison-page .players-action-controls { flex-wrap:nowrap; gap:6px; }
 .players-page.comparison-page .players-actions-cell .squad-details-link.is-text-trigger { font-size:12px; }
-.players-page.comparison-page .market-bid-count { color:var(--fb-muted); font-size:11px; }
+.players-page.comparison-page .market-bid-count { color:var(--fb-muted); font-size:12px; }
 .players-page.comparison-page .market-row > [data-label]::before { content:none; }
 @media(max-width:700px) {
   .market-page.players-page.comparison-page { padding-inline:16px; }
@@ -90,13 +90,13 @@
   .players-page.comparison-page .market-cell-availability { grid-column:1 / -1; grid-row:6; }
   .players-page.comparison-page .players-owner-cell { grid-column:1 / -1; grid-row:7; }
   .players-page.comparison-page .players-actions-cell { grid-column:1 / -1; grid-row:8; padding-top:12px; border-top:1px solid var(--fb-line); }
-  .players-page.comparison-page .players-row > .market-cell::before { content:attr(data-label); display:block; margin-bottom:4px; color:var(--fb-muted); font-size:10px; line-height:1.4; text-transform:uppercase; letter-spacing:.04em; }
+  .players-page.comparison-page .players-row > .market-cell::before { content:attr(data-label); display:block; margin-bottom:4px; color:var(--fb-muted); font-size:12px; line-height:1.4; text-transform:uppercase; letter-spacing:.04em; }
   .players-page.comparison-page .players-row > .players-actions-cell::before { display:none; }
   .players-page.comparison-page .market-form-nav { display:flex; flex-direction:row; align-items:center; justify-content:space-between; gap:6px; }
   .players-page.comparison-page .market-form-nav-buttons { width:auto; flex-shrink:0; }
 }
 
-.players-page.comparison-page .players-details-heading { font-size:11px; letter-spacing:.025em; text-transform:uppercase; }
+.players-page.comparison-page .players-details-heading { font-size:12px; letter-spacing:.025em; text-transform:uppercase; }
 
 /* Tablet portrait and landscape phones: two cards per row keep each card at phone width. */
 @media(min-width:701px) and (max-width:1000px) {

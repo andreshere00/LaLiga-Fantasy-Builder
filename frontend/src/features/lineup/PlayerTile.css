@@ -277,8 +277,8 @@
 :root[data-theme="dark"] .player-form-badge .is-light { display:none; }
 :root[data-theme="dark"] .player-form-badge .is-dark { display:block; }
 .player-total-points { position:absolute; z-index:5; top:5%; left:6.6667%; display:flex; align-items:baseline; gap:2px; padding:2px 4px; max-width:50%; background:var(--fb-surface); border:1px solid var(--fb-line); color:var(--fb-secondary); font-size:clamp(10px,1vw,12px); font-weight:700; line-height:1.2; white-space:nowrap; }
-.player-total-points > span { font-size:9px; font-weight:400; }
-.player-starter-probability { position:absolute; z-index:5; left:6.6667%; bottom:calc(20% + 4px); display:grid; place-items:center; min-height:18px; padding:1px 3px; background:var(--fb-surface); border:1px solid var(--fb-line); color:var(--fb-secondary); font-size:10px; font-weight:700; line-height:1.2; }
+.player-total-points > span { font-size:12px; font-weight:400; }
+.player-starter-probability { position:absolute; z-index:5; left:6.6667%; bottom:calc(20% + 4px); display:grid; place-items:center; min-height:18px; padding:1px 3px; background:var(--fb-surface); border:1px solid var(--fb-line); color:var(--fb-secondary); font-size:12px; font-weight:700; line-height:1.2; }
 .player-starter-probability[data-tone] { color:var(--fb-ink-on-status); }
 .player-starter-probability[data-tone="low"] { background:var(--fb-failure); border-color:var(--fb-failure); }
 .player-starter-probability[data-tone="mid"] { background:var(--fb-warning); border-color:var(--fb-warning); }
@@ -356,7 +356,7 @@
   cursor: pointer;
   transition: transform .16s ease;
 }
-.player-badge-link::after { content: ""; position: absolute; inset: -6px; }
+.player-badge-link::after { content: ""; position: absolute; top: 50%; left: 50%; width: 44px; height: 44px; transform: translate(-50%, -50%); }
 .player-badge-link:hover { transform: scale(1.12); }
 .player-badge-link:focus-visible { outline: 2px solid var(--fb-focus); outline-offset: 2px; }
 @media (prefers-reduced-motion: reduce) { .player-badge-link { transition: none; } .player-badge-link:hover { transform: none; } }
