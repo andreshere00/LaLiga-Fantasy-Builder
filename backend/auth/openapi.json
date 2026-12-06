@@ -350,7 +350,7 @@
             "content": {
               "application/json": {
                 "schema": {
-                  "$ref": "#/components/schemas/ScoutingGrantResponse"
+                  "$ref": "#/components/schemas/AutoMarketGrantResponse"
                 }
               }
             }
@@ -959,6 +959,26 @@
         ],
         "title": "AuthErrorResponse",
         "description": "Sanitized error shape returned by auth routes."
+      },
+      "AutoMarketGrantResponse": {
+        "properties": {
+          "grant_id": {
+            "type": "string",
+            "title": "Grant Id"
+          },
+          "expires_at": {
+            "type": "string",
+            "format": "date-time",
+            "title": "Expires At"
+          }
+        },
+        "type": "object",
+        "required": [
+          "grant_id",
+          "expires_at"
+        ],
+        "title": "AutoMarketGrantResponse",
+        "description": "Opaque write delegation and its expiry; the API shows the user when it lapses."
       },
       "BrowserLoginResponse": {
         "properties": {

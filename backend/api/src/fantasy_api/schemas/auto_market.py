@@ -144,6 +144,7 @@ class AutoRulesResponse(AutoMarketModel):
     rules: list[AutoRule]
     status: Literal["inactive", "active", "needs_reauth", "not_member", "degraded"] = "inactive"
     checked_at: datetime | None = None
+    grant_expires_at: datetime | None = None
 
 
 class AutoExecutionsResponse(AutoMarketModel):

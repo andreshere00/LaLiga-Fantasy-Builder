@@ -8,11 +8,13 @@ import { Dialog } from "../../components/ui/Dialog";
 import { Field, FieldDescription, FieldLabel } from "../../components/ui/Fields";
 import { Tabs, TabsList, TabsPanel, TabsTab } from "../../components/ui/Tabs";
 import { t, useTranslation } from "../../i18n";
+import { dateFormatter } from "../../i18n/format";
 import { AutoBuySearch } from "./AutoBuySearch";
 import { FavoritesField, useFavoriteCandidates } from "./FavoritesRules";
 import { FavoritesRulesDialog } from "./FavoritesRulesDialog";
 import { BulkSellDialog } from "./BulkSellDialog";
 import { useAutoMarket } from "./AutoMarketProvider";
+import { RenewPermission } from "./RenewPermission";
 import { NewFlag, useAutoMarketNew } from "./useNewFlag";
 import { STATE_LABELS, isLive, reasonLabel, type AutoRuleTarget, type RuleSide } from "./autoRule";
 import "./AutoMarket.css";
@@ -65,7 +67,7 @@ function RuleItem({ rule, busy, confirmingId, onEdit, onRequestCancel, onKeep, o
       {rule.side === "buy" && rule.maxSpend != null ? <p>{t("Spends at most {{0}}.", { 0: formatEuro(rule.maxSpend) })}</p> : null}
       {rule.state === "listed" && rule.acceptFloor != null
         ? <p>{t("Accepts any offer from {{0}}.", { 0: formatEuro(rule.acceptFloor) })}</p> : null}
-      {rule.expiresAt && (rule.state === "armed" || (listOnly && rule.state === "listed")) ? <p>{t("Stops looking on {{0}}.", { 0: new Date(rule.expiresAt).toLocaleDateString() })}</p> : null}
+      {rule.expiresAt && (rule.state === "armed" || (listOnly && rule.state === "listed")) ? <p>{t("Stops looking on {{0}}.", { 0: dateFormatter().format(new Date(rule.expiresAt)) })}</p> : null}
       {reason ? <p className="auto-rule-reason">{reason}</p> : null}
       {isLive(rule.state) && confirmingId === rule.id ? (
         <div className="auto-rule-confirmation" role="group" aria-label={t("Confirm cancellation")}>
@@ -140,7 +142,8 @@ function AutoMarketSheet({ auto, squad, open: controlled, onOpenChange, showTrig
   const live = auto.live;
   const history = auto.rules.filter((rule) => !isLive(rule.state)).slice(0, 10);
   const listFor = (side: "sell" | "buy") => live.filter((rule) => rule.side === side);
-  const busy = auto.cancel.isPending;
+  const busy = auto.cancel.isPending || auto.renew.isPending;
+  const [renewing, setRenewing] = useState(false);
   const [confirmingId, setConfirmingId] = useState<AutoRule["id"] | null>(null);
   // Selling and buying are separate tasks: one tab at a time keeps the sheet short.
   const [side, setSide] = useState<RuleSide>("sell");
@@ -161,15 +164,20 @@ function AutoMarketSheet({ auto, squad, open: controlled, onOpenChange, showTrig
       {flag.isNew ? <NewFlag /> : null}
     </Button> : null}
     <Dialog open={open} title={t("Auto market")} layout="sheet" className="auto-market-panel" busy={busy}
-      onClose={() => { setConfirmingId(null); setOpen(false); }} finalFocus={() => (trigger.current?.isConnected ? trigger.current
+      onClose={() => { setConfirmingId(null); setRenewing(false); setOpen(false); }} finalFocus={() => (trigger.current?.isConnected ? trigger.current
         : document.querySelector<HTMLElement>("[data-market-options-trigger]") ?? false)}
       footer={<Button variant="outline" shape="square" disabled={busy}
-        onClick={() => { setConfirmingId(null); setOpen(false); }}>{t("Close")}</Button>}>
+        onClick={() => { setConfirmingId(null); setRenewing(false); setOpen(false); }}>{t("Close")}</Button>}>
       <p>{t("Rules act on their own, even when this app is closed. Most act once; list-only rules keep the player on the market. You confirm each one when you arm it.")}</p>
-      {auto.status === "needs_reauth" ? <p role="alert">{t("Rules are paused because your LaLiga session or their 30-day permission expired. Link your account again if your session ended, then arm or save a rule to resume them.")}</p> : null}
+      {auto.status === "needs_reauth" ? <p role="alert">{t("Rules are paused because your LaLiga session or their 30-day permission expired. Link your account again if your session ended, then renew the permission to resume them.")}</p> : null}
       {auto.status === "not_member" ? <p role="alert">{t("Rules are paused because this account is no longer in the league.")}</p> : null}
       {auto.status === "degraded" ? <p role="status">{t("LaLiga was unavailable on the last check. Rules will try again soon.")}</p> : null}
       {auto.rulesQuery.isError && !auto.rulesQuery.data ? <p role="alert">{t("Rules could not be loaded. Try again in a moment.")}</p> : null}
+      {live.length > 0 ? <RenewPermission expiresAt={auto.grantExpiresAt}
+        paused={auto.status === "needs_reauth"} busy={busy} sellRules={listFor("sell").length}
+        buyRules={listFor("buy").length} confirming={renewing} pending={auto.renew.isPending} error={auto.renewError}
+        onRequest={() => { auto.renew.reset(); setRenewing(true); }} onDismiss={() => setRenewing(false)}
+        onConfirm={() => auto.renew.mutate(undefined, { onSuccess: () => setRenewing(false) })} /> : null}
       <Tabs value={side} onValueChange={(value) => setSide(value as RuleSide)}>
       <TabsList aria-label={t("Rule type")}>
         <TabsTab value="sell">{t("Selling")} ({listFor("sell").length})</TabsTab>

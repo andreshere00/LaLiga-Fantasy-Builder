@@ -61,8 +61,10 @@ class AutoMarketService:
         membership = await self._sources.membership(bearer, league)
         snapshot = await self._sources.snapshot(bearer, league, write.player_id)
         self._check_ownership(write, _own_manager(membership), snapshot)
-        grant = await self._grants.create(jwt, league)
         async with self.repository.session(owner) as session:
+            # Inside the owner lock, so a concurrent renewal cannot revoke this grant before
+            # the league is active again.
+            grant = await self._grants.create_write(jwt, league)
             return await session.arm(
                 league,
                 membership.name or league,
@@ -81,10 +83,34 @@ class AutoMarketService:
         membership = await self._sources.membership(bearer, league)
         snapshot = await self._sources.snapshot(bearer, league, write.player_id)
         self._check_ownership(write, _own_manager(membership), snapshot)
-        grant = await self._grants.create(jwt, league)
         async with self.repository.session(owner) as session:
+            grant = await self._grants.create_write(jwt, league)
             await session.replace(league, rule_id, write, snapshot.name, snapshot.market_value)
             await session.resume(league, grant)
+
+    async def renew(self, owner: str, jwt: str, league: str) -> None:
+        """Extend the write delegation the user asked to renew and resume a paused league.
+
+        This covers every live rule of the league. It needs the user's JWT, so the worker
+        can never extend its own delegation.
+
+        Raises:
+            NotFoundError: The league has no live rule, or the caller left the league.
+        """
+        async with self.repository.session(owner) as session:
+            if not await session.live_rules(league):
+                raise NotFoundError("live rule not found")
+        bearer = (await self._credentials.get_laliga_bearer(jwt)).bearer_token
+        await self._sources.membership(bearer, league)
+        async with self.repository.session(owner) as session:
+            grant = await self._grants.create_write(jwt, league)
+            if await session.resume(league, grant):
+                return
+            # The last rule ended meanwhile: nothing may keep a delegation alive for it. The
+            # owner lock keeps a concurrent arm from reusing the grant before it is revoked.
+            with suppress(UpstreamError, NeedsReauthError):
+                await self._grants.revoke(jwt, league)
+        raise NotFoundError("live rule not found")
 
     async def cancel(self, owner: str, jwt: str, league: str, rule_id: int) -> None:
         """Cancel a live rule and revoke the write delegation once none remain."""

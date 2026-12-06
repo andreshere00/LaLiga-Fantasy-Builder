@@ -208,7 +208,7 @@ export function AutoRuleDialog({ open, state, money, squadMarketValue = null, pe
       </p>
       <p className="auto-rule-consent">
         {t(listOnly
-          ? "It keeps working, even when this app is closed, until you cancel it or the player leaves your squad. Its permission lasts 30 days from the last rule you arm in this league."
+          ? "It keeps working, even when this app is closed, until you cancel it or the player leaves your squad. Its permission lasts 30 days from the last rule you arm in this league, and you can renew it in Auto market."
           : "It acts once, on its own, even when this app is closed. You can cancel it until it acts.")}
       </p>
       {error ? <p className="market-dialog-error" role="alert">{t(error)}</p> : null}

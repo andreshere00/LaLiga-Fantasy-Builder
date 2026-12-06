@@ -16,6 +16,7 @@ from fantasy_api.clients.auth_credentials import AuthCredentialsClient
 from fantasy_api.clients.laliga_fantasy import LaligaFantasyClient
 from fantasy_api.clients.scouting_auth import ScoutingAuthClient
 from fantasy_api.config import Settings
+from fantasy_api.domain.auto_market import WriteGrant
 from fantasy_api.domain.errors import NotFoundError, UnauthorizedError, UpstreamError
 from fantasy_api.main import create_app
 from fantasy_api.repositories.auto_market import AutoMarketRepository
@@ -32,6 +33,8 @@ from fantasy_api.services.auto_market_rules import percent_to_bps, threshold_amo
 from pydantic import ValidationError
 
 LATER = (datetime.now(UTC) + timedelta(days=3)).isoformat()
+EXPIRES = "2027-01-05T10:00:00Z"
+RENEWED = "2027-02-04T10:00:00Z"
 
 
 def sell(**changes):
@@ -67,7 +70,18 @@ class FakeSession:
         return AutoRulesResponse(
             rules=[self.store.model(r) for r in reversed(rows)],
             status="active" if self.store.grants.get((self.owner, league)) else "inactive",
+            grant_expires_at=getattr(
+                self.store.grants.get((self.owner, league)), "expires_at", None
+            ),
         )
+
+    async def live_rules(self, league):
+        return [
+            r
+            for r in self.store.rules
+            if (r["owner"], r["league"]) == (self.owner, league)
+            and r["state"] in ("armed", "listed", "executing")
+        ]
 
     async def executions(self, league, limit):
         return AutoExecutionsResponse(executions=[])
@@ -105,7 +119,10 @@ class FakeSession:
         raise NotFoundError("armed rule not found")
 
     async def resume(self, league, grant):
+        if self.store.idle_on_resume:
+            return False
         self.store.grants[(self.owner, league)] = grant
+        return True
 
     async def cancel(self, league, rule_id):
         for r in self.store.rules:
@@ -133,6 +150,7 @@ class FakeSession:
 class FakeRepository:
     def __init__(self):
         self.rules, self.grants = [], {}
+        self.idle_on_resume = False
 
     async def aclose(self):
         pass
@@ -197,6 +215,9 @@ async def application():
             return httpx.Response(200, json=state["history"])
         assert request.headers["authorization"] == "Bearer transient-laliga-secret"
         if request.url.path.endswith("/leagues"):
+            if state.get("leagues_status", 200) != 200:
+                body = {"error": "boom", "token": "transient-laliga-secret"}
+                return httpx.Response(state["leagues_status"], json=body)
             return httpx.Response(200, json=state["leagues"])
         player = request.url.path.split("/player/")[1].split("/")[0]
         if state["card_override"] is not None:
@@ -220,8 +241,14 @@ async def application():
         assert "/internal/auto-market/" in request.url.path
         if request.method == "DELETE" and state.get("revoke_status", 200) != 200:
             return httpx.Response(state["revoke_status"], json={})
+        if request.method != "PUT":
+            return httpx.Response(200, json={"ok": True})
+        if state.get("grant_status", 200) != 200:
+            return httpx.Response(state["grant_status"], json={"error": "needs_reauth"})
+        if "grant_text" in state:
+            return httpx.Response(200, text=state["grant_text"])
         return httpx.Response(
-            200, json={"grant_id": "g" * 43} if request.method == "PUT" else {"ok": True}
+            200, json=state.get("grant", {"grant_id": "g" * 43, "expires_at": EXPIRES})
         )
 
     credentials = AuthCredentialsClient(
@@ -369,6 +396,21 @@ async def test_replace_renews_the_write_delegation(application):
     assert ("PUT", "/internal/auto-market/leagues/l1/grant") in state["auth"]
 
 
+async def test_renew_grant_live_rules_stores_new_expiry_without_changing_rules(application):
+    client, state, _ = application
+    await client.post("/auto-market/leagues/l1/rules", json=sell())
+    before = (await client.get("/auto-market/leagues/l1/rules")).json()
+    assert before["grantExpiresAt"] == EXPIRES
+    state["grant"] = {"grant_id": "g" * 43, "expires_at": RENEWED}
+    state["auth"].clear()
+    response = await client.post("/auto-market/leagues/l1/grant")
+    assert response.status_code == 200 and "g" * 43 not in response.text
+    after = (await client.get("/auto-market/leagues/l1/rules")).json()
+    assert after["grantExpiresAt"] == RENEWED
+    assert after["rules"][0]["baselineValue"] == before["rules"][0]["baselineValue"]
+    assert ("PUT", "/internal/auto-market/leagues/l1/grant") in state["auth"]
+
+
 async def test_rules_are_scoped_to_the_verified_subject_and_account_delete_revokes(application):
     client, state, _ = application
     await client.post("/auto-market/leagues/l1/rules", json=sell())
@@ -485,6 +527,86 @@ async def test_replace_or_cancel_unknown_or_finished_rule_is_404(application):
     assert (await client.delete("/auto-market/leagues/l1/rules/1")).status_code == 404
 
 
+async def test_renew_grant_without_own_live_rule_is_404_and_creates_no_grant(application):
+    client, state, repository = application
+    assert (await client.post("/auto-market/leagues/l1/grant")).status_code == 404
+    await client.post("/auto-market/leagues/l1/rules", json=sell())
+    state["auth"].clear()
+    bob = {"Authorization": "Bearer bob"}
+    assert (await client.post("/auto-market/leagues/l1/grant", headers=bob)).status_code == 404
+    repository.rules[0]["state"] = "executed"
+    assert (await client.post("/auto-market/leagues/l1/grant")).status_code == 404
+    assert state["auth"] == []
+
+
+async def test_renew_grant_missing_jwt_or_needs_reauth_is_401(application):
+    client, state, _ = application
+    await client.post("/auto-market/leagues/l1/rules", json=sell())
+    state["auth"].clear()
+    for headers in ({"Authorization": ""}, {"Authorization": "Bearer nobody"}):
+        response = await client.post("/auto-market/leagues/l1/grant", headers=headers)
+        assert response.status_code == 401
+    assert state["auth"] == []
+    state["grant_status"] = 401
+    response = await client.post("/auto-market/leagues/l1/grant")
+    assert response.status_code == 401 and response.json()["error"] == "needs_reauth"
+    state["bearer_status"] = 401
+    assert (await client.post("/auto-market/leagues/l1/grant")).status_code == 401
+
+
+async def test_renew_grant_after_leaving_the_league_is_404_without_a_grant(application):
+    client, state, _ = application
+    await client.post("/auto-market/leagues/l1/rules", json=sell())
+    state["leagues"] = []
+    state["auth"].clear()
+    assert (await client.post("/auto-market/leagues/l1/grant")).status_code == 404
+    assert ("PUT", "/internal/auto-market/leagues/l1/grant") not in state["auth"]
+
+
+@pytest.mark.parametrize(
+    "grant",
+    [
+        {"grant_id": "g" * 4},
+        {"grant_id": "g" * 43, "expires_at": "2027-01-05T10:00:00"},
+        {"grant_id": "g" * 43, "expires_at": EXPIRES, "owner": "bob"},
+        [],
+    ],
+)
+async def test_renew_grant_unexpected_auth_shape_is_502(application, grant):
+    client, state, _ = application
+    await client.post("/auto-market/leagues/l1/rules", json=sell())
+    state["grant"] = grant
+    response = await client.post("/auto-market/leagues/l1/grant")
+    assert response.status_code == 502 and "transient-laliga-secret" not in response.text
+
+
+async def test_renew_grant_fantasy_non_2xx_keeps_status_without_bearer(application):
+    client, state, _ = application
+    await client.post("/auto-market/leagues/l1/rules", json=sell())
+    state["leagues_status"] = 500
+    state["auth"].clear()
+    response = await client.post("/auto-market/leagues/l1/grant")
+    assert response.status_code == 500 and "transient-laliga-secret" not in response.text
+    assert ("PUT", "/internal/auto-market/leagues/l1/grant") not in state["auth"]
+
+
+async def test_renew_grant_non_json_auth_200_is_502(application):
+    client, state, _ = application
+    await client.post("/auto-market/leagues/l1/rules", json=sell())
+    state["grant_text"] = "<html>ok</html>"
+    response = await client.post("/auto-market/leagues/l1/grant")
+    assert response.status_code == 502 and "transient-laliga-secret" not in response.text
+
+
+async def test_renew_grant_when_last_rule_ends_meanwhile_revokes_and_returns_404(application):
+    client, state, repository = application
+    await client.post("/auto-market/leagues/l1/rules", json=sell())
+    repository.idle_on_resume = True
+    state["auth"].clear()
+    assert (await client.post("/auto-market/leagues/l1/grant")).status_code == 404
+    assert state["auth"][-1] == ("DELETE", "/internal/auto-market/leagues/l1/grant")
+
+
 async def test_routes_without_configured_storage_return_503():
     class Validator:
         def validate(self, token):
@@ -508,6 +630,14 @@ async def test_routes_without_configured_storage_return_503():
 # ---- Edge cases ---- #
 
 
+async def test_renew_grant_older_auth_without_expiry_stores_no_expiry(application):
+    client, state, _ = application
+    state["grant"] = {"grant_id": "g" * 43}
+    assert (await client.post("/auto-market/leagues/l1/rules", json=sell())).status_code == 201
+    assert (await client.post("/auto-market/leagues/l1/grant")).status_code == 200
+    assert (await client.get("/auto-market/leagues/l1/rules")).json()["grantExpiresAt"] is None
+
+
 async def test_arm_falls_back_to_newest_public_history_entry_without_card_value(application):
     client, state, _ = application
     state["cards"]["7"]["playerMaster"].pop("marketValue")
@@ -522,6 +652,8 @@ async def test_arm_falls_back_to_newest_public_history_entry_without_card_value(
 
 
 # ---- PostgreSQL integration ---- #
+
+GRANT = WriteGrant("grant", datetime(2027, 1, 5, 10, tzinfo=UTC))
 
 
 @pytest_asyncio.fixture
@@ -546,13 +678,13 @@ async def repository():
 async def test_postgres_rules_enforce_one_live_rule_cancel_idle_and_owner_scope(repository):
     write = AutoRuleWrite.model_validate(sell())
     async with repository.session("alice") as session:
-        rule_id = await session.arm("l1", "Liga", "grant", write, "Pedri", 100_000_000)
+        rule_id = await session.arm("l1", "Liga", GRANT, write, "Pedri", 100_000_000)
         other = AutoRuleWrite.model_validate(sell(playerId="8", playerTeamId="s8"))
-        other_id = await session.arm("l1", "Liga", "grant", other, "Gavi", 90_000_000)
+        other_id = await session.arm("l1", "Liga", GRANT, other, "Gavi", 90_000_000)
     # A unique violation aborts its transaction, so each clash runs in its own session.
     with pytest.raises(UpstreamError) as exc:
         async with repository.session("alice") as session:
-            await session.arm("l1", "Liga", "grant", write, "Pedri", 100_000_000)
+            await session.arm("l1", "Liga", GRANT, write, "Pedri", 100_000_000)
     assert exc.value.status_code == 409
     with pytest.raises(UpstreamError) as clash:
         async with repository.session("alice") as session:
@@ -574,7 +706,7 @@ async def test_postgres_rules_enforce_one_live_rule_cancel_idle_and_owner_scope(
         assert (await session.rules("l1")).status == "inactive"
         with pytest.raises(NotFoundError):
             await session.replace("l1", rule_id, write, "Pedri", 1)
-        await session.arm("l1", "Liga", "grant", write, "Pedri", 100_000_000)
+        await session.arm("l1", "Liga", GRANT, write, "Pedri", 100_000_000)
         await session.delete_account()
         assert (await session.rules("l1")).rules == []
 
@@ -582,7 +714,7 @@ async def test_postgres_rules_enforce_one_live_rule_cancel_idle_and_owner_scope(
 async def test_postgres_claim_is_version_guarded_and_finish_records_once(repository):
     write = AutoRuleWrite.model_validate(sell())
     async with repository.session("alice") as session:
-        rule_id = await session.arm("l1", "Liga", "grant", write, "Pedri", 100_000_000)
+        rule_id = await session.arm("l1", "Liga", GRANT, write, "Pedri", 100_000_000)
         (live,) = await session.live_rules("l1")
         assert (live.version, live.rule.state) == (1, "armed")
         assert await session.claim(rule_id, "armed", 99) is False
@@ -606,3 +738,19 @@ async def test_postgres_claim_is_version_guarded_and_finish_records_once(reposit
         await session.health("l1", "needs_reauth", datetime.now(UTC), False)
         assert (await session.league("l1"))["failures"] == 1
         assert await repository.due() == []
+
+
+async def test_postgres_resume_wakes_paused_league_with_new_expiry_and_skips_idle(repository):
+    write = AutoRuleWrite.model_validate(sell())
+    renewed = WriteGrant("renewed", GRANT.expires_at + timedelta(days=30))
+    async with repository.session("alice") as session:
+        rule_id = await session.arm("l1", "Liga", GRANT, write, "Pedri", 100_000_000)
+        assert (await session.rules("l1")).grant_expires_at == GRANT.expires_at
+        await session.health("l1", "needs_reauth", datetime.now(UTC), False)
+        assert await session.resume("l1", renewed) is True
+        data = await session.rules("l1")
+        assert (data.status, data.grant_expires_at) == ("active", renewed.expires_at)
+        assert (await session.league("l1"))["grant_id"] == "renewed"
+        await session.cancel("l1", rule_id)
+        assert (await session.rules("l1")).grant_expires_at is None
+        assert await session.resume("l1", renewed) is False

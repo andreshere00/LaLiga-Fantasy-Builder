@@ -52,6 +52,8 @@ export const autoRulesSchema = z.object({
   rules: z.array(autoRuleSchema),
   status: z.enum(["inactive", "active", "needs_reauth", "not_member", "degraded"]),
   checkedAt: date.nullable(),
+  /** When the league's write permission lapses; ``null`` while unknown or with no live rule. */
+  grantExpiresAt: date.nullable().optional(),
 });
 export type AutoRules = z.infer<typeof autoRulesSchema>;
 export const autoExecutionsSchema = z.object({ executions: z.array(autoExecutionSchema) });

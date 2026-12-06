@@ -1051,6 +1051,10 @@ showing its count of active rules. *Selling* (the default) lists the active auto
 then everything for setting one up for your own players. *Buying* lists the active auto-buys
 first, then everything for players you want. *History (n)* is a collapsed disclosure below
 the tabs with finished rules.
+While a rule is live, a line above the tabs says when the league's 30-day permission to act
+expires, with **Renew permission** (`features/autoMarket/RenewPermission.tsx`). It confirms
+inline, naming how many selling and buying rules it covers, and resumes a paused league without
+editing or cancelling any rule.
 The *Selling* tab has a list of selectable players (photo, name, club badge, FSYP and
 market value) to start an auto-sell for one of your squad players that is not already on the
 market. **List all my players…** covers every player with no live sell rule, including those

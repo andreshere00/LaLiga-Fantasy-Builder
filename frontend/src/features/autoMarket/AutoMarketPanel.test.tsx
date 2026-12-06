@@ -32,11 +32,15 @@ const squad = (changes: Partial<SquadCard> = {}): SquadCard => ({
 
 let rules: AutoRule[];
 let status = "active";
+let grantExpiresAt: string | null;
+let renewStatus: number;
 let calls: { method: string; url: string; body: unknown }[];
 beforeEach(() => {
   resetAutoMarketNew();
   rules = [];
   status = "active";
+  grantExpiresAt = null;
+  renewStatus = 200;
   calls = [];
   vi.mocked(notify).mockClear();
   vi.mocked(notifyEvent).mockClear();
@@ -47,7 +51,10 @@ beforeEach(() => {
       return new Response(JSON.stringify([{ id: "55", nickname: "Lamine", marketValue: 90_000_000 }]), { status: 200 });
     }
     if (method === "GET") {
-      return new Response(JSON.stringify({ rules, status, checkedAt: null }), { status: 200 });
+      return new Response(JSON.stringify({ rules, status, checkedAt: null, grantExpiresAt }), { status: 200 });
+    }
+    if (url.endsWith("/grant") && renewStatus !== 200) {
+      return new Response(JSON.stringify({ error: "upstream_error" }), { status: renewStatus });
     }
     return new Response(JSON.stringify({ ok: true }), { status: method === "POST" ? 201 : 200 });
   }));
@@ -285,7 +292,49 @@ describe("AutoMarketPanel", () => {
     expect(notify).not.toHaveBeenCalled();
   });
 
+  it("AutoMarketPanel_renews_the_permission_only_after_confirmation", async () => {
+    rules = [rule({ id: 1, state: "listed" }), rule({ id: 2, side: "buy", playerId: "8", playerName: "Gavi", maxSpend: 1 })];
+    status = "needs_reauth";
+    // A revoked permission keeps its old date: the paused state wins over it.
+    grantExpiresAt = "2099-01-15T12:00:00Z";
+    mount();
+    await waitFor(() => expect(screen.getByRole("button", { name: "Auto market, 2 active" })).toBeTruthy());
+    await openPanel(2);
+    expect(screen.getByText("Permission to act is paused. Renew it to resume the rules.")).toBeTruthy();
+    expect(screen.queryByText(/^Permission to act expires on/)).toBeNull();
+    fireEvent.click(screen.getByRole("button", { name: "Renew permission" }));
+    const confirmation = screen.getByRole("group", { name: "Confirm renewal" });
+    expect(within(confirmation).getByText("Selling rules: 1. Buying rules, which can spend money: 1.")).toBeTruthy();
+    expect(calls.filter((call) => call.method !== "GET")).toEqual([]);
+    status = "active";
+    grantExpiresAt = "2099-02-15T12:00:00Z";
+    fireEvent.click(within(confirmation).getByRole("button", { name: "Renew for 30 days" }));
+    await waitFor(() => expect(notify).toHaveBeenCalledWith("Permission renewed for 30 days."));
+    expect(calls.filter((call) => call.method !== "GET")).toEqual([
+      { method: "POST", url: "/api/auto-market/leagues/lg/grant", body: undefined },
+    ]);
+    expect(await screen.findByText("Permission to act expires on 15/02/2099.")).toBeTruthy();
+    expect(screen.queryByRole("group", { name: "Confirm renewal" })).toBeNull();
+  });
+
   // ---- Error paths ---- //
+  it.each([
+    [404, "There is nothing to renew: no rule is active, or this account is no longer in the league."],
+    [502, "The permission could not be renewed. Try again."],
+  ])("AutoMarketPanel_failed_renewal_%s_keeps_the_confirmation_and_explains", async (code, message) => {
+    rules = [rule()];
+    renewStatus = code;
+    mount();
+    await waitFor(() => expect(screen.getByRole("button", { name: "Auto market, 1 active" })).toBeTruthy());
+    await openPanel(1);
+    expect(screen.getByText("The date this permission expires is not known yet. Renewing it records one.")).toBeTruthy();
+    fireEvent.click(screen.getByRole("button", { name: "Renew permission" }));
+    fireEvent.click(screen.getByRole("button", { name: "Renew for 30 days" }));
+    expect(await screen.findByText(message)).toBeTruthy();
+    expect(screen.getByRole("group", { name: "Confirm renewal" })).toBeTruthy();
+    expect(notify).not.toHaveBeenCalled();
+  });
+
   it.each([
     ["needs_reauth", /paused because your LaLiga session or their 30-day permission expired/],
     ["not_member", /no longer in the league/],
@@ -351,6 +400,14 @@ describe("AutoMarketPanel", () => {
   });
 
   // ---- Edge cases ---- //
+  it("AutoMarketPanel_without_live_rules_offers_no_renewal", async () => {
+    rules = [rule({ state: "executed" })];
+    mount();
+    await openPanel();
+    expect(await screen.findByText("History (1)")).toBeTruthy();
+    expect(screen.queryByRole("button", { name: "Renew permission" })).toBeNull();
+  });
+
   it("AutoMarketPanel_without_a_provider_renders_nothing", () => {
     render(<AutoMarketPanel squad={[]} />);
     expect(screen.queryByRole("button")).toBeNull();

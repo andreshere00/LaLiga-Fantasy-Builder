@@ -429,8 +429,8 @@ list-only sell rules, which list the player again each time the listing ends.
 
 This is the only background path that writes to Fantasy, and it is narrower than scouting:
 
-- It redeems a separate `auto_market_write` grant (expiring after 30 days, renewed on arm)
-  with its own `AUTO_MARKET_SERVICE_TOKEN`, held only by Auth and the worker. A scouting
+- It redeems a separate `auto_market_write` grant (expiring after 30 days, renewed only by a
+  user request that carries the JWT: arm, save or *Renew permission*) with its own `AUTO_MARKET_SERVICE_TOKEN`, held only by Auth and the worker. A scouting
   read grant cannot redeem it.
 - `AutoMarketWriter` exposes four writes. It cannot increase clauses or activate shields.
 - Each write is claimed with a version guard first and is never retried; the owner, league

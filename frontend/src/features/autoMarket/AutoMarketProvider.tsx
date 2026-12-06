@@ -28,6 +28,15 @@ export function ruleErrorMessage(error: unknown): string {
   return "The rule could not be saved. Try again.";
 }
 
+/** Why a renewal failed and what to do next. */
+export function renewErrorMessage(error: unknown): string {
+  if (error instanceof NeedsReauthError) return "Your LaLiga session expired. Link your account again.";
+  if (error instanceof ApiError && error.status === 404) {
+    return "There is nothing to renew: no rule is active, or this account is no longer in the league.";
+  }
+  return "The permission could not be renewed. Try again.";
+}
+
 function useAutoMarketState(money: number | null) {
   const { user, accessToken, status } = useAuth();
   const { selected } = useLeague();
@@ -93,6 +102,12 @@ function useAutoMarketState(money: number | null) {
     onError: () => notify("The rule could not be cancelled. Try again.", "error"),
   });
 
+  // Only a confirmed click renews: the permission lets rules write to Fantasy unattended.
+  const renew = useMutation({
+    mutationFn: () => autoMarketRequest(token, autoMarketPaths.grant(league), autoResultSchema, "POST"),
+    onSuccess: () => { notify("Permission renewed for 30 days."); return invalidate(); },
+  });
+
   // Tell the manager when a rule acted while they were away; the first load is only a baseline.
   const previous = useRef<Map<number, AutoRule["state"]> | null>(null);
   const rules = rulesQuery.data?.rules;
@@ -123,6 +138,8 @@ function useAutoMarketState(money: number | null) {
   const live = useMemo(() => (rules ?? []).filter((rule) => isLive(rule.state)), [rules]);
   return {
     money, rulesQuery, rules: rules ?? [], live, status: rulesQuery.data?.status ?? "inactive",
+    grantExpiresAt: rulesQuery.data?.grantExpiresAt ?? null,
+    renew, renewError: renew.error ? renewErrorMessage(renew.error) : null,
     dialog, message, save, cancel, armMany, bulkMessage, clearBulkMessage: () => setBulkMessage(null),
     liveRuleFor: (playerId: string, side: RuleSide) =>
       live.find((rule) => rule.playerId === playerId && rule.side === side) ?? null,

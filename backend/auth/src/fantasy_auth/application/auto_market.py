@@ -4,6 +4,7 @@ from __future__ import annotations
 
 import secrets
 import time
+from dataclasses import dataclass
 from datetime import UTC, datetime, timedelta
 from typing import Any
 
@@ -11,6 +12,14 @@ from fantasy_auth.domain.errors import NeedsReauth
 from fantasy_auth.ports.repos import ConnectionRepo
 
 GRANT_TTL = timedelta(days=30)
+
+
+@dataclass(frozen=True)
+class WriteGrant:
+    """An opaque write delegation and the moment it stops being redeemable."""
+
+    grant_id: str
+    expires_at: datetime
 
 
 class AutoMarketGrants:
@@ -21,14 +30,14 @@ class AutoMarketGrants:
         self._pool = pool
         self._memory: dict[str, tuple[str, str, object, float]] = {}
 
-    async def create(self, owner: str, league: str) -> str:
+    async def create(self, owner: str, league: str) -> WriteGrant:
         """Create or reuse a grant after verifying the current connection, renewing its expiry."""
         connection = await self._connections.get(owner)
         if connection is None or connection.needs_reauth:
             raise NeedsReauth(owner)
         expires = datetime.now(UTC) + GRANT_TTL
         if self._pool is not None:
-            return await self._pool.fetchval(
+            grant_id = await self._pool.fetchval(
                 "INSERT INTO auto_market_grants (id,user_id,league_id,expires_at) "
                 "VALUES ($1,$2,$3,$4) ON CONFLICT (user_id,league_id) "
                 "DO UPDATE SET expires_at=EXCLUDED.expires_at RETURNING id",
@@ -37,13 +46,14 @@ class AutoMarketGrants:
                 league,
                 expires,
             )
+            return WriteGrant(grant_id, expires)
         for key, (user, lid, profile, _) in list(self._memory.items()):
             if user == owner and lid == league and profile == connection.profile:
                 self._memory[key] = (user, lid, profile, expires.timestamp())
-                return key
+                return WriteGrant(key, expires)
         grant = secrets.token_urlsafe(32)
         self._memory[grant] = (owner, league, connection.profile, expires.timestamp())
-        return grant
+        return WriteGrant(grant, expires)
 
     async def resolve(self, grant: str, league: str) -> str:
         """Resolve only an unexpired grant bound to this league and connection."""
