@@ -67,7 +67,8 @@ JWT tests for auth-critical paths: missing Bearer, malformed, expired, wrong
 Scouting and auto-market are the explicit exceptions to requiring a live user JWT on
 **redemption**. Scouting grants are read-only; auto-market grants (`auto_market_write`)
 allow the worker to perform the single write a user armed, expire after 30 days and use a
-different service token that scouting cannot redeem. The rules below apply to both.
+different service token that scouting cannot redeem. Only a request carrying the user's JWT
+extends one; redemption never does, and no worker or timer may renew it. The rules below apply to both.
 
 Scouting is the explicit exception to requiring a live user JWT on **redemption**:
 creation/revocation still require verified JWT + ordinary service credential. Auth

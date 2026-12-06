@@ -4,7 +4,8 @@
 from __future__ import annotations
 
 import asyncio
-from unittest.mock import AsyncMock
+from datetime import UTC, datetime, timedelta
+from unittest.mock import AsyncMock, Mock
 
 import pytest
 from fantasy_auth.adapters.memory import MemoryConnectionRepo
@@ -50,6 +51,26 @@ def test_grant_create_redeem_and_revoke_are_owner_scoped(client, container):
     assert client.post(f"{URL}/bearer", json=body, headers=WORKER).status_code == 200
     client.delete(f"{URL}/grant", headers=USER)
     assert client.post(f"{URL}/bearer", json=body, headers=WORKER).status_code == 401
+
+
+def test_grant_put_again_returns_same_id_with_later_expiry(client, container, monkeypatch):
+    seed(container)
+    first = client.put(f"{URL}/grant", headers=USER).json()
+    later = datetime.now(UTC) + timedelta(days=10)
+    monkeypatch.setattr(auto_market, "datetime", Mock(now=Mock(return_value=later)))
+    renewed = client.put(f"{URL}/grant", headers=USER).json()
+    assert renewed["grant_id"] == first["grant_id"]
+    assert datetime.fromisoformat(renewed["expires_at"]) == later + auto_market.GRANT_TTL
+    assert datetime.fromisoformat(first["expires_at"]) < later + auto_market.GRANT_TTL
+
+
+def test_grant_redeemed_by_worker_does_not_extend_its_expiry(client, container):
+    seed(container)
+    grant = client.put(f"{URL}/grant", headers=USER).json()["grant_id"]
+    before = container.auto_market_grants._memory[grant]
+    response = client.post(f"{URL}/bearer", json={"grant_id": grant}, headers=WORKER)
+    assert response.status_code == 200
+    assert container.auto_market_grants._memory[grant] == before
 
 
 # ---- Error paths ---- #
@@ -100,23 +121,23 @@ async def test_grants_connection_removed_changed_revoked_or_expired_never_resolv
     with pytest.raises(NeedsReauth):
         await grants.create("alice", "l1")
     await connections.save(connection())
-    grant = await grants.create("alice", "l1")
+    grant = (await grants.create("alice", "l1")).grant_id
     await grants.revoke_all("alice")
     with pytest.raises(NeedsReauth):
         await grants.resolve(grant, "l1")
-    grant = await grants.create("alice", "l1")
+    grant = (await grants.create("alice", "l1")).grant_id
     await connections.delete("alice")
     with pytest.raises(NeedsReauth):
         await grants.resolve(grant, "l1")
     await connections.save(connection())
-    grant = await grants.create("alice", "l1")
+    grant = (await grants.create("alice", "l1")).grant_id
     await connections.save(
         ConnectionRecord("alice", b"new", "p", "c", "s", profile=LaligaUser(user_id="other"))
     )
     with pytest.raises(NeedsReauth):
         await grants.resolve(grant, "l1")
     await connections.save(connection())
-    grant = await grants.create("alice", "l1")
+    grant = (await grants.create("alice", "l1")).grant_id
     now = auto_market.time.time()
     monkeypatch.setattr(auto_market.time, "time", lambda: now + 31 * 24 * 3600)
     with pytest.raises(NeedsReauth):
@@ -125,7 +146,7 @@ async def test_grants_connection_removed_changed_revoked_or_expired_never_resolv
 
 def test_pairing_unlink_revokes_write_grants(client, container):
     seed(container)
-    grant = asyncio.run(container.auto_market_grants.create("alice", "l1"))
+    grant = asyncio.run(container.auto_market_grants.create("alice", "l1")).grant_id
     response = client.delete("/laliga/connection", headers={"Authorization": "Bearer alice"})
     assert response.status_code == 200
     assert client.post(f"{URL}/bearer", json={"grant_id": grant}, headers=WORKER).status_code == 401

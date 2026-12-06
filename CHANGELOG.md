@@ -6,6 +6,27 @@ entry, not a claim that every optional provider or deployment gate is complete.
 
 ## [Unreleased]
 
+### Automatic market rules
+
+- The *Auto market* sheet shows when a league's 30-day write permission expires and adds
+  **Renew permission**: after a confirmation that counts the selling and buying rules it
+  covers, it extends the permission and resumes a paused league, so recurring list-only rules
+  keep running without being cancelled. New `POST /auto-market/leagues/{league_id}/grant` and
+  `grantExpiresAt` in the rules response (migration `0005_auto_market_grant_expiry.sql`).
+  Only a request with your JWT extends the permission; the worker never does. Upgrade the
+  API before Auth.
+- List-only sell rules (*Only list them*, *Never, I choose*) now keep the player on the market:
+  they stay `listed`, list again at the current value whenever the listing ends, adopt a
+  listing that already exists, and never accept offers. They end when cancelled, when the
+  player leaves the squad, at their deadline or on a failed write. Rules already closed as
+  done are not revived: arm them again once. The 30-day write delegation still applies
+  and can be renewed.
+- *List all my players…* includes players already on the market, and the arm dialogs, rule
+  list and paused notice explain the relisting and the 30-day permission, in English and
+  Spanish.
+- A listing past its `expirationDate` no longer counts as being on the market, so the worker
+  can list the player again even while the market snapshot still shows the lapsed row.
+
 ### Documentation
 
 - The GCP upgrade steps for the workers now save the new runtime keys into the VM snapshot

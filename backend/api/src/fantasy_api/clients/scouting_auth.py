@@ -3,9 +3,10 @@
 from __future__ import annotations
 
 import httpx
-from pydantic import BaseModel, ConfigDict, Field, ValidationError
+from pydantic import AwareDatetime, BaseModel, ConfigDict, Field, ValidationError
 
 from fantasy_api.clients.auth_credentials import LaligaBearer
+from fantasy_api.domain.auto_market import WriteGrant
 from fantasy_api.domain.errors import NeedsReauthError, UpstreamError
 from fantasy_api.repositories.paths import segment
 
@@ -15,6 +16,12 @@ class GrantResponse(BaseModel):
 
     model_config = ConfigDict(extra="forbid")
     grant_id: str = Field(min_length=32, max_length=128)
+
+
+class WriteGrantResponse(GrantResponse):
+    """Strict private contract of a write grant; an older Auth omits the expiry."""
+
+    expires_at: AwareDatetime | None = None
 
 
 class ScoutingAuthClient:
@@ -87,6 +94,15 @@ class ScoutingAuthClient:
             return GrantResponse.model_validate(data).grant_id
         except ValidationError as exc:
             raise UpstreamError("invalid delegation response", status_code=502) from exc
+
+    async def create_write(self, jwt: str, league: str) -> WriteGrant:
+        """Create or renew a write delegation using the verified caller's JWT."""
+        data = await self._request("PUT", league, "grant", jwt)
+        try:
+            grant = WriteGrantResponse.model_validate(data)
+        except ValidationError as exc:
+            raise UpstreamError("invalid delegation response", status_code=502) from exc
+        return WriteGrant(grant.grant_id, grant.expires_at)
 
     async def revoke(self, jwt: str, league: str) -> None:
         """Revoke the caller's now-unused delegation."""

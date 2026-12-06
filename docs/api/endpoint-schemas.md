@@ -659,6 +659,29 @@ List Executions
 Full nested fields: [`AutoExecutionsResponse`](#autoexecutionsresponse).
 
 
+### `POST` `/auto-market/leagues/{league_id}/grant`
+
+Renew Grant
+
+**Security:** HTTP Bearer (internal JWT)
+
+#### Inputs
+
+| Source | Name | Type | Required | Constraints | Description |
+|--------|------|------|----------|-------------|-------------|
+| path | `league_id` | string | yes | minLength=1 |  |
+
+#### Outputs
+
+**HTTP 200:** `AutoMarketResult`
+
+| Field | Type | Required | Constraints | Description |
+|-------|------|----------|-------------|-------------|
+| `ok` | boolean | no |  |  |
+
+Full nested fields: [`AutoMarketResult`](#automarketresult).
+
+
 ### `GET` `/auto-market/leagues/{league_id}/rules`
 
 List Rules
@@ -680,6 +703,7 @@ List Rules
 | `rules` | array[AutoRule] | yes |  |  |
 | `status` | string | no |  |  |
 | `checkedAt` | string | no |  |  |
+| `grantExpiresAt` | string | no |  |  |
 
 Full nested fields: [`AutoRulesResponse`](#autorulesresponse).
 
@@ -2181,6 +2205,7 @@ Nested models referenced by the operations above. All Fantasy proxy models use `
 | `rules` | array[AutoRule] | yes |  |  |
 | `status` | string | no |  |  |
 | `checkedAt` | string | no |  |  |
+| `grantExpiresAt` | string | no |  |  |
 
 ### `AveragePerMatch`
 

@@ -14,7 +14,7 @@ import "./AutoMarket.css";
 type Props = {
   open: boolean;
   cards: readonly SquadCard[];
-  /** Players already on the market; they are not touched. */
+  /** How many of ``cards`` are already on the market. */
   alreadyListed?: number;
   pending: boolean;
   error: string | null;
@@ -23,12 +23,12 @@ type Props = {
 };
 
 const DESCRIPTIONS: Record<BulkSellMode, string> = {
-  list: "Each player is put on the market at their market value on the next check. Nothing is sold automatically: you choose which offer to accept.",
+  list: "Each player is kept on the market at their market value: listed on the next check and again whenever the listing ends. Nothing is sold automatically: you choose which offer to accept.",
   offer: "Each player is put on the market on the next check at their market value plus the percentage, and an offer that reaches that price is accepted automatically.",
   rise: "Each player is put on the market once their own market value rises by the percentage, and offers from that price are accepted automatically.",
 };
 
-/** Arms one rule per player to put them on the market; arming is the confirmation for each. */
+/** Arms one sell rule per player; arming is the confirmation for each. */
 export function BulkSellDialog({ open, cards, alreadyListed = 0, pending, error, onClose, onConfirm }: Props) {
   useTranslation();
   const ids = useId();
@@ -42,7 +42,7 @@ export function BulkSellDialog({ open, cards, alreadyListed = 0, pending, error,
     <Dialog open={open} title={t("List all my players")} className="auto-rule-dialog" busy={pending}
       closeOnBackdrop={!pending} initialFocus={() => cancelRef.current}
       description={alreadyListed > 0
-        ? t("{{0}} players to put on the market. {{1}} already on it are left as they are.", { 0: count, 1: alreadyListed })
+        ? t("{{0}} players without an active sell rule. Already on the market: {{1}}. Current listings are kept until they end.", { 0: count, 1: alreadyListed })
         : t("{{0}} players without an active sell rule", { 0: count })}
       onClose={() => { if (!pending) onClose(); }}
       footer={<>
@@ -78,7 +78,9 @@ export function BulkSellDialog({ open, cards, alreadyListed = 0, pending, error,
         </Field>
       ) : null}
       <p className="auto-rule-consent">
-        {t("Each rule acts once, on its own, even when this app is closed. You can edit or cancel any of them, one by one, until it acts.")}
+        {t(mode === "list"
+          ? "These rules keep working, even when this app is closed, until you cancel them or the player leaves your squad. Their permission lasts 30 days from the last rule you arm in this league, and you can renew it in Auto market."
+          : "Each rule acts once, on its own, even when this app is closed. You can edit or cancel any of them, one by one, until it acts.")}
       </p>
       {error ? <p className="market-dialog-error" role="alert">{t(error)}</p> : null}
     </Dialog>

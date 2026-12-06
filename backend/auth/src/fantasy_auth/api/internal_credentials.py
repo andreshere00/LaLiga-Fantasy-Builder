@@ -3,6 +3,7 @@
 from __future__ import annotations
 
 import secrets
+from datetime import datetime
 
 from fastapi import APIRouter, Header, Request
 from pydantic import BaseModel, ConfigDict, Field
@@ -57,6 +58,13 @@ class ScoutingGrantResponse(BaseModel):
     """Opaque revocable delegation, never a LaLiga or application JWT."""
 
     grant_id: str
+
+
+class AutoMarketGrantResponse(BaseModel):
+    """Opaque write delegation and its expiry; the API shows the user when it lapses."""
+
+    grant_id: str
+    expires_at: datetime
 
 
 class ScoutingRedemption(BaseModel):
@@ -122,12 +130,14 @@ async def redeem_scouting_grant(
     return LaligaBearerResponse(bearer_token=bearer, expires_at=expires)
 
 
-@router.put("/internal/auto-market/leagues/{league_id}/grant", response_model=ScoutingGrantResponse)
+@router.put(
+    "/internal/auto-market/leagues/{league_id}/grant", response_model=AutoMarketGrantResponse
+)
 async def create_auto_market_grant(
     league_id: str,
     authorization: str | None = Header(default=None),
     x_service_token: str | None = Header(default=None, alias="X-Service-Token"),
-) -> ScoutingGrantResponse:
+) -> AutoMarketGrantResponse:
     """Delegate unattended market writes for the verified subject and requested league."""
     require_service_token(x_service_token)
     user = await require_internal_user(authorization)
@@ -137,7 +147,8 @@ async def create_auto_market_grant(
     if not await lock.acquire(user.user_id):
         raise SessionError("connection operation in progress")
     try:
-        return ScoutingGrantResponse(grant_id=await grants.create(user.user_id, league_id))
+        grant = await grants.create(user.user_id, league_id)
+        return AutoMarketGrantResponse(grant_id=grant.grant_id, expires_at=grant.expires_at)
     finally:
         await lock.release(user.user_id)
 

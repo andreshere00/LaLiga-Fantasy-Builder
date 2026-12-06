@@ -1,4 +1,4 @@
-"""Evaluate armed rules and perform the single write each one was confirmed for."""
+"""Evaluate live rules and perform only the writes each one was confirmed for."""
 
 from __future__ import annotations
 
@@ -123,7 +123,7 @@ def parse_instant(value: str | None) -> datetime | None:
 
 
 class AutoMarketExecutor:
-    """Run bounded passes; each rule performs at most one write, claimed before it is sent."""
+    """Run bounded passes; a rule performs at most one write per pass, claimed before it is sent."""
 
     def __init__(
         self,
@@ -207,7 +207,11 @@ class AutoMarketExecutor:
             if item.claimed_at and context.now - item.claimed_at > INTERRUPTED_AFTER:
                 await self._finish(owner, item, "failed", "skip", "failed", "interrupted")
             return
-        if rule.state == "armed" and rule.expires_at and rule.expires_at <= context.now:
+        # A list-only rule keeps listing while ``listed``, so its deadline still applies there.
+        expirable = rule.state == "armed" or (
+            rule.state == "listed" and rule.trigger_kind == "none"
+        )
+        if expirable and rule.expires_at and rule.expires_at <= context.now:
             await self._finish(owner, item, "expired", "expire", "skipped", "deadline_passed")
             return
         try:
@@ -242,24 +246,10 @@ class AutoMarketExecutor:
         if not rule.list_now and not threshold_reached("sell", rule.threshold_amount, value):
             return
         price = listing_price(rule.threshold_amount, rule.price_mode, value)
-        floor = min(price, accept_floor(rule.threshold_amount, rule.price_mode, value))
+        floor = self._floor(rule, price, value)
         assert rule.player_team_id is not None
         if await self._on_market(rule, context):
             await self._already_listed(owner, item, context, price, floor)
-            return
-        if rule.trigger_kind == "none":
-            await self._write(
-                owner,
-                item,
-                context,
-                "list",
-                price,
-                lambda: self._writer.list_player(
-                    context.bearer, context.league, rule.player_team_id, price
-                ),
-                "executed",
-                listed_price=price,
-            )
             return
         await self._write(
             owner,
@@ -274,15 +264,12 @@ class AutoMarketExecutor:
             listed_price=price,
             accept_floor=floor,
         )
-        context.wake_before(context.now + LISTED_INTERVAL)
+        self._watch_offers(rule, context)
 
     async def _already_listed(
-        self, owner: str, item: LiveRule, context: PassContext, price: int, floor: int
+        self, owner: str, item: LiveRule, context: PassContext, price: int, floor: int | None
     ) -> None:
-        """Adopt a listing the manager already placed: no second listing, offers still sell."""
-        if item.rule.trigger_kind == "none":
-            await self._finish(owner, item, "executed", "skip", "skipped", "already_listed")
-            return
+        """Adopt a listing the manager already placed instead of creating a second one."""
 
         async def adopt() -> None:
             """No upstream write: the player is already on the market."""
@@ -298,39 +285,46 @@ class AutoMarketExecutor:
             listed_price=price,
             accept_floor=floor,
         )
-        context.wake_before(context.now + LISTED_INTERVAL)
+        self._watch_offers(item.rule, context)
 
     async def _listed(
         self, owner: str, item: LiveRule, context: PassContext, still_ours: bool
     ) -> None:
         rule = item.rule
-        context.wake_before(context.now + LISTED_INTERVAL)
+        self._watch_offers(rule, context)
         if not still_ours:
             await self._finish(owner, item, "executed", "skip", "ok", "left_squad")
             return
-        assert rule.player_team_id is not None and rule.accept_floor is not None
-        offers = await self._sources.offers(context.bearer, context.league, rule.player_team_id)
-        offer = best_offer(offers, rule.accept_floor)
-        if offer is not None and offer.money is not None:
-            await self._write(
-                owner,
-                item,
-                context,
-                "accept_offer",
-                offer.money,
-                lambda: self._writer.accept_offer(
-                    context.bearer,
-                    context.league,
-                    str(offer.market_id),
-                    str(offer.id),
-                    offer.money or 0,
-                ),
-                "executed",
-            )
+        if rule.trigger_kind != "none" and await self._accept_offer(owner, item, context):
             return
         listed_at = rule.listed_at or context.now
         if context.now - listed_at > LISTING_GRACE and not await self._on_market(rule, context):
             await self._relist(owner, item, context)
+
+    async def _accept_offer(self, owner: str, item: LiveRule, context: PassContext) -> bool:
+        """Accept the best offer at or above the stored floor; return whether one qualified."""
+        rule = item.rule
+        assert rule.player_team_id is not None and rule.accept_floor is not None
+        offers = await self._sources.offers(context.bearer, context.league, rule.player_team_id)
+        offer = best_offer(offers, rule.accept_floor)
+        if offer is None or offer.money is None:
+            return False
+        await self._write(
+            owner,
+            item,
+            context,
+            "accept_offer",
+            offer.money,
+            lambda: self._writer.accept_offer(
+                context.bearer,
+                context.league,
+                str(offer.market_id),
+                str(offer.id),
+                offer.money or 0,
+            ),
+            "executed",
+        )
+        return True
 
     async def _relist(self, owner: str, item: LiveRule, context: PassContext) -> None:
         """Put the player back on the market after a listing lapsed without an accepted offer."""
@@ -341,7 +335,7 @@ class AutoMarketExecutor:
         if not value:
             return
         price = listing_price(rule.threshold_amount, rule.price_mode, value)
-        floor = min(price, accept_floor(rule.threshold_amount, rule.price_mode, value))
+        floor = self._floor(rule, price, value)
         await self._write(
             owner,
             item,
@@ -356,14 +350,28 @@ class AutoMarketExecutor:
             accept_floor=floor,
         )
 
+    @staticmethod
+    def _floor(rule: AutoRule, price: int, value: int) -> int | None:
+        """Lowest offer the rule accepts; ``None`` for a list-only rule, which accepts none."""
+        if rule.trigger_kind == "none":
+            return None
+        return min(price, accept_floor(rule.threshold_amount, rule.price_mode, value))
+
+    @staticmethod
+    def _watch_offers(rule: AutoRule, context: PassContext) -> None:
+        """Come back soon while an offer may need accepting; list-only rules wait for none."""
+        if rule.trigger_kind != "none":
+            context.wake_before(context.now + LISTED_INTERVAL)
+
     async def _on_market(self, rule: AutoRule, context: PassContext) -> bool:
-        """Whether a manager listing of this player is still on the market."""
+        """Whether a manager listing of this player is still open on the market."""
         market = await context.market()
         return any(
             listing.player_master
             and listing.player_master.id == rule.player_id
             and listing.discr not in OFFICIAL_LISTING
             and listing.direct_offer is not True
+            and not self._listing_closed(listing, context.now)
             for listing in market.market_players or []
         )
 

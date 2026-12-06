@@ -47,7 +47,7 @@ New LaLiga features go in `backend/api`: `api/` → `services/` →
 
 | Domain | Prefix | Auth | Notes |
 |--------|--------|------|-------|
-| Auto-market | `/auto-market` | JWT | Armed sell/buy rules in app storage; the worker executes them via a write grant |
+| Auto-market | `/auto-market` | JWT | Armed sell/buy rules in app storage; the worker executes them via a write grant that only a user request extends |
 | Leagues | `/leagues` | JWT + bearer | Reads |
 | Teams | `/teams` | JWT + bearer | Lineup PUT is a full replace |
 | Players | `/players` | Mixed | Catalog and market value are public; `/players/{id}/stats/*` needs JWT (scraped segments use scraping service). **`GET .../stats/detail`** aggregates segments; partial segment failure is **200** + `segment_errors` (see [Players API](docs/api/players/README.md)). |
@@ -76,7 +76,8 @@ Do not proxy a route marked **Low** confidence or hosted on
 - Encode every path segment with `repositories/paths.py` (and `path_segment`
   in CLIs).
 - Fantasy writes need explicit user confirmation. Arming a rule in the auto-market
-  confirmation dialog is that confirmation for the one write it names. Only
+  confirmation dialog is that confirmation for the write it names (a list-only sell
+  rule names listing the player again whenever the listing ends, until it ends). Only
   `fantasy-auto-market-worker`, holding an `auto_market_write` grant, may list a
   player, accept an offer, place a bid or pay a clause, and only for an armed rule
   that names that write. It must never increase clauses or activate shields, and its
