@@ -6,7 +6,7 @@ data and user-confirmed writes with your linked account.
 
 | Topic | Doc |
 |-------|-----|
-| Changes in v0.7.x | [0.7.10](CHANGELOG.md#0710---2026-12-06) · [0.7.9](CHANGELOG.md#079---2026-12-05) · [0.7.8](CHANGELOG.md#078---2026-12-05) · [0.7.7](CHANGELOG.md#077---2026-12-03) · [0.7.6](CHANGELOG.md#076---2026-12-01) · [0.7.5](CHANGELOG.md#075---2026-12-01) · [0.7.4](CHANGELOG.md#074---2026-12-01) · [0.7.3](CHANGELOG.md#073---2026-12-01) · [0.7.2](CHANGELOG.md#072---2026-12-01) · [0.7.1](CHANGELOG.md#071---2026-11-27) · [0.7.0](CHANGELOG.md#070---2026-11-24) |
+| Changes in v0.7.x | [0.7.11](CHANGELOG.md#0711---2026-12-06) · [0.7.10](CHANGELOG.md#0710---2026-12-06) · [0.7.9](CHANGELOG.md#079---2026-12-05) · [0.7.8](CHANGELOG.md#078---2026-12-05) · [0.7.7](CHANGELOG.md#077---2026-12-03) · [0.7.6](CHANGELOG.md#076---2026-12-01) · [0.7.5](CHANGELOG.md#075---2026-12-01) · [0.7.4](CHANGELOG.md#074---2026-12-01) · [0.7.3](CHANGELOG.md#073---2026-12-01) · [0.7.2](CHANGELOG.md#072---2026-12-01) · [0.7.1](CHANGELOG.md#071---2026-11-27) · [0.7.0](CHANGELOG.md#070---2026-11-24) |
 | Changes in v0.6.2 | [CHANGELOG.md](CHANGELOG.md#062---2026-11-17) |
 | Changes in v0.6.1 | [CHANGELOG.md](CHANGELOG.md#061---2026-11-13) |
 | Changes in v0.6.0 | [CHANGELOG.md](CHANGELOG.md#060---2026-11-11) |
@@ -252,6 +252,12 @@ Per-service notes: [auth](backend/auth/README.md), [API](backend/api/README.md),
 ```bash
 uv run poe test
 ```
+
+The pre-commit hooks run only the tests affected by the staged files (modified tests, tests
+that import a modified module or helper, tests that name a modified fixture or contract file),
+via `scripts/affected_tests.py`. They skip the coverage gates; CI and `uv run poe test` run the
+full suites. Set `PRE_COMMIT_ALL_TESTS=1` to make the hooks run everything, or use
+`uv run python scripts/affected_tests.py --list <files>` to preview a selection.
 
 Frontend only: `cd frontend && bun run test`. Hooks lint (also a pre-commit and CI step):
 `cd frontend && bun run lint`.
