@@ -1,0 +1,11 @@
+[Unit]
+Description=Restart unhealthy Fantasy Builder containers
+Requires=docker.service
+After=docker.service fantasybuilder.service
+ConditionPathExists=/etc/fantasybuilder/enabled
+
+[Service]
+Type=oneshot
+UMask=0077
+ExecStart=/usr/local/sbin/fantasybuilder-autoheal
+TimeoutStartSec=300

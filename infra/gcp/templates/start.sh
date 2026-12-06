@@ -5,7 +5,7 @@ umask 077
 source /etc/fantasybuilder/host.env
 export APP_DOMAIN
 exec 9>/run/lock/fantasybuilder-operation.lock
-flock -n 9 || { echo 'Another application operation is already running.' >&2; exit 1; }
+flock -w 120 9 || { echo 'Another application operation is already running.' >&2; exit 1; }
 export CONFIG_DIR=/etc/fantasybuilder/current
 test -f "$CONFIG_DIR/runtime.env"
 /usr/local/sbin/fantasybuilder-metadata-guard

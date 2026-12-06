@@ -5,7 +5,7 @@ source /etc/fantasybuilder/host.env
 export APP_DOMAIN
 test -f /etc/fantasybuilder/enabled || exit 0
 exec 9>/run/lock/fantasybuilder-operation.lock
-flock -n 9 || exit 0
+flock -w 120 9 || exit 0
 staging=$(mktemp -d /var/lib/fantasybuilder-backup.XXXXXX)
 trap 'rm -rf "$staging"' EXIT
 stamp=$(date -u +%Y%m%dT%H%M%S)-$(cat /proc/sys/kernel/random/uuid)

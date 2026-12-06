@@ -4,7 +4,7 @@ umask 077
 source /etc/fantasybuilder/host.env
 export APP_DOMAIN
 exec 9>/run/lock/fantasybuilder-operation.lock
-flock -n 9 || { echo 'Another application release is already running.' >&2; exit 1; }
+flock -w 120 9 || { echo 'Another application release is already running.' >&2; exit 1; }
 /usr/local/sbin/fantasybuilder-metadata-guard
 install -d -m 0700 /etc/fantasybuilder/releases
 staging=$(mktemp -d /etc/fantasybuilder/releases/release.XXXXXX)

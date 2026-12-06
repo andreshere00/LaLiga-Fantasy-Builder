@@ -207,6 +207,19 @@ class RuntimeTests(unittest.TestCase):
             ["bash", str(self.script("backup"))], env=self.env, capture_output=True
         )
 
+    def run_autoheal(self, unhealthy: str) -> subprocess.CompletedProcess[bytes]:
+        """Run the real autoheal script with Docker reporting the given unhealthy names."""
+        self.command(
+            "docker",
+            'printf "docker %s\\n" "$*" >> "$COMMAND_LOG"\n'
+            f'if [[ "$1" == ps ]]; then printf "{unhealthy}"; fi',
+        )
+        return subprocess.run(
+            ["bash", str(self.script("autoheal"))],
+            env={**self.env, "AUTOHEAL_STATE_DIR": str(self.folder / "autoheal")},
+            capture_output=True,
+        )
+
     def render_compose(self) -> dict:
         """Render the real Compose model, radar profile included, with fixture values."""
         runtime = self.folder / "runtime.env"
@@ -535,6 +548,33 @@ class RuntimeTests(unittest.TestCase):
     @unittest.skipUnless(
         shutil.which("docker"), "Docker CLI is needed to render Compose, not to run containers"
     )
+    def test_compose_render_limits_memory_for_every_service(self) -> None:
+        """A leaking service must hit its own ceiling instead of starving the host."""
+        services = self.render_compose()["services"]
+        for name, service in services.items():
+            self.assertGreater(int(service.get("mem_limit", 0)), 0, name)
+
+    def test_autoheal_unhealthy_container_is_restarted(self) -> None:
+        """A hung container that Docker marks unhealthy is restarted under the operation lock."""
+        self.command("flock", 'printf "flock %s\\n" "$*" >> "$COMMAND_LOG"')
+        result = self.run_autoheal("fantasybuilder-scraping-1\\n")
+        self.assertEqual(result.returncode, 0, result.stderr.decode())
+        log = self.log.read_text()
+        self.assertIn("label=com.docker.compose.project=fantasybuilder", log)
+        self.assertIn("flock -n 9", log)
+        self.assertIn("docker restart --time 30 fantasybuilder-scraping-1", log)
+        self.assertNotIn("fantasybuilder-frontend-1", log)
+
+    def test_autoheal_unhealthy_upstream_restarts_the_frontend_too(self) -> None:
+        """nginx resolves upstreams at startup, so it must follow a restarted API."""
+        self.command("flock", "exit 0")
+        result = self.run_autoheal("fantasybuilder-api-1\\n")
+        self.assertEqual(result.returncode, 0, result.stderr.decode())
+        self.assertIn("docker restart --time 30 fantasybuilder-frontend-1", self.log.read_text())
+
+    @unittest.skipUnless(
+        shutil.which("docker"), "Docker CLI is needed to render Compose, not to run containers"
+    )
     def test_compose_render_restarts_the_frontend_with_its_upstreams(self) -> None:
         """Static nginx upstreams must be resolved again after a backend is recreated."""
         dependencies = self.render_compose()["services"]["frontend"]["depends_on"]
@@ -542,6 +582,22 @@ class RuntimeTests(unittest.TestCase):
             self.assertTrue(dependencies[name].get("restart"), name)
 
     # ---- Edge cases ---- #
+
+    def test_autoheal_all_healthy_takes_no_lock_and_restarts_nothing(self) -> None:
+        """A healthy host must not contend with releases for the operation lock."""
+        self.command("flock", 'printf "flock\\n" >> "$COMMAND_LOG"')
+        result = self.run_autoheal("")
+        self.assertEqual(result.returncode, 0, result.stderr.decode())
+        log = self.log.read_text()
+        self.assertNotIn("flock", log)
+        self.assertNotIn("restart", log)
+
+    def test_autoheal_operation_in_progress_restarts_nothing(self) -> None:
+        """A release or backup replacing containers must not be raced by a restart."""
+        self.command("flock", "exit 1")
+        result = self.run_autoheal("fantasybuilder-api-1\\n")
+        self.assertEqual(result.returncode, 0, result.stderr.decode())
+        self.assertNotIn("restart", self.log.read_text())
 
     def test_backup_dropped_upload_resumes_from_the_stored_bytes(self) -> None:
         """A lost connection continues the same session and never re-creates the object."""

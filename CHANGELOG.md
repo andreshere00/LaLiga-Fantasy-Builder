@@ -6,6 +6,29 @@ entry, not a claim that every optional provider or deployment gate is complete.
 
 ## [Unreleased]
 
+## [0.7.12] - 2026-12-06
+
+### Infrastructure
+
+- The VM bootstrap now creates a persistent 2 GB swap file (`/swapfile`, `vm.swappiness=10`).
+  On 2026-12-06 the e2-small ran out of its 2 GB of memory with no swap, and the
+  disk thrashed until sshd stopped responding, so the `main` deployment failed. Existing VMs
+  get the swap file the next time the new startup script runs.
+- Every compose service now has a memory limit (`mem_limit`), so one that leaks is killed
+  and restarted by Docker on its own instead of starving the host. The scraper gets the
+  largest limit (512 MB) because it keeps up to 512 pages in memory.
+- A new `fantasybuilder-autoheal.timer` restarts every minute any container Docker reports
+  `unhealthy`. Docker's restart policy only acts when a process exits. The timer skips while a
+  release, backup or radar job holds the operation lock.
+
+### Scraping
+
+- The scraping service's in-memory page cache is now bounded by size as well as by entry count:
+  it evicts the least recently used pages above 128 MiB (`SCRAPER_CACHE_MAX_BYTES`, at most
+  384 MiB; `SCRAPER_CACHE_MAX_ENTRIES` keeps the 512-entry limit). Before, 512 full pages could
+  reach about 360 MB, since one page takes about 700 KB in memory, and push the container past
+  its 512 MB limit. `/internal/health` reports `cache.bytes` and `cache.max_bytes`.
+
 ## [0.7.11] - 2026-12-06
 
 ### Tooling

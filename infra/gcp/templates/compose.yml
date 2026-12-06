@@ -9,9 +9,14 @@ x-runtime: &runtime
       max-size: "10m"
       max-file: "3"
 
+# Each service gets a memory ceiling, so one that leaks is killed and restarted by Docker
+# instead of starving the 2 GB host. memswap_limit equals mem_limit so a leak cannot spill into swap.
+# The limits sum to under 1.8 GB. The scraper caches up to 128 MiB of pages in memory.
 services:
   postgres:
     <<: *runtime
+    mem_limit: 192m
+    memswap_limit: 192m
     image: postgres:16-alpine
     environment:
       POSTGRES_USER: fantasy
@@ -32,7 +37,10 @@ services:
 
   redis:
     <<: *runtime
+    mem_limit: 64m
+    memswap_limit: 64m
     image: redis:7-alpine
+    command: ["redis-server", "--maxmemory", "48mb", "--maxmemory-policy", "volatile-lru"]
     healthcheck:
       test: ["CMD", "redis-cli", "ping"]
       interval: 5s
@@ -42,6 +50,8 @@ services:
 
   identity-migrate:
     image: ${IDENTITY_IMAGE:?Set IDENTITY_IMAGE}
+    mem_limit: 192m
+    memswap_limit: 192m
     restart: "no"
     environment:
       NODE_ENV: production
@@ -57,6 +67,8 @@ services:
 
   identity:
     <<: *runtime
+    mem_limit: 192m
+    memswap_limit: 192m
     image: ${IDENTITY_IMAGE:?Set IDENTITY_IMAGE}
     env_file: ["${CONFIG_DIR:-/etc/fantasybuilder/current}/identity.env"]
     environment:
@@ -74,6 +86,8 @@ services:
 
   auth:
     <<: *runtime
+    mem_limit: 128m
+    memswap_limit: 128m
     image: ${AUTH_IMAGE:?Set AUTH_IMAGE}
     env_file: ["${CONFIG_DIR:-/etc/fantasybuilder/current}/auth.env"]
     environment:
@@ -101,6 +115,8 @@ services:
 
   api:
     <<: *runtime
+    mem_limit: 256m
+    memswap_limit: 256m
     image: ${API_IMAGE:?Set API_IMAGE}
     env_file: ["${CONFIG_DIR:-/etc/fantasybuilder/current}/api.env"]
     environment:
@@ -126,6 +142,8 @@ services:
 
   scouting-worker:
     <<: *runtime
+    mem_limit: 128m
+    memswap_limit: 128m
     image: ${API_IMAGE:?Set API_IMAGE}
     env_file: ["${CONFIG_DIR:-/etc/fantasybuilder/current}/api.env"]
     command: ["fantasy-scouting-worker"]
@@ -142,6 +160,8 @@ services:
 
   auto-market-worker:
     <<: *runtime
+    mem_limit: 128m
+    memswap_limit: 128m
     image: ${API_IMAGE:?Set API_IMAGE}
     env_file: ["${CONFIG_DIR:-/etc/fantasybuilder/current}/api.env"]
     command: ["fantasy-auto-market-worker"]
@@ -158,6 +178,8 @@ services:
 
   radar-job:
     image: ${API_IMAGE:?Set API_IMAGE}
+    mem_limit: 256m
+    memswap_limit: 256m
     entrypoint: ["fantasy-radar-sync"]
     command: ["--help"]
     restart: "no"
@@ -179,6 +201,8 @@ services:
 
   scraping:
     <<: *runtime
+    mem_limit: 512m
+    memswap_limit: 512m
     image: ${SCRAPING_IMAGE:?Set SCRAPING_IMAGE}
     env_file: ["${CONFIG_DIR:-/etc/fantasybuilder/current}/scraping.env"]
     environment:
@@ -196,6 +220,8 @@ services:
 
   frontend:
     <<: *runtime
+    mem_limit: 64m
+    memswap_limit: 64m
     image: ${FRONTEND_IMAGE:?Set FRONTEND_IMAGE}
     # nginx resolves these upstreams only at startup, so restart it whenever one is recreated.
     depends_on:
@@ -212,6 +238,8 @@ services:
 
   gateway:
     <<: *runtime
+    mem_limit: 64m
+    memswap_limit: 64m
     image: caddy:2.10.2-alpine
     environment:
       APP_DOMAIN: ${APP_DOMAIN:?Set APP_DOMAIN}

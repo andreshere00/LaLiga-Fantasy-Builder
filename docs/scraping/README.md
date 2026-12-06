@@ -64,6 +64,15 @@ Errors: `{ "error", "detail" }` (fixed sentences; no upstream bodies).
 | Sitemap index | 24 h | Player + team slugs |
 | Resolved route | 7 d | Negative cache on not-found |
 
+The in-memory cache evicts the least recently used entry once it holds
+`SCRAPER_CACHE_MAX_ENTRIES` entries (default 512) or `SCRAPER_CACHE_MAX_BYTES`
+estimated bytes (default 128 MiB, allowed 1–384 MiB), whichever comes first, so
+it stays well under the container's 512 MB limit. A sanitised player or club page
+is about 175k characters but takes about 700 KB in memory, because CPython stores
+a string that contains one emoji at four bytes per character; sizes are therefore
+measured with `sys.getsizeof`, not `len`. A value larger than the whole budget is
+not cached. `GET /internal/health` reports `cache.bytes` and `cache.max_bytes`.
+
 Dev default: in-memory cache (`USE_MEMORY_STORE=true` in Compose). Redis URL
 (`SCRAPING_REDIS_URL`, DB `/1`) is wired for a future Redis backend.
 
