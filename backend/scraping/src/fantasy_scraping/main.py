@@ -46,7 +46,12 @@ def build_service() -> tuple[ScraperService, ScrapingHttpClient]:
     scraper_settings = get_scraper_settings()
     clock = SystemClock()
     client = ScrapingHttpClient(scraper_settings, clock=clock)
-    return ScraperService(client, MemoryCache(clock), scraper_settings), client
+    cache = MemoryCache(
+        clock,
+        max_entries=scraper_settings.cache_max_entries,
+        max_bytes=scraper_settings.cache_max_bytes,
+    )
+    return ScraperService(client, cache, scraper_settings), client
 
 
 class HealthResponse(BaseModel):
