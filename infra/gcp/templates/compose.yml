@@ -9,9 +9,12 @@ x-runtime: &runtime
       max-size: "10m"
       max-file: "3"
 
+# Each service gets a memory ceiling, so one that leaks is killed and restarted by Docker
+# instead of starving the 2 GB host (with swap). The scraper caches up to 512 pages in memory.
 services:
   postgres:
     <<: *runtime
+    mem_limit: 256m
     image: postgres:16-alpine
     environment:
       POSTGRES_USER: fantasy
@@ -32,6 +35,7 @@ services:
 
   redis:
     <<: *runtime
+    mem_limit: 64m
     image: redis:7-alpine
     healthcheck:
       test: ["CMD", "redis-cli", "ping"]
@@ -42,6 +46,7 @@ services:
 
   identity-migrate:
     image: ${IDENTITY_IMAGE:?Set IDENTITY_IMAGE}
+    mem_limit: 256m
     restart: "no"
     environment:
       NODE_ENV: production
@@ -57,6 +62,7 @@ services:
 
   identity:
     <<: *runtime
+    mem_limit: 256m
     image: ${IDENTITY_IMAGE:?Set IDENTITY_IMAGE}
     env_file: ["${CONFIG_DIR:-/etc/fantasybuilder/current}/identity.env"]
     environment:
@@ -74,6 +80,7 @@ services:
 
   auth:
     <<: *runtime
+    mem_limit: 192m
     image: ${AUTH_IMAGE:?Set AUTH_IMAGE}
     env_file: ["${CONFIG_DIR:-/etc/fantasybuilder/current}/auth.env"]
     environment:
@@ -101,6 +108,7 @@ services:
 
   api:
     <<: *runtime
+    mem_limit: 384m
     image: ${API_IMAGE:?Set API_IMAGE}
     env_file: ["${CONFIG_DIR:-/etc/fantasybuilder/current}/api.env"]
     environment:
@@ -126,6 +134,7 @@ services:
 
   scouting-worker:
     <<: *runtime
+    mem_limit: 192m
     image: ${API_IMAGE:?Set API_IMAGE}
     env_file: ["${CONFIG_DIR:-/etc/fantasybuilder/current}/api.env"]
     command: ["fantasy-scouting-worker"]
@@ -142,6 +151,7 @@ services:
 
   auto-market-worker:
     <<: *runtime
+    mem_limit: 192m
     image: ${API_IMAGE:?Set API_IMAGE}
     env_file: ["${CONFIG_DIR:-/etc/fantasybuilder/current}/api.env"]
     command: ["fantasy-auto-market-worker"]
@@ -158,6 +168,7 @@ services:
 
   radar-job:
     image: ${API_IMAGE:?Set API_IMAGE}
+    mem_limit: 384m
     entrypoint: ["fantasy-radar-sync"]
     command: ["--help"]
     restart: "no"
@@ -179,6 +190,7 @@ services:
 
   scraping:
     <<: *runtime
+    mem_limit: 512m
     image: ${SCRAPING_IMAGE:?Set SCRAPING_IMAGE}
     env_file: ["${CONFIG_DIR:-/etc/fantasybuilder/current}/scraping.env"]
     environment:
@@ -196,6 +208,7 @@ services:
 
   frontend:
     <<: *runtime
+    mem_limit: 64m
     image: ${FRONTEND_IMAGE:?Set FRONTEND_IMAGE}
     # nginx resolves these upstreams only at startup, so restart it whenever one is recreated.
     depends_on:
@@ -212,6 +225,7 @@ services:
 
   gateway:
     <<: *runtime
+    mem_limit: 128m
     image: caddy:2.10.2-alpine
     environment:
       APP_DOMAIN: ${APP_DOMAIN:?Set APP_DOMAIN}

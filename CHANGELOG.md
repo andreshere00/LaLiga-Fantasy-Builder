@@ -12,6 +12,9 @@ entry, not a claim that every optional provider or deployment gate is complete.
   On 2026-12-06 the e2-small ran out of its 2 GB of memory with no swap, and the
   disk thrashed until sshd stopped responding, so the `main` deployment failed. Existing VMs
   get the swap file the next time the new startup script runs.
+- Every compose service now has a memory limit (`mem_limit`), so one that leaks is killed
+  and restarted by Docker on its own instead of starving the host. The scraper gets the
+  largest limit (512 MB) because it keeps up to 512 pages in memory.
 
 ## [0.7.11] - 2026-12-06
 

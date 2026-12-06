@@ -535,6 +535,15 @@ class RuntimeTests(unittest.TestCase):
     @unittest.skipUnless(
         shutil.which("docker"), "Docker CLI is needed to render Compose, not to run containers"
     )
+    @unittest.skipUnless(
+        shutil.which("docker"), "Docker CLI is needed to render Compose, not to run containers"
+    )
+    def test_compose_render_limits_memory_for_every_service(self) -> None:
+        """A leaking service must hit its own ceiling instead of starving the host."""
+        services = self.render_compose()["services"]
+        for name, service in services.items():
+            self.assertGreater(int(service.get("mem_limit", 0)), 0, name)
+
     def test_compose_render_restarts_the_frontend_with_its_upstreams(self) -> None:
         """Static nginx upstreams must be resolved again after a backend is recreated."""
         dependencies = self.render_compose()["services"]["frontend"]["depends_on"]
