@@ -2245,5 +2245,6 @@
   "Renew permission": "Renovar permiso",
   "Permission renewed for 30 days.": "Permiso renovado durante 30 días.",
   "There is nothing to renew: no rule is active, or this account is no longer in the league.": "No hay nada que renovar: no hay ninguna regla activa o esta cuenta ya no está en la liga.",
-  "The permission could not be renewed. Try again.": "No se ha podido renovar el permiso. Inténtalo de nuevo."
+  "The permission could not be renewed. Try again.": "No se ha podido renovar el permiso. Inténtalo de nuevo.",
+  "Permission to act is paused. Renew it to resume the rules.": "El permiso para actuar está en pausa. Renuévalo para reanudar las reglas."
 }

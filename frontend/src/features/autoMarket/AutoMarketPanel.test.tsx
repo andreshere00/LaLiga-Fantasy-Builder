@@ -295,11 +295,13 @@ describe("AutoMarketPanel", () => {
   it("AutoMarketPanel_renews_the_permission_only_after_confirmation", async () => {
     rules = [rule({ id: 1, state: "listed" }), rule({ id: 2, side: "buy", playerId: "8", playerName: "Gavi", maxSpend: 1 })];
     status = "needs_reauth";
-    grantExpiresAt = "2020-01-15T12:00:00Z";
+    // A revoked permission keeps its old date: the paused state wins over it.
+    grantExpiresAt = "2099-01-15T12:00:00Z";
     mount();
     await waitFor(() => expect(screen.getByRole("button", { name: "Auto market, 2 active" })).toBeTruthy());
     await openPanel(2);
-    expect(screen.getByText(`Permission to act expired on ${new Date(grantExpiresAt).toLocaleDateString()}.`)).toBeTruthy();
+    expect(screen.getByText("Permission to act is paused. Renew it to resume the rules.")).toBeTruthy();
+    expect(screen.queryByText(/^Permission to act expires on/)).toBeNull();
     fireEvent.click(screen.getByRole("button", { name: "Renew permission" }));
     const confirmation = screen.getByRole("group", { name: "Confirm renewal" });
     expect(within(confirmation).getByText("Selling rules: 1. Buying rules, which can spend money: 1.")).toBeTruthy();
@@ -311,7 +313,7 @@ describe("AutoMarketPanel", () => {
     expect(calls.filter((call) => call.method !== "GET")).toEqual([
       { method: "POST", url: "/api/auto-market/leagues/lg/grant", body: undefined },
     ]);
-    expect(await screen.findByText(`Permission to act expires on ${new Date(grantExpiresAt).toLocaleDateString()}.`)).toBeTruthy();
+    expect(await screen.findByText("Permission to act expires on 15/02/2099.")).toBeTruthy();
     expect(screen.queryByRole("group", { name: "Confirm renewal" })).toBeNull();
   });
 

@@ -8,6 +8,7 @@ import { Dialog } from "../../components/ui/Dialog";
 import { Field, FieldDescription, FieldLabel } from "../../components/ui/Fields";
 import { Tabs, TabsList, TabsPanel, TabsTab } from "../../components/ui/Tabs";
 import { t, useTranslation } from "../../i18n";
+import { dateFormatter } from "../../i18n/format";
 import { AutoBuySearch } from "./AutoBuySearch";
 import { FavoritesField, useFavoriteCandidates } from "./FavoritesRules";
 import { FavoritesRulesDialog } from "./FavoritesRulesDialog";
@@ -66,7 +67,7 @@ function RuleItem({ rule, busy, confirmingId, onEdit, onRequestCancel, onKeep, o
       {rule.side === "buy" && rule.maxSpend != null ? <p>{t("Spends at most {{0}}.", { 0: formatEuro(rule.maxSpend) })}</p> : null}
       {rule.state === "listed" && rule.acceptFloor != null
         ? <p>{t("Accepts any offer from {{0}}.", { 0: formatEuro(rule.acceptFloor) })}</p> : null}
-      {rule.expiresAt && (rule.state === "armed" || (listOnly && rule.state === "listed")) ? <p>{t("Stops looking on {{0}}.", { 0: new Date(rule.expiresAt).toLocaleDateString() })}</p> : null}
+      {rule.expiresAt && (rule.state === "armed" || (listOnly && rule.state === "listed")) ? <p>{t("Stops looking on {{0}}.", { 0: dateFormatter().format(new Date(rule.expiresAt)) })}</p> : null}
       {reason ? <p className="auto-rule-reason">{reason}</p> : null}
       {isLive(rule.state) && confirmingId === rule.id ? (
         <div className="auto-rule-confirmation" role="group" aria-label={t("Confirm cancellation")}>
@@ -172,7 +173,8 @@ function AutoMarketSheet({ auto, squad, open: controlled, onOpenChange, showTrig
       {auto.status === "not_member" ? <p role="alert">{t("Rules are paused because this account is no longer in the league.")}</p> : null}
       {auto.status === "degraded" ? <p role="status">{t("LaLiga was unavailable on the last check. Rules will try again soon.")}</p> : null}
       {auto.rulesQuery.isError && !auto.rulesQuery.data ? <p role="alert">{t("Rules could not be loaded. Try again in a moment.")}</p> : null}
-      {live.length > 0 ? <RenewPermission expiresAt={auto.grantExpiresAt} sellRules={listFor("sell").length}
+      {live.length > 0 ? <RenewPermission expiresAt={auto.grantExpiresAt}
+        paused={auto.status === "needs_reauth"} busy={busy} sellRules={listFor("sell").length}
         buyRules={listFor("buy").length} confirming={renewing} pending={auto.renew.isPending} error={auto.renewError}
         onRequest={() => { auto.renew.reset(); setRenewing(true); }} onDismiss={() => setRenewing(false)}
         onConfirm={() => auto.renew.mutate(undefined, { onSuccess: () => setRenewing(false) })} /> : null}
