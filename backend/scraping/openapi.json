@@ -1111,6 +1111,14 @@
             "type": "integer",
             "title": "Entries"
           },
+          "bytes": {
+            "type": "integer",
+            "title": "Bytes"
+          },
+          "max_bytes": {
+            "type": "integer",
+            "title": "Max Bytes"
+          },
           "hits": {
             "type": "integer",
             "title": "Hits"
@@ -1123,6 +1131,8 @@
         "type": "object",
         "required": [
           "entries",
+          "bytes",
+          "max_bytes",
           "hits",
           "misses"
         ],

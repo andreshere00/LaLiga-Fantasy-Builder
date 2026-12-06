@@ -74,7 +74,7 @@ def test_internal_health_returns_breaker_and_cache(client: TestClient) -> None:
     assert response.status_code == 200
     assert body["breaker"] == "closed"
     assert body["index"] in {"missing", "loaded"}
-    assert "entries" in body["cache"]
+    assert {"entries", "bytes", "max_bytes"} <= body["cache"].keys()
 
 
 def test_probe_disabled_outside_debug_returns_404(client: TestClient) -> None:

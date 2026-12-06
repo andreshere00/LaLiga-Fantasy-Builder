@@ -60,6 +60,8 @@ class CacheStats(BaseModel):
     """Cache counters."""
 
     entries: int
+    bytes: int
+    max_bytes: int
     hits: int
     misses: int
 
