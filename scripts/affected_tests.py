@@ -148,14 +148,13 @@ class ServiceIndex:
     def mentioning(self, data_file: Path) -> set[Path]:
         """Python files whose string literals name ``data_file`` or a meaningful parent dir."""
         hits = {f for f, s in self.strings.items() if any(data_file.name in v for v in s)}
-        if hits or not data_file.is_relative_to(self.directory):
+        if not data_file.is_relative_to(self.directory):
             return hits
+        # A consumer may glob the directory instead of naming the file, so add its readers too.
         parents = data_file.relative_to(self.directory).parent.parts
-        for name in [p for p in parents[::-1] if p not in GENERIC_DIRS][:2]:
-            hits = {f for f, s in self.strings.items() if any(name in v for v in s)}
-            if hits:
-                return hits
-        return set()
+        for name in [p for p in parents[::-1] if p not in GENERIC_DIRS][:1]:
+            hits |= {f for f, s in self.strings.items() if any(name in v for v in s)}
+        return hits
 
     def affected_tests(self, seeds: set[Path]) -> list[Path]:
         """Test files that reach any seed through the reverse import graph."""

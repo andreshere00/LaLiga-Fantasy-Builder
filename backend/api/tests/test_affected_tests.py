@@ -38,6 +38,8 @@ def service(tmp_path: Path) -> Path:
     write(base / "tests/sub/test_sub.py")
     write(base / "tests/fixtures/payload.json", "{}")
     write(base / "tests/golden/unreferenced.txt", "x")
+    write(base / "tests/fixtures/pages/a.html", "x")
+    write(base / "tests/test_glob.py", 'DIR = "pages"\n')
     write(base / "pyproject.toml")
     return tmp_path
 
@@ -96,7 +98,50 @@ def test_select_backend_repo_script_named_by_a_test_returns_that_test(service):
     assert select(service, "scripts/runner.py") == {"svc": ["test_runner.py"]}
 
 
+def test_select_backend_fixture_in_globbed_directory_returns_directory_readers(service):
+    assert select(service, "backend/svc/tests/fixtures/pages/a.html") == {"svc": ["test_glob.py"]}
+
+
+def test_run_backend_selected_tests_runs_pytest_per_service(monkeypatch):
+    calls = []
+    monkeypatch.delenv("PRE_COMMIT_ALL_TESTS", raising=False)
+    monkeypatch.setattr(affected, "select_backend", lambda files: {"api": [affected.ROOT / "backend/api/tests/t.py"]})
+    monkeypatch.setattr(affected, "_run", lambda cmd, cwd=affected.ROOT: calls.append(cmd) or 0)
+    assert affected.run_backend([], False) == 0
+    assert calls[0][-1] == "tests/t.py" and "pytest" in calls[0]
+
+
+def test_run_backend_list_only_runs_nothing(monkeypatch):
+    monkeypatch.delenv("PRE_COMMIT_ALL_TESTS", raising=False)
+    monkeypatch.setattr(affected, "select_backend", lambda files: {"api": "ALL"})
+    monkeypatch.setattr(affected, "_run", lambda *a, **k: pytest.fail("must not run"))
+    assert affected.run_backend([], True) == 0
+
+
+def test_run_backend_env_override_runs_full_suite(monkeypatch):
+    calls = []
+    monkeypatch.setenv("PRE_COMMIT_ALL_TESTS", "1")
+    monkeypatch.setattr(affected, "_run", lambda cmd, cwd=affected.ROOT: calls.append(cmd) or 0)
+    assert affected.run_backend([], False) == 0
+    assert calls == [["uv", "run", "poe", "test"]]
+
+
 # ---- Error paths ---- #
+
+
+def test_run_backend_failing_service_returns_its_exit_code(monkeypatch):
+    monkeypatch.delenv("PRE_COMMIT_ALL_TESTS", raising=False)
+    monkeypatch.setattr(affected, "select_backend", lambda files: {"api": "ALL", "auth": "ALL"})
+    codes = iter([1, 0])
+    monkeypatch.setattr(affected, "_run", lambda cmd, cwd=affected.ROOT: next(codes))
+    assert affected.run_backend([], False) == 1
+
+
+def test_run_backend_all_deselected_exit_code_5_is_success(monkeypatch):
+    monkeypatch.delenv("PRE_COMMIT_ALL_TESTS", raising=False)
+    monkeypatch.setattr(affected, "select_backend", lambda files: {"api": "ALL"})
+    monkeypatch.setattr(affected, "_run", lambda cmd, cwd=affected.ROOT: 5)
+    assert affected.run_backend([], False) == 0
 
 
 def test_select_backend_unindexed_service_file_returns_full_suite(service):
