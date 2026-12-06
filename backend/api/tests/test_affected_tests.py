@@ -105,7 +105,8 @@ def test_select_backend_fixture_in_globbed_directory_returns_directory_readers(s
 def test_run_backend_selected_tests_runs_pytest_per_service(monkeypatch):
     calls = []
     monkeypatch.delenv("PRE_COMMIT_ALL_TESTS", raising=False)
-    monkeypatch.setattr(affected, "select_backend", lambda files: {"api": [affected.ROOT / "backend/api/tests/t.py"]})
+    selected = {"api": [affected.ROOT / "backend/api/tests/t.py"]}
+    monkeypatch.setattr(affected, "select_backend", lambda files: selected)
     monkeypatch.setattr(affected, "_run", lambda cmd, cwd=affected.ROOT: calls.append(cmd) or 0)
     assert affected.run_backend([], False) == 0
     assert calls[0][-1] == "tests/t.py" and "pytest" in calls[0]
