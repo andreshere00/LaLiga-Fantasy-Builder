@@ -6,6 +6,8 @@ entry, not a claim that every optional provider or deployment gate is complete.
 
 ## [Unreleased]
 
+## [0.7.10] - 2026-12-06
+
 ### Automatic market rules
 
 - The *Auto market* sheet shows when a league's 30-day write permission expires and adds
@@ -26,6 +28,14 @@ entry, not a claim that every optional provider or deployment gate is complete.
   Spanish.
 - A listing past its `expirationDate` no longer counts as being on the market, so the worker
   can list the player again even while the market snapshot still shows the lapsed row.
+- Cancelling the last rule of a league now revokes its write permission under the same lock
+  that arming uses, so a rule armed at that moment no longer loses its permission. Closing
+  the sheet with the renewal confirmation open no longer moves focus into the closing sheet.
+
+### Configuration
+
+- `.env.template` defaults `AUTO_MARKET_DATABASE_URL` to the local development database, with
+  the same password as `APP_DB_PASSWORD`.
 
 ### Documentation
 
