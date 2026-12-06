@@ -96,7 +96,8 @@ clause unlocks sooner than that.
 
 The accept floor is stored when the player is listed: the confirmed threshold in `threshold`
 mode, the value at that moment in `market_value` mode. A listing whose player left the squad
-closes the rule as `executed`; one that is no longer on the market after ten minutes is listed
+closes the rule as `executed`; one that is no longer on the market (gone, or past its
+`expirationDate`) ten minutes or more after listing is listed
 again at the current value, and the rule stays `listed`. A `listNow` rule for a player that is already on the market adopts that listing
 and keeps selling to offers at the floor. Offers whose `status` is not exactly `pending` are never accepted.
 

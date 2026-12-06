@@ -450,6 +450,28 @@ async def test_evaluate_listed_player_left_squad_closes_and_lapsed_listing_is_re
     assert repo.state() == "listed"
 
 
+async def test_evaluate_listed_listing_past_its_expiration_is_listed_again():
+    # Arrange
+    old = rule(
+        state="listed",
+        listed_price=106_000_000,
+        accept_floor=105_000_000,
+        listed_at=NOW - timedelta(days=1),
+    )
+    expired = {
+        "id": "m1",
+        "discr": "marketPlayerTeam",
+        "playerMaster": {"id": "7"},
+        "expirationDate": (NOW - timedelta(minutes=1)).isoformat(),
+    }
+
+    # Act
+    repo, state, _ = await run(old, market=[expired])
+
+    # Assert
+    assert len(state["writes"]) == 1 and repo.state() == "listed"
+
+
 @pytest.mark.parametrize(
     ("changes", "reason"),
     [

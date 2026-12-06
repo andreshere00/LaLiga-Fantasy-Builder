@@ -357,13 +357,14 @@ class AutoMarketExecutor:
         )
 
     async def _on_market(self, rule: AutoRule, context: PassContext) -> bool:
-        """Whether a manager listing of this player is still on the market."""
+        """Whether a manager listing of this player is still open on the market."""
         market = await context.market()
         return any(
             listing.player_master
             and listing.player_master.id == rule.player_id
             and listing.discr not in OFFICIAL_LISTING
             and listing.direct_offer is not True
+            and not self._listing_closed(listing, context.now)
             for listing in market.market_players or []
         )
 

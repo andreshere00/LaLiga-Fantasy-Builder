@@ -6,6 +6,11 @@ entry, not a claim that every optional provider or deployment gate is complete.
 
 ## [Unreleased]
 
+### Automatic market rules
+
+- A listing past its `expirationDate` no longer counts as being on the market, so the worker
+  can list the player again even while the market snapshot still shows the lapsed row.
+
 ### Documentation
 
 - The GCP upgrade steps for the workers now save the new runtime keys into the VM snapshot
