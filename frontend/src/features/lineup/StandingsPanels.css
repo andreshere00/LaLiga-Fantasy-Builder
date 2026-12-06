@@ -60,7 +60,7 @@
 .standings-panel .fb-scroll-corner { z-index:5; }
 .standings-meta, .standings-legend { margin: 4px 0 0; color: var(--fb-muted); font-size: var(--fb-widget-font-meta); line-height: 1.5; }
 .standings-error { margin: 8px 0 0; padding-left: 8px; border-left: 3px solid var(--fb-failure); font-size: var(--fb-widget-font-meta); line-height: 1.5; }
-.standings-placeholder { display: grid; place-items: center; min-height: 100%; padding: 16px; box-sizing: border-box; font-size: var(--fb-widget-font-body); }
+.standings-placeholder { display: grid; place-items: center; padding: 16px; box-sizing: border-box; font-size: var(--fb-widget-font-body); }
 .standings-loading { min-width: 808px; padding: 8px 0; }
 .standings-loading-label { display: block; margin: 0 0 8px; color: var(--fb-muted); font-size: var(--fb-widget-font-meta); }
 .standings-skeleton { overflow: hidden; border-top: 1px solid var(--fb-line); }

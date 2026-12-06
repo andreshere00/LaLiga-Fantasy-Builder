@@ -113,7 +113,12 @@ export function LaligaStandingsPanel() {
         </p> : null}
       </CardHeader>
       <CardContent>
-        <ScrollArea horizontal viewportProps={{ role: "region", "aria-label": t("LALIGA standings table") }}>
+        {!data && query.isError ? (
+          <div className="standings-placeholder">
+            <Button variant="outline" size="sm" loading={query.isFetching} loadingLabel={t("Retrying…")}
+              onClick={() => { void query.refetch(); }}>{t("Retry standings")}</Button>
+          </div>
+        ) : <ScrollArea horizontal viewportProps={{ role: "region", "aria-label": t("LALIGA standings table") }}>
           {data ? (
             <Table className="standings-table">
               <TableCaption className="standings-sr-only">
@@ -151,11 +156,6 @@ export function LaligaStandingsPanel() {
                 ))}
               </TableBody>
             </Table>
-          ) : query.isError ? (
-            <div className="standings-placeholder">
-              <Button variant="outline" size="sm" loading={query.isFetching} loadingLabel={t("Retrying…")}
-                onClick={() => { void query.refetch(); }}>{t("Retry standings")}</Button>
-            </div>
           ) : <div className="standings-loading" role="status" aria-label={t("Loading LALIGA standings")}>
             <span className="standings-loading-label">{t("Loading standings…")}</span>
             <div className="standings-skeleton" aria-hidden="true">
@@ -171,7 +171,7 @@ export function LaligaStandingsPanel() {
               ))}
             </div>
           </div>}
-        </ScrollArea>
+        </ScrollArea>}
       </CardContent>
     </Card>
   );
