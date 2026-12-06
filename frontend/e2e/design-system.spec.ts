@@ -139,9 +139,9 @@ for (const width of [700, 701, 800, 801]) {
     await page.setViewportSize({ width, height: 1000 });
     await page.goto("/players?q=Player");
     await expect(page.getByRole("heading", { name: "Players", exact: true })).toBeVisible();
-    await expect(page.locator(".players-player-heading")).toBeVisible();
-    await expect(page.locator(".market-head-cell-team")).toBeVisible();
-    await expect(page.locator(".market-head-cell-fsyp")).toBeVisible();
+    // Up to 1000px the per-column labels give way to one Filters button.
+    await expect(page.locator(".market-head-cell-team")).toBeHidden();
+    await expect(page.getByRole("button", { name: /^Filters/ })).toBeVisible();
     await expect(page.locator(".players-row .market-fsyp-cell").first()).toBeVisible();
     const tableOverflows = await page.locator(".players-list").evaluate(
       (list) => list.scrollWidth > list.clientWidth,
