@@ -56,6 +56,15 @@ run "private_backends_and_protected_storage" {
     error_message = "The VM must boot the rendered bootstrap from Cloud Storage, with no inline copy in metadata."
   }
   assert {
+    condition = (
+      strcontains(local.startup_script, "fallocate -l 2G /swapfile") &&
+      strcontains(local.startup_script, "swapon /swapfile") &&
+      strcontains(local.startup_script, "/swapfile none swap sw 0 0") &&
+      strcontains(local.startup_script, "vm.swappiness=10")
+    )
+    error_message = "The bootstrap must keep a persistent 2 GB swap file so memory pressure cannot stall SSH."
+  }
+  assert {
     condition     = google_storage_bucket.host.public_access_prevention == "enforced" && google_storage_bucket.host.uniform_bucket_level_access && google_storage_bucket_iam_member.host_reader.bucket == google_storage_bucket.host.name && google_storage_bucket_iam_member.host_reader.role == "roles/storage.objectViewer"
     error_message = "The bootstrap runs as root: keep its bucket private and read-only for the VM."
   }
