@@ -2,7 +2,8 @@
 
 A user arms a rule once; a private worker then sells or buys for them when a market-value
 threshold is met. **Arming a rule in its confirmation dialog is the explicit confirmation**
-for the one write that rule names. Rules fire once and then disarm.
+for the writes that rule names. Rules fire once and then disarm, except list-only sell rules,
+which keep the player on the market until they end.
 
 This page documents the stored rules, the HTTP contract and how a pass evaluates and
 executes them. The worker process that schedules passes is documented with the deployment.
@@ -14,7 +15,7 @@ executes them. The worker process that schedules passes is documented with the d
 | `side` | `sell` your squad entry, or `buy` a player |
 | `target` | `market` (sell, or bid on a listing) or `clause` (pay a rival's release clause) |
 | `playerId` / `playerTeamId` | Master player id / squad-entry id. `playerTeamId` is required to sell and to pay a clause |
-| `triggerKind` | `relative` (`triggerPercent`), `absolute` (`triggerAmount`, whole euros) or `none` (sell only: list the player and never accept an offer; needs `priceMode: market_value` and no trigger fields) |
+| `triggerKind` | `relative` (`triggerPercent`), `absolute` (`triggerAmount`, whole euros) or `none` (sell only: keep the player listed and never accept an offer; needs `priceMode: market_value` and no trigger fields) |
 | `listNow` | Sell only. List on the next pass without waiting for the threshold, then sell to an offer that reaches it. Implied by `triggerKind: none` |
 | `priceMode` | `threshold` or `market_value`: the amount used to list, accept offers or bid. Not allowed for a clause, which always costs its clause price |
 | `bidAmount` | Optional bid override for a market buy; never above `maxSpend` |
@@ -83,22 +84,32 @@ worker service token is a `502` deployment fault and degrades the league; it nev
 as `needs_reauth` or `not_member`. Cancelling a rule never depends on revoking the grant.
 
 The market value is read from the player's league card. Values change roughly daily, so a
-league is read every five minutes, every minute while a sell is `listed`, and earlier when a
-clause unlocks sooner than that.
+league is read every five minutes, every minute while a sell is `listed` and waiting for an
+offer, and earlier when a clause unlocks sooner than that. List-only rules keep the
+five-minute cadence.
 
 | Rule | Fires when | Does |
 | --- | --- | --- |
 | Sell, `armed` | Value ≥ threshold (or at once with `listNow`) and the squad entry is still yours | Lists at `max(value, threshold)` (`threshold`) or at the value (`market_value`) |
-| Sell, list only | The squad entry is still yours | Lists at the value and closes the rule as `executed`; an existing listing closes it as `executed` with reason `already_listed` |
+| Sell, list only, `armed` | The squad entry is still yours | Lists at the value, or adopts an existing listing, and moves to `listed` |
+| Sell, list only, `listed` | The player is off the market ten minutes or more after `listedAt` | Lists again at the current value; offers are never read or accepted |
 | Sell, `listed` | A `pending` offer ≥ the stored accept floor exists | Accepts the highest such offer at its own amount |
 | Buy, market | Value ≤ threshold, a non-direct-offer listing is open and you have no bid on it | Bids the value (`market_value`), or `max(value, bidAmount or threshold)` (`threshold`) |
 | Buy, clause | Value ≤ threshold, clause unlocked, shield confirmed inactive, clauses enabled | Pays the current clause price |
 
 The accept floor is stored when the player is listed: the confirmed threshold in `threshold`
 mode, the value at that moment in `market_value` mode. A listing whose player left the squad
-closes the rule as `executed`; one that is no longer on the market after ten minutes is listed
+closes the rule as `executed`; one that is no longer on the market (gone, or past its
+`expirationDate`) ten minutes or more after listing is listed
 again at the current value, and the rule stays `listed`. A `listNow` rule for a player that is already on the market adopts that listing
 and keeps selling to offers at the floor. Offers whose `status` is not exactly `pending` are never accepted.
+
+A list-only rule ends only when you cancel it (the current listing stays on the market), the
+player leaves your squad (`executed`), its `expiresAt` passes (`expired`, even while `listed`),
+or a listing write fails (`failed`). It cannot be edited once `listed`. The write delegation
+still expires 30 days after the last rule was armed or saved in that league; the league then
+pauses as `needs_reauth` and nothing is relisted until you arm a rule again (cancel one and
+re-arm it if every player already has one).
 
 A buy is skipped, and the rule stays `armed`, when the amount exceeds `maxSpend`, the bidding
 limit (cash plus 20% of squad value), cash for a clause, or the 24-player squad cap (players

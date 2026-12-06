@@ -1053,10 +1053,11 @@ first, then everything for players you want. *History (n)* is a collapsed disclo
 the tabs with finished rules.
 The *Selling* tab has a list of selectable players (photo, name, club badge, FSYP and
 market value) to start an auto-sell for one of your squad players that is not already on the
-market. **List all my players…** puts every player that is not on the market yet, and has no live sell rule,
-on the market by default (players already listed are left as they are) (*Only list them*, at market value, with no automatic sale, so you choose which offer
-to accept). The dialog lists each of those players with their market value before you
-arm anything. It can also apply one general rule to all of them: *List and sell at a gain* lists
+market. **List all my players…** covers every player with no live sell rule, including those
+already on the market, whose current listing is adopted. By default (*Only list them*) each one
+is kept on the market at market value and listed again whenever the listing ends, with no
+automatic sale, so you choose which offer to accept. The dialog lists each of those players with
+their market value before you arm anything. It can also apply one general rule to all of them: *List and sell at a gain* lists
 them now and accepts an offer that reaches the percentage, and *List when each value rises*
 lists each one only after its own value rises. Any single player can still get their own rule
 from the player list, or have their armed rule edited. **Sell my favorites** (in *Selling*) and **Buy my favorites** (in *Buying*) arm rules for several favorite players at once. **Auto-sell favorites…**
@@ -1076,7 +1077,7 @@ The arm dialog (`features/autoMarket/AutoRuleDialog.tsx`) asks only what a rule 
 
 - **Sell only, put it on the market:** *Right away* lists the player on the next check;
   *When the value is reached* waits for the trigger first. With *Right away*, *Accept offers
-  automatically* offers *Never, I choose* (the player is only listed at market value and the
+  automatically* offers *Never, I choose* (the player is kept listed at market value, listed again whenever it ends, and the
   price and trigger fields are hidden, confirm button **Arm auto-listing**), a gain on the
   value or an amount.
 - **Trigger:** a percentage (decimal point or comma, 0.1–500% to sell, 0.1–99% to buy) or a
@@ -1093,7 +1094,9 @@ The arm dialog (`features/autoMarket/AutoRuleDialog.tsx`) asks only what a rule 
 - **Optional deadline:** a day, taken as the end of that local day.
 
 A live sentence previews the amount the rule waits for, warns when that is already true, and
-states that the rule acts once, on its own, even with the app closed. Initial focus is on
+states that the rule acts once, on its own, even with the app closed (a list-only rule instead
+says it keeps working until cancelled or the player leaves the squad, and names the 30-day
+permission). Initial focus is on
 **Cancel**; the confirm button names the effect (**Arm auto-sell** / **Arm auto-buy**) and
 dismissal is blocked while the request is pending. Arming is the confirmation: nothing is
 sent until you press it, and an armed rule can be edited or cancelled until it acts.

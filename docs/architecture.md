@@ -421,10 +421,11 @@ trust boundary, revocation, event semantics, database provisioning and recovery.
 
 ## Automatic market rules and background writes
 
-The JWT-owned `/auto-market` domain stores one-shot sell and buy rules in the same
-application database. **Arming a rule in its confirmation dialog is the explicit
-confirmation** for the single write it names. A private `auto-market-worker` then lists
-the player, accepts an offer, bids, or pays a clause when the rule's threshold is met.
+The JWT-owned `/auto-market` domain stores sell and buy rules in the same application
+database. **Arming a rule in its confirmation dialog is the explicit confirmation** for the
+writes it names. A private `auto-market-worker` then lists the player, accepts an offer,
+bids, or pays a clause when the rule's threshold is met. Rules are one-shot, except
+list-only sell rules, which list the player again each time the listing ends.
 
 This is the only background path that writes to Fantasy, and it is narrower than scouting:
 

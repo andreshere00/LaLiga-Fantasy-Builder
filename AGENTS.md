@@ -76,7 +76,8 @@ Do not proxy a route marked **Low** confidence or hosted on
 - Encode every path segment with `repositories/paths.py` (and `path_segment`
   in CLIs).
 - Fantasy writes need explicit user confirmation. Arming a rule in the auto-market
-  confirmation dialog is that confirmation for the one write it names. Only
+  confirmation dialog is that confirmation for the write it names (a list-only sell
+  rule names listing the player again whenever the listing ends, until it ends). Only
   `fantasy-auto-market-worker`, holding an `auto_market_write` grant, may list a
   player, accept an offer, place a bid or pay a clause, and only for an armed rule
   that names that write. It must never increase clauses or activate shields, and its

@@ -52,7 +52,8 @@ function useAutoMarketState(money: number | null) {
         ? autoMarketRequest(token, autoMarketPaths.rule(league, rule.id), autoResultSchema, "PUT", write)
         : autoMarketRequest(token, autoMarketPaths.rules(league), autoResultSchema, "POST", write),
     onSuccess: (_, { write }) => {
-      notify(write.side === "sell" ? "Auto-sell armed. It will run once." : "Auto-buy armed. It will run once.");
+      notify(write.triggerKind === "none" ? "Auto-listing armed. It keeps the player on the market until you cancel it."
+        : write.side === "sell" ? "Auto-sell armed. It will run once." : "Auto-buy armed. It will run once.");
       setDialog(null);
       setMessage(null);
       return invalidate();
@@ -75,12 +76,12 @@ function useAutoMarketState(money: number | null) {
         }
       }
       if (armed === 0) throw failure ?? new ApiError(422, "no_rule_armed");
-      return { armed, total: writes.length };
+      return { armed, total: writes.length, listOnly: writes.every((write) => write.triggerKind === "none") };
     },
-    onSuccess: ({ armed, total }) => {
+    onSuccess: ({ armed, total, listOnly }) => {
       setBulkMessage(null);
       notify(armed === total
-        ? t("{{0}} rules armed. Each will run once.", { 0: armed })
+        ? t(listOnly ? "{{0}} auto-listings armed. They keep the players on the market until you cancel them." : "{{0}} rules armed. Each will run once.", { 0: armed })
         : t("{{0}} of {{1}} rules armed. The rest were rejected.", { 0: armed, 1: total }));
       return invalidate();
     },

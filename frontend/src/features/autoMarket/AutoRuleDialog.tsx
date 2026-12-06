@@ -38,7 +38,7 @@ const single = <T extends string>(values: readonly unknown[], set: (value: T) =>
   if (values[0] != null) set(String(values[0]) as T);
 };
 
-/** Arming a rule is the user's confirmation that it may act once, unattended. */
+/** Arming a rule is the user's confirmation that it may act, unattended. */
 export function AutoRuleDialog({ open, state, money, squadMarketValue = null, pending, error, onClose, onConfirm }: Props) {
   useTranslation();
   const ids = useId();
@@ -130,7 +130,7 @@ export function AutoRuleDialog({ open, state, money, squadMarketValue = null, pe
       </Field>
       {listOnly ? (
         <FieldDescription>
-          {t("The player is listed at their market value and nothing is sold automatically. You choose which offer to accept.")}
+          {t("The player is kept on the market at their market value, listed again whenever the listing ends. Nothing is sold automatically: you choose which offer to accept.")}
         </FieldDescription>
       ) : draft.kind === "relative" ? (
         <Field data-invalid={errors.percent ? "" : undefined}>
@@ -194,7 +194,7 @@ export function AutoRuleDialog({ open, state, money, squadMarketValue = null, pe
       </Field>
 
       <p className="auto-rule-preview" role="status" data-reached={reached || undefined}>
-        {listOnly ? t("Lists the player at {{0}} on its next check. Nothing is sold automatically.", { 0: formatEuro(baseline) })
+        {listOnly ? t("Lists the player at {{0}} on its next check, then again at the current value whenever the listing ends.", { 0: formatEuro(baseline) })
           : threshold == null ? t("Fill in the trigger to see when this rule acts.")
           : draft.listNow ? t("Lists the player on its next check and accepts an offer of at least {{0}} (value now {{1}}).", {
             0: draft.priceMode === "threshold" ? formatEuro(threshold) : t("the market value on that day"), 1: formatEuro(baseline),
@@ -207,7 +207,9 @@ export function AutoRuleDialog({ open, state, money, squadMarketValue = null, pe
         {!sell && spend != null ? <> {t("It will never spend more than {{0}}.", { 0: formatEuro(spend) })}</> : null}
       </p>
       <p className="auto-rule-consent">
-        {t("It acts once, on its own, even when this app is closed. You can cancel it until it acts.")}
+        {t(listOnly
+          ? "It keeps working, even when this app is closed, until you cancel it or the player leaves your squad. Its permission lasts 30 days from the last rule you arm in this league."
+          : "It acts once, on its own, even when this app is closed. You can cancel it until it acts.")}
       </p>
       {error ? <p className="market-dialog-error" role="alert">{t(error)}</p> : null}
     </Dialog>
