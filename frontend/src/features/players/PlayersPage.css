@@ -127,3 +127,10 @@
   .players-toolbar > .fb-button { flex:1 1 0; min-width:0; justify-content:center; gap:6px; padding-inline:8px; white-space:nowrap; }
   .players-toolbar > .fb-button > span { gap:6px; }
 }
+
+/* Phone cards: tighter rhythm so one player no longer fills more than a screen. */
+@media (max-width:700px) {
+  .players-page.comparison-page .players-list .players-row { gap:8px 12px; padding:12px 14px; }
+  .players-page.comparison-page .market-form { padding-top:8px; }
+  .players-page.comparison-page .players-actions-cell { padding-top:8px; }
+}
