@@ -8179,6 +8179,30 @@
               }
             ],
             "title": "Grantexpiresat"
+          },
+          "lastError": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Lasterror",
+            "description": "Why the last check did not succeed: the step (grant, league or rules), the error category and the HTTP status, e.g. rules:fantasy_error:429. Null after a clean check."
+          },
+          "lastErrorAt": {
+            "anyOf": [
+              {
+                "type": "string",
+                "format": "date-time"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Lasterrorat"
           }
         },
         "additionalProperties": true,

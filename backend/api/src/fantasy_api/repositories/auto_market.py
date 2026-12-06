@@ -143,6 +143,8 @@ class AutoMarketSession:
             status=state["status"] if state else "inactive",
             checked_at=state["checked_at"] if state else None,
             grant_expires_at=state["grant_expires_at"] if state else None,
+            last_error=state["last_error"] if state else None,
+            last_error_at=state["last_error_at"] if state else None,
         )
 
     async def rule(self, league: str, rule_id: int) -> Any:
@@ -240,18 +242,29 @@ class AutoMarketSession:
             f"{rule_id}:{version}:{action}:{outcome}:{reason}",
         )
 
-    async def health(self, league: str, status: str, next_check: datetime, success: bool) -> None:
-        """Store the pass outcome and schedule the next one."""
+    async def health(
+        self,
+        league: str,
+        status: str,
+        next_check: datetime,
+        success: bool,
+        *,
+        error: str | None = None,
+    ) -> None:
+        """Store the pass outcome, why it failed if it did, and schedule the next one."""
         await self.conn.execute(
             "UPDATE auto_market_leagues SET status=$3,next_check=$4,"
             "checked_at=CASE WHEN $5 THEN now() ELSE checked_at END,"
-            "failures=CASE WHEN $5 THEN 0 ELSE failures+1 END "
+            "failures=CASE WHEN $5 THEN 0 ELSE failures+1 END,"
+            "last_error=$6::text,"
+            "last_error_at=CASE WHEN $6::text IS NULL THEN NULL ELSE now() END "
             "WHERE owner_id=$1 AND league_id=$2",
             self.owner,
             league,
             status,
             next_check,
             success,
+            error,
         )
 
     async def arm(

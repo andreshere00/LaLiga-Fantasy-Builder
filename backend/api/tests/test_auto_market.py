@@ -735,8 +735,14 @@ async def test_postgres_claim_is_version_guarded_and_finish_records_once(reposit
         await session.release(rule_id, "listed", 4)
         (again,) = await session.live_rules("l1")
         assert (again.rule.state, again.claimed_at) == ("listed", None)
-        await session.health("l1", "needs_reauth", datetime.now(UTC), False)
+        await session.health(
+            "l1", "needs_reauth", datetime.now(UTC), False, error="grant:needs_reauth"
+        )
         assert (await session.league("l1"))["failures"] == 1
+        data = await session.rules("l1")
+        assert data.last_error == "grant:needs_reauth" and data.last_error_at is not None
+        await session.health("l1", "needs_reauth", datetime.now(UTC), False)
+        assert (await session.rules("l1")).last_error is None
         assert await repository.due() == []
 
 
