@@ -215,6 +215,9 @@ async def application():
             return httpx.Response(200, json=state["history"])
         assert request.headers["authorization"] == "Bearer transient-laliga-secret"
         if request.url.path.endswith("/leagues"):
+            if state.get("leagues_status", 200) != 200:
+                body = {"error": "boom", "token": "transient-laliga-secret"}
+                return httpx.Response(state["leagues_status"], json=body)
             return httpx.Response(200, json=state["leagues"])
         player = request.url.path.split("/player/")[1].split("/")[0]
         if state["card_override"] is not None:
@@ -242,6 +245,8 @@ async def application():
             return httpx.Response(200, json={"ok": True})
         if state.get("grant_status", 200) != 200:
             return httpx.Response(state["grant_status"], json={"error": "needs_reauth"})
+        if "grant_text" in state:
+            return httpx.Response(200, text=state["grant_text"])
         return httpx.Response(
             200, json=state.get("grant", {"grant_id": "g" * 43, "expires_at": EXPIRES})
         )
@@ -561,7 +566,7 @@ async def test_renew_grant_after_leaving_the_league_is_404_without_a_grant(appli
 @pytest.mark.parametrize(
     "grant",
     [
-        {"grant_id": "g" * 43},
+        {"grant_id": "g" * 4},
         {"grant_id": "g" * 43, "expires_at": "2027-01-05T10:00:00"},
         {"grant_id": "g" * 43, "expires_at": EXPIRES, "owner": "bob"},
         [],
@@ -571,6 +576,24 @@ async def test_renew_grant_unexpected_auth_shape_is_502(application, grant):
     client, state, _ = application
     await client.post("/auto-market/leagues/l1/rules", json=sell())
     state["grant"] = grant
+    response = await client.post("/auto-market/leagues/l1/grant")
+    assert response.status_code == 502 and "transient-laliga-secret" not in response.text
+
+
+async def test_renew_grant_fantasy_non_2xx_keeps_status_without_bearer(application):
+    client, state, _ = application
+    await client.post("/auto-market/leagues/l1/rules", json=sell())
+    state["leagues_status"] = 500
+    state["auth"].clear()
+    response = await client.post("/auto-market/leagues/l1/grant")
+    assert response.status_code == 500 and "transient-laliga-secret" not in response.text
+    assert ("PUT", "/internal/auto-market/leagues/l1/grant") not in state["auth"]
+
+
+async def test_renew_grant_non_json_auth_200_is_502(application):
+    client, state, _ = application
+    await client.post("/auto-market/leagues/l1/rules", json=sell())
+    state["grant_text"] = "<html>ok</html>"
     response = await client.post("/auto-market/leagues/l1/grant")
     assert response.status_code == 502 and "transient-laliga-secret" not in response.text
 
@@ -605,6 +628,14 @@ async def test_routes_without_configured_storage_return_503():
 
 
 # ---- Edge cases ---- #
+
+
+async def test_renew_grant_older_auth_without_expiry_stores_no_expiry(application):
+    client, state, _ = application
+    state["grant"] = {"grant_id": "g" * 43}
+    assert (await client.post("/auto-market/leagues/l1/rules", json=sell())).status_code == 201
+    assert (await client.post("/auto-market/leagues/l1/grant")).status_code == 200
+    assert (await client.get("/auto-market/leagues/l1/rules")).json()["grantExpiresAt"] is None
 
 
 async def test_arm_falls_back_to_newest_public_history_entry_without_card_value(application):

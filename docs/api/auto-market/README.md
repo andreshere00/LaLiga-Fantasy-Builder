@@ -86,8 +86,9 @@ which redeems a grant and never extends it. Nothing renews automatically.
 field existed until the next arm, save or renewal. It is the expiry Auth reported then: after
 unlinking or re-pairing LaLiga the delegation is revoked at once, whatever the date says.
 
-Auth and the API must be upgraded together: an older API rejects the new grant response, and a
-newer API rejects the old one, so arming, saving and renewing answer 502 until both match.
+Upgrade the API before Auth. The new API accepts an older Auth's grant response without
+`expires_at` (it stores `grantExpiresAt` as `null`), but an older API rejects the new Auth
+response, so arming, saving and renewing would answer 502 until the API is upgraded too.
 
 Arm-time ownership checks are best effort when upstream omits the manager; the worker
 rechecks ownership and availability immediately before every write.

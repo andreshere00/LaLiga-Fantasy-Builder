@@ -13,8 +13,8 @@ entry, not a claim that every optional provider or deployment gate is complete.
   covers, it extends the permission and resumes a paused league, so recurring list-only rules
   keep running without being cancelled. New `POST /auto-market/leagues/{league_id}/grant` and
   `grantExpiresAt` in the rules response (migration `0005_auto_market_grant_expiry.sql`).
-  Only a request with your JWT extends the permission; the worker never does. Upgrade Auth and
-  the API together.
+  Only a request with your JWT extends the permission; the worker never does. Upgrade the
+  API before Auth.
 - List-only sell rules (*Only list them*, *Never, I choose*) now keep the player on the market:
   they stay `listed`, list again at the current value whenever the listing ends, adopt a
   listing that already exists, and never accept offers. They end when cancelled, when the

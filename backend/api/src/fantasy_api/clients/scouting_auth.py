@@ -19,9 +19,9 @@ class GrantResponse(BaseModel):
 
 
 class WriteGrantResponse(GrantResponse):
-    """Strict private contract of a write grant, which also reports its expiry."""
+    """Strict private contract of a write grant; an older Auth omits the expiry."""
 
-    expires_at: AwareDatetime
+    expires_at: AwareDatetime | None = None
 
 
 class ScoutingAuthClient:

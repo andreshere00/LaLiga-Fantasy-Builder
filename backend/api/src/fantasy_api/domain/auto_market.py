@@ -8,7 +8,7 @@ from datetime import datetime
 
 @dataclass(frozen=True)
 class WriteGrant:
-    """The opaque write delegation Auth issued and the moment it lapses."""
+    """The opaque write delegation Auth issued and the moment it lapses, when reported."""
 
     grant_id: str
-    expires_at: datetime
+    expires_at: datetime | None
