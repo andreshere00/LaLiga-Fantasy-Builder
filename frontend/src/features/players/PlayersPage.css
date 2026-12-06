@@ -122,6 +122,7 @@
 .players-toolbar { justify-content:flex-start; gap:12px; }
 .players-toolbar > h1 { margin-right:auto; }
 @media (max-width:700px) {
+  .market-toolbar.players-toolbar { position:static; }
   .players-toolbar > h1 { flex:1 1 100%; }
   .players-toolbar > .fb-button { flex:1 1 0; min-width:0; justify-content:center; gap:6px; padding-inline:8px; white-space:nowrap; }
   .players-toolbar > .fb-button > span { gap:6px; }

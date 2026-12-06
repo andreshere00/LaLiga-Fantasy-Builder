@@ -1213,3 +1213,6 @@ a.market-actions-item {
 .market-column-filter-clear:is(:hover, :active) { background:none; color:var(--fb-primary); }
 .market-column-filter-clear:focus-visible { outline:2px solid var(--ring, var(--fb-primary)); outline-offset:2px; }
 @media (prefers-reduced-motion:reduce) { .filter-check { transition:none; } }
+
+/* Landscape phones: the toolbar scrolls away with the header instead of covering half the screen. */
+@media (max-height: 500px) { .market-toolbar.market-toolbar { position: static; } }
