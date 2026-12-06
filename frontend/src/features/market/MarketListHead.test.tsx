@@ -35,4 +35,20 @@ describe("Market filter editing", () => {
     expect(trigger.classList.contains("is-active")).toBe(true);
     expect(screen.getByRole("button", { name: "Filter Position" }).classList.contains("is-active")).toBe(false);
   });
+
+  it("MarketListHead_filters_button_edits_every_column_and_applies_once", async () => {
+    const filters = { ...createEmptyMarketFilters(), player: "Pedri" };
+    const apply = vi.fn();
+    render(<ul><MarketListHead filters={filters} headings={marketColumnHeadings(filters)}
+      sellers={[]} onFiltersChange={apply} /></ul>);
+    const trigger = screen.getByRole("button", { name: /^Filters/ });
+    expect(trigger.textContent).toContain("1");
+    fireEvent.click(trigger);
+    const name = await screen.findByLabelText("Player name") as HTMLInputElement;
+    expect(name.value).toBe("Pedri");
+    fireEvent.change(name, { target: { value: "Gavi" } });
+    expect(apply).not.toHaveBeenCalled();
+    fireEvent.click(screen.getByRole("button", { name: "Apply filters" }));
+    expect(apply).toHaveBeenCalledWith({ ...filters, player: "Gavi" });
+  });
 });

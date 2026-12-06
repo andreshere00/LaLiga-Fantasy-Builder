@@ -699,7 +699,9 @@ Above **1280px**, the catalog shows every comparison column side by side. From
 by under Availability, so the table fits without horizontal scrolling. At
 **1000px or less**, labeled player cards retain points, form, market value, clause,
 availability, ownership, and actions, two per row above 700px and one per row
-below. Column filters wrap onto as many lines as needed instead of scrolling. Loading placeholders follow the row layout.
+below. Up to 1000px wide the column labels give way to one **Filters** button (with a count of active
+columns) that opens a single sheet with every column's filter; above that, column filters wrap onto as many
+lines as needed instead of scrolling. Loading placeholders follow the row layout.
 
 Market value also groups **Your bid** (red, only for a current bid) and **Release
 clause**, including its shield and lock countdown. Phone cards keep these facts

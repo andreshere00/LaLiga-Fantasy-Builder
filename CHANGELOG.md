@@ -6,6 +6,12 @@ entry, not a claim that every optional provider or deployment gate is complete.
 
 ## [Unreleased]
 
+### Frontend
+
+- Market and Players show one **Filters** button on phones and tablets instead of a wrapped row of column
+  labels; it opens a sheet with every column's filter. Phone cards are tighter, the header and toolbar no
+  longer stay pinned on landscape phones, and the standings retry button no longer shows empty scrollbars.
+
 ## [0.7.12] - 2026-12-06
 
 ### Infrastructure

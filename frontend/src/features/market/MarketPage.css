@@ -248,3 +248,8 @@
   .market-page:not(.players-page) .market-data-row > :nth-child(8) { grid-column:1 / -1; grid-row:5; }
   .market-page:not(.players-page) .market-data-row > :nth-child(9) { grid-row:6; padding-top:8px; }
 }
+
+/* Card layouts: the single Filters button replaces the per-column labels. */
+@media(max-width:1000px) {
+  .market-page:not(.players-page) .market-row.market-head > .market-head-cell { display:none; }
+}

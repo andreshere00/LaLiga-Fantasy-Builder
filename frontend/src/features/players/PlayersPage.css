@@ -134,3 +134,8 @@
   .players-page.comparison-page .market-form { padding-top:8px; }
   .players-page.comparison-page .players-actions-cell { padding-top:8px; }
 }
+
+/* Card layouts: the single Filters button replaces the per-column labels. */
+@media (max-width:1000px) {
+  .players-page.comparison-page .players-list .players-head-row > .market-head-cell { display:none; }
+}

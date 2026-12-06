@@ -1216,3 +1216,22 @@ a.market-actions-item {
 
 /* Landscape phones: the toolbar scrolls away with the header instead of covering half the screen. */
 @media (max-height: 500px) { .market-toolbar.market-toolbar { position: static; } }
+
+/* Card layouts (<=1000px) swap the wrapped column labels for one Filters button that opens every
+   column's filter in a single sheet, so the list starts right under the results summary. */
+.market-head-all-trigger { display: none; }
+.market-filter-group { padding-block: 12px; border-top: 1px solid var(--fb-line); }
+.market-filter-group:first-child { border-top: 0; padding-top: 0; }
+.market-filter-group-title { margin: 0 0 8px; font: 400 16px/1.3 Anton, sans-serif; letter-spacing: .03em; text-transform: uppercase; color: var(--fb-tertiary); }
+@media (max-width: 1000px) {
+  .market-page .market-row.market-head > .market-head-cell { display: none; }
+  .market-page .market-row.market-head > .market-head-all-trigger {
+    display: inline-flex; align-items: center; gap: 8px; min-height: 44px; padding: 0 12px;
+    border: 1px solid var(--fb-control-line); background: var(--fb-surface); color: var(--fb-secondary);
+    font: 500 14px/1.4 var(--fb-font-body); text-transform: uppercase; cursor: pointer;
+  }
+  .market-head-all-trigger .market-head-label { font-size: 14px; }
+  .market-head-all-trigger.is-active { border-color: var(--fb-primary); }
+  .market-head-all-trigger:hover { background: var(--fb-coral); color: var(--fb-on-coral); }
+  .market-head-all-count { display: inline-grid; place-items: center; min-width: 20px; height: 20px; padding: 0 4px; border: 1px solid currentColor; font-size: 12px; line-height: 1; }
+}
