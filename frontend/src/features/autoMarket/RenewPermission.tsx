@@ -38,11 +38,13 @@ export function RenewPermission({
   const labelId = useId();
   // Closing the confirmation removes the focused button: hand focus back to what opened it.
   const trigger = useRef<HTMLButtonElement>(null);
-  const wasConfirming = useRef(confirming);
+  // Only a dismissed or completed confirmation refocuses; closing the sheet leaves focus to the dialog.
+  const refocus = useRef(false);
   useEffect(() => {
-    if (wasConfirming.current && !confirming) trigger.current?.focus();
-    wasConfirming.current = confirming;
+    if (!confirming && refocus.current) trigger.current?.focus();
+    if (!confirming) refocus.current = false;
   }, [confirming]);
+  useEffect(() => { if (error) refocus.current = false; }, [error]);
   return (
     <section className="auto-market-permission" aria-labelledby={labelId}>
       <p id={labelId}>{expiryLabel(expiresAt, paused, now)}</p>
@@ -52,10 +54,10 @@ export function RenewPermission({
           <p>{t("Selling rules: {{0}}. Buying rules, which can spend money: {{1}}.", { 0: sellRules, 1: buyRules })}</p>
           {error ? <p role="alert">{t(error)}</p> : null}
           <div className="auto-rule-actions">
-            <Button autoFocus variant="outline" shape="square" disabled={busy} onClick={onDismiss}>
+            <Button autoFocus variant="outline" shape="square" disabled={busy} onClick={() => { refocus.current = true; onDismiss(); }}>
               {t("Not now")}</Button>
             <Button shape="square" loading={pending} loadingLabel={t("Renewing permission…")}
-              disabled={busy} onClick={onConfirm}>{t("Renew for 30 days")}</Button>
+              disabled={busy} onClick={() => { refocus.current = true; onConfirm(); }}>{t("Renew for 30 days")}</Button>
           </div>
         </div>
       ) : (

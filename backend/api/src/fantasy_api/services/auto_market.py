@@ -116,11 +116,12 @@ class AutoMarketService:
         """Cancel a live rule and revoke the write delegation once none remain."""
         async with self.repository.session(owner) as session:
             idle = await session.cancel(league, rule_id)
-        if idle:
-            # The rule is already cancelled and the worker idle; a failed revoke only leaves
-            # an unused grant that expires, so it must not undo the cancellation.
-            with suppress(UpstreamError, NeedsReauthError):
-                await self._grants.revoke(jwt, league)
+            if idle:
+                # Revoked under the owner lock so a concurrent arm cannot reuse the grant first.
+                # A failed revoke only leaves an unused grant that expires, so it must not undo
+                # the cancellation.
+                with suppress(UpstreamError, NeedsReauthError):
+                    await self._grants.revoke(jwt, league)
 
     async def delete_account(self, owner: str, jwt: str) -> None:
         """Erase app data and revoke every write delegation."""
