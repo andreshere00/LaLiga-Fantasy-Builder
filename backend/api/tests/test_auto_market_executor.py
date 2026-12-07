@@ -11,13 +11,14 @@ import httpx
 import pytest
 from fantasy_api.clients.laliga_fantasy import LaligaFantasyClient
 from fantasy_api.clients.scouting_auth import ScoutingAuthClient
+from fantasy_api.domain.errors import NeedsReauthError, NotFoundError, UpstreamError
 from fantasy_api.repositories.auto_market import LiveRule
 from fantasy_api.repositories.auto_market_sources import AutoMarketSources
 from fantasy_api.repositories.auto_market_writer import AutoMarketWriter
 from fantasy_api.repositories.scouting_sources import ScoutingSources
 from fantasy_api.schemas.auto_market import AutoRule
 from fantasy_api.schemas.market import MarketOffer
-from fantasy_api.services.auto_market_executor import AutoMarketExecutor
+from fantasy_api.services.auto_market_executor import AutoMarketExecutor, failure_reason
 from fantasy_api.services.auto_market_rules import (
     MAX_LISTING_PRICE,
     accept_floor,
@@ -137,8 +138,8 @@ class MemorySession:
             self.s.keys.add(key)
             self.s.log.append((rule_id, action, outcome, reason, amount))
 
-    async def health(self, league, status, next_check, success):
-        self.s.league.update(status=status, next_check=next_check)
+    async def health(self, league, status, next_check, success, *, error=None):
+        self.s.league.update(status=status, next_check=next_check, last_error=error)
         self.s.league["failures"] = 0 if success else self.s.league["failures"] + 1
 
 
@@ -151,6 +152,7 @@ class MemoryRepository:
             "next_check": NOW - timedelta(minutes=1),
             "grant_id": "g" * 43,
             "failures": 0,
+            "last_error": None,
         }
 
     @asynccontextmanager
@@ -208,6 +210,10 @@ def build(repository, state):
             state["writes"].append((method, path, body))
             return httpx.Response(state["write_status"], json={})
         state["reads"] += 1
+        if "read_error" in state:
+            raise state["read_error"]
+        if "/player/" in path and state.get("card_status", 200) != 200:
+            return httpx.Response(state["card_status"], json={})
         if path.endswith("/leagues"):
             return httpx.Response(200, json=state["leagues"])
         if "/player/" in path:
@@ -673,6 +679,52 @@ async def test_evaluate_unexpected_market_shape_degrades_with_backoff_and_no_wri
 async def test_evaluate_not_a_member_pauses_the_league():
     repo, state, _ = await run(rule(), leagues=[])
     assert state["writes"] == [] and repo.league["status"] == "not_member"
+    assert repo.league["last_error"] == "league:not_found"
+
+
+@pytest.mark.parametrize(
+    ("changes", "status", "reason"),
+    [
+        ({"bearer_status": 500}, "degraded", "grant:upstream_error:502"),
+        ({"bearer_status": 401}, "needs_reauth", "grant:needs_reauth"),
+        ({"card_status": 429}, "degraded", "rules:fantasy_error:429"),
+        ({"card_status": 503}, "degraded", "rules:fantasy_error:503"),
+        ({"read_error": httpx.ReadTimeout("slow")}, "degraded", "league:network:ReadTimeout"),
+    ],
+)
+async def test_evaluate_failed_pass_stores_and_logs_the_step_category_and_status(
+    caplog, changes, status, reason
+):
+    caplog.set_level("WARNING", logger="fantasy_api.services.auto_market_executor")
+    repo, state, _ = await run(rule(), **changes)
+    assert state["writes"] == [] and repo.league["status"] == status
+    assert repo.league["last_error"] == reason
+    assert f"reason={reason}" in caplog.text and "transient-secret" not in caplog.text
+
+
+async def test_evaluate_network_error_backs_off_instead_of_retrying_every_tick():
+    repo, _, _ = await run(rule(), read_error=httpx.ConnectError("down"))
+    assert repo.league["status"] == "degraded" and repo.league["failures"] == 1
+    assert repo.league["next_check"] == NOW + timedelta(seconds=300)
+
+
+async def test_evaluate_rule_read_failure_degrades_with_its_reason_then_success_clears_it():
+    repo, state, executor = await run(market_rule(), market={"marketPlayers": "x"})
+    assert repo.league["last_error"] == "rules:fantasy_error:502"
+    assert repo.log == [(1, "skip", "skipped", "snapshot_unavailable", None)]
+    state["market"] = []
+    repo.league["next_check"] = NOW - timedelta(minutes=1)
+    await executor.evaluate("alice", LEAGUE)
+    assert repo.league["status"] == "active" and repo.league["last_error"] is None
+
+
+def test_failure_reason_names_step_category_and_status_without_messages():
+    upstream = UpstreamError("secret body", status_code=502, category="x", provider_status=429)
+    assert failure_reason("rules", upstream) == "rules:x:429"
+    assert failure_reason("grant", UpstreamError("m")) == "grant:upstream_error:none"
+    assert failure_reason("league", NotFoundError()) == "league:not_found"
+    assert failure_reason("grant", NeedsReauthError()) == "grant:needs_reauth"
+    assert failure_reason("rules", httpx.ConnectError("http://x")) == "rules:network:ConnectError"
 
 
 # ---- Edge cases ---- #

@@ -2,12 +2,15 @@
 
 from __future__ import annotations
 
+import logging
 from collections.abc import Awaitable, Callable
 from dataclasses import dataclass, field
 from datetime import UTC, datetime, timedelta
 
+import httpx
+
 from fantasy_api.clients.scouting_auth import ScoutingAuthClient
-from fantasy_api.domain.errors import NeedsReauthError, NotFoundError, UpstreamError
+from fantasy_api.domain.errors import ApiError, NeedsReauthError, NotFoundError, UpstreamError
 from fantasy_api.repositories.auto_market import AutoMarketRepository, LiveRule
 from fantasy_api.repositories.auto_market_sources import AutoMarketSources
 from fantasy_api.repositories.auto_market_writer import AutoMarketWriter
@@ -31,6 +34,37 @@ INTERRUPTED_AFTER = timedelta(minutes=10)
 LISTING_GRACE = timedelta(minutes=10)
 UNLOCK_MARGIN = timedelta(seconds=5)
 OFFICIAL_LISTING = ("marketPlayerLeague", "market_player")
+MAX_BACKOFF_SECONDS = 3600
+
+logger = logging.getLogger(__name__)
+
+
+def failure_reason(stage: str, exc: Exception) -> str:
+    """Describe a failure without secrets: the pass step, the error category and its status.
+
+    Args:
+        stage: Step the pass stopped at: ``grant``, ``league`` or ``rules``.
+        exc: The error that stopped it. Only its type, category and status are read, never a
+            provider body or a token.
+
+    Returns:
+        A short stable code such as ``rules:fantasy_error:429``.
+    """
+    if isinstance(exc, UpstreamError):
+        status = exc.provider_status or exc.status_code
+        return f"{stage}:{exc.category}:{status if status is not None else 'none'}"
+    if isinstance(exc, NeedsReauthError):
+        return f"{stage}:needs_reauth"
+    if isinstance(exc, NotFoundError):
+        return f"{stage}:not_found"
+    return f"{stage}:network:{type(exc).__name__}"
+
+
+@dataclass
+class PassProgress:
+    """The step a pass has reached, so a failure can say where it stopped."""
+
+    stage: str = "grant"
 
 
 @dataclass
@@ -44,6 +78,7 @@ class PassContext:
     sources: AutoMarketSources
     next_check: datetime
     degraded: bool = False
+    error: str | None = None
     _market: MarketSnapshot | None = None
     _team: TeamDetail | None = None
     _cards: dict[str, LeaguePlayer] = field(default_factory=dict)
@@ -153,50 +188,100 @@ class AutoMarketExecutor:
                 await session.deactivate_if_idle(league)
                 return
             grant, failures = state["grant_id"], state["failures"]
-        backoff = timedelta(seconds=min(3600, 300 * 2 ** min(failures, 4)))
+        backoff = timedelta(seconds=min(MAX_BACKOFF_SECONDS, 300 * 2 ** min(failures, 4)))
         context: PassContext | None = None
+        progress = PassProgress()
         try:
             for refresh in (False, True):
                 try:
-                    context = await self._pass(owner, league, grant, now, refresh)
+                    context = await self._pass(owner, league, grant, now, refresh, progress)
                     break
                 except UpstreamError as exc:
                     if exc.status_code != 401 or refresh:
                         raise
-        except NeedsReauthError:
-            await self._health(owner, league, "needs_reauth", now, False)
+        except NeedsReauthError as exc:
+            await self._fail(owner, league, "needs_reauth", now, progress, exc)
             return
         except UpstreamError as exc:
             if exc.status_code == 401:
-                await self._health(owner, league, "needs_reauth", now, False)
+                await self._fail(owner, league, "needs_reauth", now, progress, exc)
             else:
-                await self._health(owner, league, "degraded", now + backoff, False)
+                await self._fail(owner, league, "degraded", now + backoff, progress, exc)
             return
-        except NotFoundError:
-            await self._health(owner, league, "not_member", now, False)
+        except NotFoundError as exc:
+            await self._fail(owner, league, "not_member", now, progress, exc)
+            return
+        except httpx.HTTPError as exc:
+            # A timeout or dropped connection: back off like any other unavailable read.
+            await self._fail(owner, league, "degraded", now + backoff, progress, exc)
             return
         assert context is not None
         status = "degraded" if context.degraded else "active"
-        await self._health(owner, league, status, context.next_check, not context.degraded)
+        await self._health(
+            owner,
+            league,
+            status,
+            context.next_check,
+            not context.degraded,
+            error=context.error if context.degraded else None,
+        )
 
     async def _pass(
-        self, owner: str, league: str, grant: str, now: datetime, refresh: bool
+        self,
+        owner: str,
+        league: str,
+        grant: str,
+        now: datetime,
+        refresh: bool,
+        progress: PassProgress,
     ) -> PassContext:
         """Redeem the grant, read the league once and walk every live rule."""
+        progress.stage = "grant"
         bearer = await self._grants.redeem(grant, league, retry_unauthorized=refresh)
+        progress.stage = "league"
         membership = await self._sources.membership(bearer, league)
         context = PassContext(bearer, league, membership, now, self._sources, now + CHECK_INTERVAL)
+        progress.stage = "rules"
         async with self._repository.session(owner) as session:
             rules = await session.live_rules(league)
         for item in rules:
             await self._rule(owner, item, context)
         return context
 
+    async def _fail(
+        self,
+        owner: str,
+        league: str,
+        status: str,
+        next_check: datetime,
+        progress: PassProgress,
+        exc: Exception,
+    ) -> None:
+        """Log and store why a pass stopped; the reason never carries a token or a body."""
+        reason = failure_reason(progress.stage, exc)
+        # Our own error messages are fixed strings; other exceptions may quote a URL.
+        detail = str(exc) if isinstance(exc, ApiError) else type(exc).__name__
+        logger.warning(
+            "auto_market_pass_failed league=%s status=%s reason=%s detail=%s",
+            league,
+            status,
+            reason,
+            detail,
+        )
+        await self._health(owner, league, status, next_check, False, error=reason)
+
     async def _health(
-        self, owner: str, league: str, status: str, next_check: datetime, success: bool
+        self,
+        owner: str,
+        league: str,
+        status: str,
+        next_check: datetime,
+        success: bool,
+        *,
+        error: str | None = None,
     ) -> None:
         async with self._repository.session(owner) as session:
-            await session.health(league, status, next_check, success)
+            await session.health(league, status, next_check, success, error=error)
             if status == "active":
                 await session.deactivate_if_idle(league)
 
@@ -225,6 +310,14 @@ class AutoMarketExecutor:
             if isinstance(exc, UpstreamError) and exc.status_code in (401, 429):
                 raise
             context.degraded = True
+            context.error = failure_reason("rules", exc)
+            logger.warning(
+                "auto_market_rule_read_failed league=%s rule=%s reason=%s detail=%s",
+                context.league,
+                rule.id,
+                context.error,
+                exc,
+            )
             await self._note(owner, item, "skip", "skipped", "snapshot_unavailable")
 
     # ---- Sell ---- #

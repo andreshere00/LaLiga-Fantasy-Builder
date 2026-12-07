@@ -20,9 +20,11 @@ async def run_worker() -> None:
         async with semaphore:
             try:
                 await executor.evaluate(owner, league)
-            except Exception:
-                # Never serialize exceptions carrying provider or connection secrets.
-                logger.error("auto_market_pass_failed")
+            except Exception as exc:
+                # Never serialize exceptions carrying provider or connection secrets: type only.
+                logger.error(
+                    "auto_market_pass_crashed league=%s error=%s", league, type(exc).__name__
+                )
 
     try:
         if not container.settings.auto_market_service_token:

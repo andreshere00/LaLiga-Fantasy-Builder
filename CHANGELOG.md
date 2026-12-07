@@ -39,6 +39,16 @@ entry, not a claim that every optional provider or deployment gate is complete.
   reach about 360 MB, since one page takes about 700 KB in memory, and push the container past
   its 512 MB limit. `/internal/health` reports `cache.bytes` and `cache.max_bytes`.
 
+### Automatic market rules
+
+- A league check that fails now says why: the rules response carries `lastError` and
+  `lastErrorAt` (`<step>:<category>:<status>`, e.g. `rules:fantasy_error:429`), and the worker
+  logs the same reason without tokens or upstream bodies. Before, a `degraded` league recorded
+  nothing, so a stalled list-only rule could not be diagnosed (migration
+  `0006_auto_market_last_error.sql`).
+- A timeout or dropped connection to LaLiga during a check now degrades the league and backs off,
+  instead of escaping the pass and retrying every 30 seconds.
+
 ## [0.7.11] - 2026-12-06
 
 ### Tooling

@@ -704,6 +704,8 @@ List Rules
 | `status` | string | no |  |  |
 | `checkedAt` | string | no |  |  |
 | `grantExpiresAt` | string | no |  |  |
+| `lastError` | string | no |  | Why the last check did not succeed: the step (grant, league or rules), the error category and the HTTP status, e.g. rules:fantasy_error:429. Null after a clean check. |
+| `lastErrorAt` | string | no |  |  |
 
 Full nested fields: [`AutoRulesResponse`](#autorulesresponse).
 
@@ -2206,6 +2208,8 @@ Nested models referenced by the operations above. All Fantasy proxy models use `
 | `status` | string | no |  |  |
 | `checkedAt` | string | no |  |  |
 | `grantExpiresAt` | string | no |  |  |
+| `lastError` | string | no |  | Why the last check did not succeed: the step (grant, league or rules), the error category and the HTTP status, e.g. rules:fantasy_error:429. Null after a clean check. |
+| `lastErrorAt` | string | no |  |  |
 
 ### `AveragePerMatch`
 

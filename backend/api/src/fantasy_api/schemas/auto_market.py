@@ -145,6 +145,14 @@ class AutoRulesResponse(AutoMarketModel):
     status: Literal["inactive", "active", "needs_reauth", "not_member", "degraded"] = "inactive"
     checked_at: datetime | None = None
     grant_expires_at: datetime | None = None
+    last_error: str | None = Field(
+        default=None,
+        description=(
+            "Why the last check did not succeed: the step (grant, league or rules), the error "
+            "category and the HTTP status, e.g. rules:fantasy_error:429. Null after a clean check."
+        ),
+    )
+    last_error_at: datetime | None = None
 
 
 class AutoExecutionsResponse(AutoMarketModel):

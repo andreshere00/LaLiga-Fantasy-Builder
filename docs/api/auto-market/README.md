@@ -35,7 +35,7 @@ verified JWT `sub`; a caller `user_id` is never accepted. Write bodies use `extr
 
 | Method | Path | Behavior |
 | --- | --- | --- |
-| GET | `/auto-market/leagues/{league_id}/rules` | Rules newest first with derived threshold, latest attempt, worker status and `grantExpiresAt` |
+| GET | `/auto-market/leagues/{league_id}/rules` | Rules newest first with derived threshold, latest attempt, worker status, `grantExpiresAt` and `lastError` |
 | POST | `/auto-market/leagues/{league_id}/rules` | Arm a rule (201). Verifies league membership and the player, snapshots the baseline and creates the write delegation |
 | PUT | `/auto-market/leagues/{league_id}/rules/{rule_id}` | Replace an `armed` rule and re-baseline it. Listed, running or finished rules return 404 |
 | DELETE | `/auto-market/leagues/{league_id}/rules/{rule_id}` | Cancel an `armed` or `listed` rule; revokes the delegation when it was the last live rule |
@@ -104,7 +104,16 @@ failed read of one rule never blocks the others and marks the league `degraded`.
 A write that hits 429 hands its claim back and backs the league off. Any other write failure,
 or an unexpected error after the claim, fails the rule once and is never retried. A rejected
 worker service token is a `502` deployment fault and degrades the league; it never reads as
-`needs_reauth`. Re-saving an armed rule (`PUT`) renews the grant and resumes a league paused
+`needs_reauth`. A timeout or dropped connection degrades the league with the same backoff.
+
+Every pass that does not succeed stores why in `lastError` (and `lastErrorAt`), as
+`<step>:<category>:<status>`: the step is `grant` (redeeming the write grant), `league`
+(reading membership) or `rules` (reading or writing for a rule), for example
+`rules:fantasy_error:429`, `grant:upstream_error:502`, `league:not_found` or
+`league:network:ReadTimeout`. A clean pass clears it. The worker logs the same reason as
+`auto_market_pass_failed` (or `auto_market_rule_read_failed` for one rule), with the league id
+and our own error message only: never a token, a grant id or an upstream body. Migration
+`0006_auto_market_last_error.sql` adds the two columns. Re-saving an armed rule (`PUT`) renews the grant and resumes a league paused
 as `needs_reauth` or `not_member`. Cancelling a rule never depends on revoking the grant.
 
 The market value is read from the player's league card. Values change roughly daily, so a
