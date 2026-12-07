@@ -1326,3 +1326,11 @@
   .lineup-loading-controls { min-height:30rem; }
   .lineup-loading-pitch { min-height:24rem; }
 }
+
+/* Stacked layout: keep the whole pitch within one screen between header and bottom nav. */
+@media (max-width: 1099px), (max-aspect-ratio: 4/3) {
+  .lineup-page[data-layout-profile="desktop-16-9"] .pitch {
+    width: min(100%, var(--lineup-pitch-fit-w));
+    margin-inline: auto;
+  }
+}

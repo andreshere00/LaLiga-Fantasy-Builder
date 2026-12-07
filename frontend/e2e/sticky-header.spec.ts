@@ -24,7 +24,15 @@ for (const theme of ["light", "dark"]) {
         await expect(page.locator(route === "players" ? ".players-row" : ".market-data-row").first()).toBeVisible();
         await page.evaluate(() => window.scrollTo(0, 600));
         await expect.poll(() => page.evaluate(() => window.scrollY)).toBeGreaterThan(200);
-        await expectPinnedHeaders(page);
+        const short = page.viewportSize()!.height <= 500;
+        if (short) {
+          // Landscape phones keep the whole screen for content: nothing stays pinned at the top.
+          await expect(page.locator(".app-header")).toHaveCSS("position", "static");
+          await expect(page.locator(".market-toolbar")).toHaveCSS("position", "static");
+        } else if (route === "players" && width <= 700) {
+          await expect(page.locator(".market-toolbar")).toHaveCSS("position", "static");
+          await expect(page.locator(".app-header")).toHaveCSS("position", "sticky");
+        } else await expectPinnedHeaders(page);
         const sections = page.getByRole("navigation", { name: "Sections", exact: true });
         if (width <= 1000) {
           await expect(sections).toHaveCSS("position", "fixed");
@@ -53,8 +61,8 @@ for (const theme of ["light", "dark"]) {
 test("sticky title follows the navigation height after resizing", async ({ page }) => {
   await mockApplication(page);
   await page.setViewportSize({ width: 375, height: 800 });
-  await page.goto("/players?q=Player");
-  await expect(page.locator(".players-row").first()).toBeVisible();
+  await page.goto("/market");
+  await expect(page.locator(".market-data-row").first()).toBeVisible();
   await page.evaluate(() => window.scrollTo(0, 600));
   await expectPinnedHeaders(page);
   const mobileHeight = (await page.locator(".app-header").boundingBox())!.height;

@@ -94,6 +94,8 @@ fixed to the bottom of the viewport. It accounts for device safe areas, keeps
 the active destination visible, and reserves space below the footer so content
 is not covered. Branding and account options stay in the top header; desktop
 navigation remains in the header.
+When Lineup stacks (narrow or portrait-ish windows), the pitch is capped so its full height fits
+between the header and the bottom navigation, with a 320px minimum width on very short screens.
 Links never use text underlines, including on hover, focus, and visited states;
 keyboard focus indicators remain visible.
 Market **Sell options** and catalog **Owned by** group each manager's avatar
@@ -699,7 +701,9 @@ Above **1280px**, the catalog shows every comparison column side by side. From
 by under Availability, so the table fits without horizontal scrolling. At
 **1000px or less**, labeled player cards retain points, form, market value, clause,
 availability, ownership, and actions, two per row above 700px and one per row
-below. Column filters wrap onto as many lines as needed instead of scrolling. Loading placeholders follow the row layout.
+below. Up to 1000px wide the column labels give way to one **Filters** button (with a count of active
+columns) that opens a single sheet with every column's filter; above that, column filters wrap onto as many
+lines as needed instead of scrolling. Loading placeholders follow the row layout.
 
 Market value also groups **Your bid** (red, only for a current bid) and **Release
 clause**, including its shield and lock countdown. Phone cards keep these facts

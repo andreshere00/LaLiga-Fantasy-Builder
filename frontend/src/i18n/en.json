@@ -2246,5 +2246,7 @@
   "Permission renewed for 30 days.": "Permission renewed for 30 days.",
   "There is nothing to renew: no rule is active, or this account is no longer in the league.": "There is nothing to renew: no rule is active, or this account is no longer in the league.",
   "The permission could not be renewed. Try again.": "The permission could not be renewed. Try again.",
-  "Permission to act is paused. Renew it to resume the rules.": "Permission to act is paused. Renew it to resume the rules."
+  "Permission to act is paused. Renew it to resume the rules.": "Permission to act is paused. Renew it to resume the rules.",
+  "Filters": "Filters",
+  "Filters, {{0}} active": "Filters, {{0}} active"
 }

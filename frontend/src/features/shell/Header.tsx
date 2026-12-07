@@ -26,12 +26,19 @@ export function Header() {
     if (!header) return;
     const root = document.documentElement;
     const previousHeight = root.style.getPropertyValue("--app-header-height");
-    const updateHeight = () => root.style.setProperty("--app-header-height", `${header.getBoundingClientRect().height}px`);
+    // A header that scrolls away (static on short screens) must not offset sticky bars or scroll padding.
+    const updateHeight = () => {
+      const pinned = getComputedStyle(header).position !== "static";
+      root.style.setProperty("--app-header-height", `${pinned ? header.getBoundingClientRect().height : 0}px`);
+    };
     updateHeight();
     const observer = new ResizeObserver(updateHeight);
     observer.observe(header);
+    const shortScreen = window.matchMedia("(max-height: 500px)");
+    shortScreen.addEventListener("change", updateHeight);
     return () => {
       observer.disconnect();
+      shortScreen.removeEventListener("change", updateHeight);
       if (previousHeight) root.style.setProperty("--app-header-height", previousHeight);
       else root.style.removeProperty("--app-header-height");
     };

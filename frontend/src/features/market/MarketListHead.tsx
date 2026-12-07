@@ -2,6 +2,7 @@ import { t, useTranslation } from "../../i18n";
 import { useState } from "react";
 import { Button } from "../../components/ui/Button";
 import { Dialog } from "../../components/ui/Dialog";
+import { AllColumnFiltersSheet } from "./AllColumnFiltersSheet";
 import { MarketColumnFilterFields } from "./MarketColumnFilterFields";
 import { clearMarketColumnFilter, isMarketColumnFilterable } from "./marketColumnFilters";
 import { filterLabel, marketColumnBaseLabel, type MarketColumnHeading, type MarketColumnKey } from "./marketColumnHeadings";
@@ -18,8 +19,15 @@ export function MarketListHead({ headings, filters, sellers, names = [], onFilte
 }) {
   useTranslation();
   const [editor, setEditor] = useState<{ column: MarketColumnKey; draft: MarketFilters } | null>(null);
+  const filterable = COLUMNS.filter(isMarketColumnFilterable);
+  const activeCount = filterable.filter((column) => headings[column].filtered).length;
   return (
     <li className="market-row market-head">
+      <AllColumnFiltersSheet filters={filters} columns={filterable} activeCount={activeCount}
+        title={t("Market filters")} columnLabel={marketColumnBaseLabel} onApply={onFiltersChange}
+        renderFields={(column, draft, setDraft) => <MarketColumnFilterFields column={column} filters={draft}
+          sellers={sellers} names={names} onChange={setDraft}
+          onClearColumn={() => setDraft(clearMarketColumnFilter(draft, column))} />} />
       {COLUMNS.map((column) => (
         <span key={column} className={(column === "player" ? "market-head-player " : "") + "market-head-cell market-head-cell-" + column}>
           {isMarketColumnFilterable(column) ? (

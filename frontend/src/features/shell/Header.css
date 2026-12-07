@@ -85,3 +85,6 @@
 .nav-alerts-btn:hover { background:var(--fb-coral); color:var(--fb-on-coral); }
 .nav-alerts-btn:focus-visible { outline:2px solid var(--ring, var(--fb-primary)); outline-offset:2px; }
 .nav-alerts-badge { position:absolute; top:-6px; right:-6px; min-width:18px; height:18px; padding:0 4px; box-sizing:border-box; display:grid; place-items:center; background:var(--fb-primary); color:var(--fb-on-brand); font:700 11px/1 var(--fb-font-body); font-variant-numeric:tabular-nums; }
+
+/* Landscape phones: the header scrolls away so the bottom bar is the only fixed chrome. */
+@media(max-height:500px) { .app-header { position:static; } }
