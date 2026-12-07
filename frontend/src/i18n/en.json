@@ -2248,5 +2248,5 @@
   "The permission could not be renewed. Try again.": "The permission could not be renewed. Try again.",
   "Permission to act is paused. Renew it to resume the rules.": "Permission to act is paused. Renew it to resume the rules.",
   "Filters": "Filters",
-  "{{0}} active": "{{0}} active"
+  "Filters, {{0}} active": "Filters, {{0}} active"
 }
