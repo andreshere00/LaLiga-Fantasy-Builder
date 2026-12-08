@@ -41,8 +41,8 @@ unverified ([#86](https://github.com/andreshere00/LaLiga-Fantasy-Builder/issues/
 
 ## Lineup write guard
 
-`PUT /teams/{team_id}/lineup` checks entitlements when the body carries a non-null `captain`,
-`bench` or `coach`, or a premium `tactical_formation`. It resolves the league whose
+`PUT /teams/{team_id}/lineup` checks entitlements when the body carries a non-empty `captain`,
+`bench` or `coach` (`null`, `""` and `{}` do not count), or a premium `tactical_formation`. It resolves the league whose
 `team.id` is `team_id` in the caller's leagues and returns **422**
 `premium_feature_unavailable` when that league is not found or a required module is off.
 No upstream write happens on rejection. Lineups without premium fields skip the check and

@@ -38,7 +38,7 @@ frontend validates its camelCase DTOs with Zod and maps them to the existing wir
 - **Lineup PUT:** slots are `playerTeamId`. Base slots (`goalkeeper`,
   `defender`, `midfield`, `striker`, `tactical_formation`) are required
   (Fantasy full replace). Unknown JSON keys → 422. Optional unofficial
-  premium fields: `coach`, `captain`, `bench`. When any of them is non-null, or the
+  premium fields: `coach`, `captain`, `bench`. When any of them is non-empty, or the
   formation is a premium one, the API first checks the team's league entitlements and
   returns 422 `premium_feature_unavailable` without writing if the module is off
   ([Premium](../premium/README.md#lineup-write-guard)).

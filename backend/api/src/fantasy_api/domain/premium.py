@@ -32,6 +32,9 @@ LINEUP_PREMIUM_FIELDS: Mapping[str, PremiumModule] = {
 }
 
 
+_EMPTY_VALUES: tuple[object, ...] = (None, "", {})
+
+
 @dataclass(frozen=True, slots=True)
 class LoanTerms:
     """Loan parameters as Fantasy reports them; ``None`` means upstream omitted the value.
@@ -130,7 +133,7 @@ class PremiumEntitlements:
 def required_lineup_modules(body: Mapping[str, object]) -> list[PremiumModule]:
     """Return the premium modules a lineup write uses, in a stable order.
 
-    A premium field counts when it carries a non-``None`` value. A tactical formation
+    A premium field counts unless it is ``None``, ``""`` or ``{}``. A tactical formation
     counts when its ``D,M,F`` code is a premium formation.
 
     Args:
@@ -140,7 +143,9 @@ def required_lineup_modules(body: Mapping[str, object]) -> list[PremiumModule]:
         Required modules, without duplicates.
     """
     required = [
-        module for field, module in LINEUP_PREMIUM_FIELDS.items() if body.get(field) is not None
+        module
+        for field, module in LINEUP_PREMIUM_FIELDS.items()
+        if body.get(field) not in _EMPTY_VALUES
     ]
     if _formation_code(body.get("tactical_formation")) in PREMIUM_FORMATIONS:
         required.append(PremiumModule.FORMATIONS)

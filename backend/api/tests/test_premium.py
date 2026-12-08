@@ -277,3 +277,17 @@ def test_required_lineup_modules_explicit_null_captain_needs_nothing() -> None:
 
     # Assert
     assert required == []
+
+
+@pytest.mark.parametrize("extra", [{"bench": {}}, {"captain": ""}, {"coach": ""}])
+def test_required_lineup_modules_empty_premium_field_needs_nothing(
+    extra: dict[str, object],
+) -> None:
+    # Arrange
+    body = _base_lineup(**extra)
+
+    # Act
+    required = required_lineup_modules(body)
+
+    # Assert
+    assert required == []
