@@ -128,6 +128,7 @@ def _build_report(
             jwt,
         )
         teams = api_get(api_base, f"/leagues/{lid_str}/teams", jwt)
+        premium = api_get(api_base, f"/leagues/{lid_str}/premium", jwt)
         team_id = my_team_id(item)
         my_team = None
         if team_id is not None:
@@ -147,6 +148,7 @@ def _build_report(
                 "activity_page": activity_page,
                 "activity": activity,
                 "teams": teams,
+                "premium": premium,
                 "my_team_id": team_id,
                 "my_team": my_team,
             }
@@ -244,6 +246,7 @@ def _print_report(report: dict[str, Any]) -> None:
         )
         print(f"  My team: {summary.get('team_name')} " f"(id={summary.get('team_id')})")
         print(f"  Position: {summary.get('position')}  " f"Points: {summary.get('points')}")
+        print(f"  {_premium_summary(entry.get('premium'))}")
         print("  Overall standing:")
         _print_standing(entry.get("standing"), highlight_team_id=summary.get("team_id"))
         week = entry.get("week")
@@ -265,6 +268,15 @@ def _print_report(report: dict[str, Any]) -> None:
                 f"(team id={entry.get('my_team_id')}; use --json for full body)"
             )
         print()
+
+
+def _premium_summary(premium: Any) -> str:
+    """Return a one-line premium tier and enabled-modules summary."""
+    if not isinstance(premium, dict) or premium.get("premium") is not True:
+        return "Premium: no"
+    modules = premium.get("modules") if isinstance(premium.get("modules"), dict) else {}
+    enabled = sorted(name for name, is_on in (modules or {}).items() if is_on is True)
+    return f"Premium: yes (modules: {', '.join(enabled) or 'none'})"
 
 
 def _manager_label(value: Any) -> str:

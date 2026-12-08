@@ -16,6 +16,7 @@ entry, not a claim that every optional provider or deployment gate is complete.
 - `PUT /teams/{team_id}/lineup` now refuses, with 422 `premium_feature_unavailable` and no write
   to Fantasy, a lineup that sets a captain, bench or coach, or uses a premium formation, when the
   team's league does not offer that module. Lineups without premium fields are unchanged.
+- `fantasy-leagues` prints a read-only `Premium:` line per league with its enabled modules.
 
 ### Frontend
 

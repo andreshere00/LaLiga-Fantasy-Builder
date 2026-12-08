@@ -48,4 +48,5 @@ the extra leagues read.
 ```bash
 curl -sS -H "Authorization: Bearer ${INTERNAL_JWT}" \
   http://localhost:8001/leagues/123/premium
+cd backend/api && uv run fantasy-leagues --jwt "$INTERNAL_JWT"   # prints a Premium: line
 ```
