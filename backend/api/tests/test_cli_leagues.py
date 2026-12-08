@@ -233,7 +233,7 @@ def test_print_standing_uses_nested_manager_name(
 @pytest.mark.parametrize(
     ("premium", "expected"),
     [
-        (None, "Premium: no"),
+        (None, "Premium: unknown"),
         ({"premium": False, "modules": {"captain": True}}, "Premium: no"),
         ({"premium": True, "modules": {"captain": False}}, "Premium: yes (modules: none)"),
         ({"premium": True, "modules": "broken"}, "Premium: yes (modules: none)"),
@@ -248,3 +248,27 @@ def test_premium_summary_sparse_or_off_payload_prints_safe_line(
 
     # Assert
     assert line == expected
+
+
+def test_main_premium_read_failure_still_prints_report(
+    monkeypatch: pytest.MonkeyPatch,
+    capsys: pytest.CaptureFixture[str],
+) -> None:
+    # Arrange
+    routes = {
+        ("GET", "/leagues"): [{"id": "1", "name": "Liga", "team": {"id": "2"}}],
+        ("GET", "/leagues/1/standing"): [],
+        ("GET", "/leagues/1/activity/0"): [],
+        ("GET", "/leagues/1/teams"): [],
+        ("GET", "/leagues/1/teams/2"): {"id": 2},
+    }
+    patch_httpx_client(monkeypatch, routes)
+
+    # Act
+    code = leagues_cli.main(["--jwt", "tok", "--api-base", "http://api.test"])
+
+    # Assert
+    captured = capsys.readouterr()
+    assert code == 0
+    assert "Premium: unknown" in captured.out
+    assert "/leagues/1/premium failed" in captured.err

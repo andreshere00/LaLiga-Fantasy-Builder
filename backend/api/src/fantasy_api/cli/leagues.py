@@ -15,6 +15,7 @@ from fantasy_api.cli.common import (
     as_league_list,
     league_id,
     my_team_id,
+    path_segment,
     resolve_jwt,
 )
 
@@ -128,7 +129,7 @@ def _build_report(
             jwt,
         )
         teams = api_get(api_base, f"/leagues/{lid_str}/teams", jwt)
-        premium = api_get(api_base, f"/leagues/{lid_str}/premium", jwt)
+        premium = _fetch_premium(api_base, lid_str, jwt)
         team_id = my_team_id(item)
         my_team = None
         if team_id is not None:
@@ -155,6 +156,15 @@ def _build_report(
         )
 
     return {"leagues": league_reports}
+
+
+def _fetch_premium(api_base: str, league_id_text: str, jwt: str) -> Any:
+    """Return the league's premium body, or ``None`` so one failed read keeps the report."""
+    try:
+        return api_get(api_base, f"/leagues/{path_segment(league_id_text)}/premium", jwt)
+    except RuntimeError as exc:
+        print(f"Warning: {exc}", file=sys.stderr)
+        return None
 
 
 def _infer_week(league: dict[str, Any], standing: Any) -> int | None:
@@ -272,7 +282,9 @@ def _print_report(report: dict[str, Any]) -> None:
 
 def _premium_summary(premium: Any) -> str:
     """Return a one-line premium tier and enabled-modules summary."""
-    if not isinstance(premium, dict) or premium.get("premium") is not True:
+    if not isinstance(premium, dict):
+        return "Premium: unknown"
+    if premium.get("premium") is not True:
         return "Premium: no"
     modules = premium.get("modules") if isinstance(premium.get("modules"), dict) else {}
     enabled = sorted(name for name, is_on in (modules or {}).items() if is_on is True)
