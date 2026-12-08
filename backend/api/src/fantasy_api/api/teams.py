@@ -122,7 +122,9 @@ async def put_lineup(
     """Replace the current Fantasy team lineup.
 
     Slot identifiers are ``playerTeamId`` values from the roster, not master
-    ``playerId`` values.
+    ``playerId`` values. A body with ``captain``, ``bench``, ``coach`` or a premium
+    formation is checked against the team's league entitlements first and rejected with
+    422 ``premium_feature_unavailable`` before any upstream write.
 
     Args:
         body: Lineup write payload.
@@ -134,7 +136,9 @@ async def put_lineup(
     """
     _user, internal_jwt = await get_current_user(authorization)
     payload = body.model_dump(mode="json", exclude_unset=True)
-    data = await get_container().teams_service.put_lineup(
+    container = get_container()
+    await container.premium_service.require_lineup_modules(internal_jwt, team_id, payload)
+    data = await container.teams_service.put_lineup(
         internal_jwt,
         team_id,
         payload,

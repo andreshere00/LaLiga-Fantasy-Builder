@@ -13,6 +13,9 @@ entry, not a claim that every optional provider or deployment gate is complete.
   formations they may field, and the loan and Ideal XI settings Fantasy reports. A module counts
   as available only when the league is Premium and its flag is `true`; anything missing is off.
   Entitlements are read fresh on every call, since the league admin can switch modules at any time.
+- `PUT /teams/{team_id}/lineup` now refuses, with 422 `premium_feature_unavailable` and no write
+  to Fantasy, a lineup that sets a captain, bench or coach, or uses a premium formation, when the
+  team's league does not offer that module. Lineups without premium fields are unchanged.
 
 ### Frontend
 

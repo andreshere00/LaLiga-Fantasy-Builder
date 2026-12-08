@@ -285,3 +285,129 @@ def test_get_premium_flags_null_or_missing_fail_closed(
         "loan": False,
         "ideal": False,
     }
+
+
+# ---- Lineup write guard ---- #
+
+LINEUP_PATH = "/api/v1/competition/1/teams/99/lineup"
+
+
+def _lineup(**extra: object) -> dict[str, object]:
+    return {
+        "goalkeeper": "pt-1",
+        "defender": ["pt-2", "pt-3", "pt-4", "pt-5"],
+        "midfield": ["pt-6", "pt-7", "pt-8"],
+        "striker": ["pt-9", "pt-10", "pt-11"],
+        "tactical_formation": [4, 3, 3],
+        **extra,
+    }
+
+
+def _guard_handler(
+    leagues: httpx.Response,
+    calls: list[tuple[str, str]],
+) -> Callable[[httpx.Request], httpx.Response]:
+    def handler(request: httpx.Request) -> httpx.Response:
+        calls.append((request.method, request.url.path))
+        if request.url.path == LEAGUES_PATH:
+            return leagues
+        assert request.method == "PUT"
+        assert request.url.path == LINEUP_PATH
+        return httpx.Response(200, json={"formation": {"tacticalFormation": [4, 3, 3]}})
+
+    return handler
+
+
+def _put_lineup(client: TestClient, token: str, body: dict[str, object]) -> httpx.Response:
+    return client.put(
+        "/teams/99/lineup",
+        headers={"Authorization": f"Bearer {token}"},
+        json=body,
+    )
+
+
+def test_put_lineup_entitled_captain_reads_leagues_then_writes(
+    rsa_pems: tuple[str, str],
+) -> None:
+    # Arrange
+    private_pem, public_pem = rsa_pems
+    token = mint_internal_jwt(private_pem)
+    calls: list[tuple[str, str]] = []
+    leagues = httpx.Response(200, json=[_league(features={"captain": True})])
+
+    with make_client(public_pem, _guard_handler(leagues, calls)) as client:
+        # Act
+        response = _put_lineup(client, token, _lineup(captain="pt-9"))
+
+    # Assert
+    assert response.status_code == 200
+    assert calls == [("GET", LEAGUES_PATH), ("PUT", LINEUP_PATH)]
+
+
+def test_put_lineup_without_premium_fields_skips_leagues_read(
+    rsa_pems: tuple[str, str],
+) -> None:
+    # Arrange
+    private_pem, public_pem = rsa_pems
+    token = mint_internal_jwt(private_pem)
+    calls: list[tuple[str, str]] = []
+    leagues = httpx.Response(200, json=[_league(premium=False)])
+
+    with make_client(public_pem, _guard_handler(leagues, calls)) as client:
+        # Act
+        response = _put_lineup(client, token, _lineup(captain=None))
+
+    # Assert
+    assert response.status_code == 200
+    assert calls == [("PUT", LINEUP_PATH)]
+
+
+@pytest.mark.parametrize(
+    ("league", "extra"),
+    [
+        (_league(premium=False, features=ALL_FLAGS), {"captain": "pt-9"}),
+        (_league(features={"captain": True}), {"bench": {"goalkeeper": "pt-12"}}),
+        (_league(features={"captain": True}), {"tactical_formation": [3, 6, 1]}),
+        (_league(team_id="7", features=ALL_FLAGS), {"coach": "pt-20"}),
+    ],
+    ids=["standard-league", "module-off", "premium-formation-off", "team-not-in-leagues"],
+)
+def test_put_lineup_unavailable_module_returns_422_without_write(
+    rsa_pems: tuple[str, str],
+    league: dict[str, object],
+    extra: dict[str, object],
+) -> None:
+    # Arrange
+    private_pem, public_pem = rsa_pems
+    token = mint_internal_jwt(private_pem)
+    calls: list[tuple[str, str]] = []
+    leagues = httpx.Response(200, json=[league])
+
+    with make_client(public_pem, _guard_handler(leagues, calls)) as client:
+        # Act
+        response = _put_lineup(client, token, _lineup(**extra))
+
+    # Assert
+    assert response.status_code == 422
+    assert response.json()["error"] == "premium_feature_unavailable"
+    assert ("PUT", LINEUP_PATH) not in calls
+    assert LALIGA_BEARER not in response.text
+
+
+def test_put_lineup_leagues_read_failure_blocks_premium_write(
+    rsa_pems: tuple[str, str],
+) -> None:
+    # Arrange
+    private_pem, public_pem = rsa_pems
+    token = mint_internal_jwt(private_pem)
+    calls: list[tuple[str, str]] = []
+    leagues = httpx.Response(503, text="upstream detail")
+
+    with make_client(public_pem, _guard_handler(leagues, calls)) as client:
+        # Act
+        response = _put_lineup(client, token, _lineup(captain="pt-9"))
+
+    # Assert
+    assert response.status_code == 503
+    assert "upstream detail" not in response.text
+    assert calls == [("GET", LEAGUES_PATH)]

@@ -3153,7 +3153,7 @@
           "teams"
         ],
         "summary": "Replace the current team lineup",
-        "description": "Slot identifiers are ``playerTeamId`` values from the roster, not master\n``playerId`` values.",
+        "description": "Slot identifiers are ``playerTeamId`` values from the roster, not master\n``playerId`` values. A body with ``captain``, ``bench``, ``coach`` or a premium\nformation is checked against the team's league entitlements first and rejected with\n422 ``premium_feature_unavailable`` before any upstream write.",
         "operationId": "put_lineup_teams__team_id__lineup_put",
         "parameters": [
           {
