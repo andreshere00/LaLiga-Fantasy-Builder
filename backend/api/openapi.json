@@ -14836,7 +14836,7 @@
           "formations"
         ],
         "title": "PremiumEntitlementsResponse",
-        "description": "Effective premium entitlements for one of the caller's leagues.\n\nA module is available only when the league is Premium and its flag is ``True``.\n``loan`` and ``ideal`` are present only when their module is available."
+        "description": "Effective premium entitlements for one of the caller's leagues.\n\nA module is available only when the league is Premium and its flag is ``True``.\n``loan`` and ``ideal`` are objects exactly when their module is available, with ``None``\nfor each setting upstream omits."
       },
       "PremiumFeatures": {
         "properties": {

@@ -215,6 +215,19 @@ def test_from_league_premium_without_config_enables_nothing() -> None:
     assert entitlements.ideal_reward is None
 
 
+def test_from_league_loan_on_without_config_returns_empty_terms() -> None:
+    # Arrange
+    league = _league(features={"loan": True})
+
+    # Act
+    entitlements = PremiumEntitlements.from_league(league)
+
+    # Assert
+    assert entitlements.loan == LoanTerms(
+        duration=None, max_loans=None, min_percentage=None, enable_conclude=None
+    )
+
+
 def test_from_league_loan_config_with_module_off_hides_parameters() -> None:
     # Arrange
     league = _league(

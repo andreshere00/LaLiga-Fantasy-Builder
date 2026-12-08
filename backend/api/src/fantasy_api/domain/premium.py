@@ -85,12 +85,12 @@ class PremiumEntitlements:
             if flags is not None and getattr(flags, module.value, None) is True
         )
         settings = config.premium_configurations if config else None
-        loan = settings.loan if settings and PremiumModule.LOAN in modules else None
+        loan = settings.loan if settings else None
         ideal = settings.ideal if settings and PremiumModule.IDEAL in modules else None
         return cls(
             is_premium=True,
             modules=modules,
-            loan=_loan_terms(loan),
+            loan=_loan_terms(loan) if PremiumModule.LOAN in modules else None,
             ideal_reward=ideal.reward if ideal else None,
         )
 
@@ -154,10 +154,10 @@ def _formation_code(value: object) -> str | None:
     return ",".join(str(part) for part in value)
 
 
-def _loan_terms(config: LoanPremiumConfig | None) -> LoanTerms | None:
-    """Copy upstream loan settings into immutable terms."""
+def _loan_terms(config: LoanPremiumConfig | None) -> LoanTerms:
+    """Copy upstream loan settings into immutable terms; all ``None`` when omitted."""
     if config is None:
-        return None
+        return LoanTerms(duration=None, max_loans=None, min_percentage=None, enable_conclude=None)
     return LoanTerms(
         duration=config.duration,
         max_loans=config.max_loans,

@@ -35,7 +35,8 @@ class PremiumEntitlementsResponse(FlexibleModel):
     """Effective premium entitlements for one of the caller's leagues.
 
     A module is available only when the league is Premium and its flag is ``True``.
-    ``loan`` and ``ideal`` are present only when their module is available.
+    ``loan`` and ``ideal`` are objects exactly when their module is available, with ``None``
+    for each setting upstream omits.
     """
 
     league_id: str

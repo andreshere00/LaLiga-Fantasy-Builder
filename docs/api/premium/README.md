@@ -35,8 +35,8 @@ Unknown upstream flags are ignored.
 | `loan` | `premiumFeatures.loan` | Returns `loan` terms from `premiumConfigurations.loan` |
 | `ideal` | `premiumFeatures.ideal` | Returns `ideal.reward` from `premiumConfigurations.ideal` |
 
-`loan` and `ideal` parameters are copied as Fantasy reports them and are `null` when upstream
-omits them. Their units (loan duration, fee percentage, reward as money or points) are still
+`loan` and `ideal` are objects exactly when their module is available, otherwise `null`. Their
+parameters are copied as Fantasy reports them and are `null` when upstream omits them. Their units (loan duration, fee percentage, reward as money or points) are still
 unverified ([#86](https://github.com/andreshere00/LaLiga-Fantasy-Builder/issues/86)).
 
 ## Lineup write guard
