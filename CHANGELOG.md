@@ -17,6 +17,8 @@ entry, not a claim that every optional provider or deployment gate is complete.
   to Fantasy, a lineup that sets a captain, bench or coach, or uses a premium formation, when the
   team's league does not offer that module. Lineups without premium fields are unchanged.
 - `fantasy-leagues` prints a read-only `Premium:` line per league with its enabled modules.
+- The lineup board and the lineup builder offer premium formations only when the league is
+  Premium and its formations module is on, the same rule the API enforces.
 
 ### Frontend
 
