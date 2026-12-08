@@ -1026,7 +1026,9 @@ export function useLineupBoard(options: UseLineupBoardOptions = {}): LineupBoard
         leagueKey,
         teamId: activeTeamId,
         week,
-        body: lineupWriteBody(draft, captainId),
+        body: lineupWriteBody(draft, captainId, {
+          isCaptainAvailable: hasPremiumModule(selected, "captain"),
+        }),
       });
     },
     saveDisabled:

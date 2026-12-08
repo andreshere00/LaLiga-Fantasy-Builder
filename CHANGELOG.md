@@ -19,6 +19,8 @@ entry, not a claim that every optional provider or deployment gate is complete.
 - `fantasy-leagues` prints a read-only `Premium:` line per league with its enabled modules.
 - The lineup board and the lineup builder offer premium formations only when the league is
   Premium and its formations module is on, the same rule the API enforces.
+- Saving a lineup sends the captain only when the league offers the captain module, so a
+  captain read back from Fantasy no longer blocks every save in leagues without it.
 
 ### Frontend
 
