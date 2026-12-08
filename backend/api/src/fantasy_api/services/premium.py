@@ -2,7 +2,7 @@
 
 from __future__ import annotations
 
-from collections.abc import Mapping
+from collections.abc import Callable, Mapping
 
 from fantasy_api.domain.errors import NotFoundError, UpstreamError
 from fantasy_api.domain.premium import PremiumEntitlements, required_lineup_modules
@@ -39,10 +39,13 @@ class PremiumService:
 
         Raises:
             NotFoundError: When the league is not in the caller's league list.
-            UpstreamError: When Fantasy returns an unexpected leagues payload.
+            UpstreamError: When the leagues payload or that league's row has an unexpected
+                shape.
         """
-        leagues = await self._list_leagues(internal_jwt)
-        league = next((row for row in leagues if str(row.id) == league_id), None)
+        league = await self._find_league(
+            internal_jwt,
+            lambda row: _id_text(row.get("id")) == league_id,
+        )
         if league is None:
             raise NotFoundError("caller league was not found")
         return PremiumEntitlements.from_league(league)
@@ -64,14 +67,14 @@ class PremiumService:
 
         Raises:
             UpstreamError: 422 ``premium_feature_unavailable`` when the team's league cannot
-                be resolved or a required module is off; 502 on an unexpected leagues payload.
+                be resolved or a required module is off; 502 when the leagues payload or that
+                league's row has an unexpected shape.
         """
         if not required_lineup_modules(body):
             return
-        leagues = await self._list_leagues(internal_jwt)
-        league = next(
-            (row for row in leagues if row.team and str(row.team.id) == team_id),
-            None,
+        league = await self._find_league(
+            internal_jwt,
+            lambda row: _team_id_text(row) == team_id,
         )
         if league is None:
             raise UpstreamError(
@@ -88,14 +91,40 @@ class PremiumService:
                 category=PREMIUM_UNAVAILABLE,
             )
 
-    async def _list_leagues(self, internal_jwt: str) -> list[FantasyLeague]:
-        """Read and validate the caller's leagues; a row without ``id`` is a shape error."""
+    async def _find_league(
+        self,
+        internal_jwt: str,
+        matches: Callable[[Mapping[str, object]], bool],
+    ) -> FantasyLeague | None:
+        """Return the first caller league whose raw row matches, validating only that row.
+
+        A malformed row for another league must not block this one, so rows are matched
+        on their raw ids first and only the match is validated (failing closed with 502).
+        With no match, a row without ``id`` might have been the target, so that is a 502
+        shape error rather than "not found".
+        """
         raw = await self._leagues.list_leagues(internal_jwt)
         rows = parse_payload(as_object_list, raw)
+        row = next((row for row in rows if matches(row)), None)
+        if row is not None:
+            return parse_payload(FantasyLeague.model_validate, row)
         if any("id" not in row for row in rows):
             raise UpstreamError(
                 "fantasy payload had an unexpected shape",
                 status_code=502,
                 category="fantasy_error",
             )
-        return [parse_payload(FantasyLeague.model_validate, row) for row in rows]
+        return None
+
+
+def _id_text(value: object) -> str | None:
+    """Return an upstream id as text; ``None``, booleans and containers are not ids."""
+    if isinstance(value, bool) or not isinstance(value, str | int):
+        return None
+    return str(value)
+
+
+def _team_id_text(row: Mapping[str, object]) -> str | None:
+    """Return the caller's team id embedded in a raw league row, if any."""
+    team = row.get("team")
+    return _id_text(team.get("id")) if isinstance(team, Mapping) else None

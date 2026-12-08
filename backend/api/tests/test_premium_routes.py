@@ -287,6 +287,27 @@ def test_get_premium_flags_null_or_missing_fail_closed(
     }
 
 
+def test_get_premium_unrelated_malformed_league_still_resolves_target(
+    rsa_pems: tuple[str, str],
+) -> None:
+    # Arrange
+    private_pem, public_pem = rsa_pems
+    token = mint_internal_jwt(private_pem)
+    rows = [
+        {"id": "broken", "premium": True, "config": "broken"},
+        {"premium": True},
+        _league(features={"captain": True}),
+    ]
+
+    with make_client(public_pem, lambda _r: httpx.Response(200, json=rows)) as client:
+        # Act
+        response = _get_premium(client, token)
+
+    # Assert
+    assert response.status_code == 200
+    assert response.json()["modules"]["captain"] is True
+
+
 # ---- Lineup write guard ---- #
 
 LINEUP_PATH = "/api/v1/competition/1/teams/99/lineup"
@@ -410,4 +431,46 @@ def test_put_lineup_leagues_read_failure_blocks_premium_write(
     # Assert
     assert response.status_code == 503
     assert "upstream detail" not in response.text
+    assert calls == [("GET", LEAGUES_PATH)]
+
+
+def test_put_lineup_unrelated_malformed_league_allows_entitled_write(
+    rsa_pems: tuple[str, str],
+) -> None:
+    # Arrange
+    private_pem, public_pem = rsa_pems
+    token = mint_internal_jwt(private_pem)
+    calls: list[tuple[str, str]] = []
+    rows = [
+        {"id": "broken", "premium": True, "config": "broken", "team": {"id": "5"}},
+        _league(features={"captain": True}),
+    ]
+    leagues = httpx.Response(200, json=rows)
+
+    with make_client(public_pem, _guard_handler(leagues, calls)) as client:
+        # Act
+        response = _put_lineup(client, token, _lineup(captain="pt-9"))
+
+    # Assert
+    assert response.status_code == 200
+    assert calls == [("GET", LEAGUES_PATH), ("PUT", LINEUP_PATH)]
+
+
+def test_put_lineup_target_league_malformed_returns_502_without_write(
+    rsa_pems: tuple[str, str],
+) -> None:
+    # Arrange
+    private_pem, public_pem = rsa_pems
+    token = mint_internal_jwt(private_pem)
+    calls: list[tuple[str, str]] = []
+    rows = [{"id": "lg1", "premium": True, "config": "broken", "team": {"id": "99"}}]
+    leagues = httpx.Response(200, json=rows)
+
+    with make_client(public_pem, _guard_handler(leagues, calls)) as client:
+        # Act
+        response = _put_lineup(client, token, _lineup(captain="pt-9"))
+
+    # Assert
+    assert response.status_code == 502
+    assert response.json()["error"] == "fantasy_error"
     assert calls == [("GET", LEAGUES_PATH)]

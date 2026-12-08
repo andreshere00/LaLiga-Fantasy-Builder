@@ -16,6 +16,8 @@ offer or forward a premium module. It never grants a module and never computes o
 Requires `Authorization: Bearer <internal JWT>`. The league must be in the caller's own
 `GET /leagues` list, otherwise **404**. Entitlements are read fresh on every call, because the
 league admin can switch a module off at any time; nothing is cached across callers.
+Only the matched league's row is validated, so a malformed row for another league does not
+block this one; a malformed matched row is **502**.
 
 ## Entitlement rules
 
