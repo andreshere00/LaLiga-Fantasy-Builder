@@ -2720,6 +2720,16 @@
               }
             }
           },
+          "404": {
+            "description": "League is not in the caller's league list.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
           "422": {
             "description": "Validation Error",
             "content": {
@@ -3238,11 +3248,18 @@
             }
           },
           "422": {
-            "description": "Validation Error",
+            "description": "Invalid body, or ``premium_feature_unavailable``.",
             "content": {
               "application/json": {
                 "schema": {
-                  "$ref": "#/components/schemas/HTTPValidationError"
+                  "anyOf": [
+                    {
+                      "$ref": "#/components/schemas/ErrorResponse"
+                    },
+                    {
+                      "$ref": "#/components/schemas/HTTPValidationError"
+                    }
+                  ]
                 }
               }
             }

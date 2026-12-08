@@ -130,6 +130,32 @@ ERROR_RESPONSES: dict[int | str, dict[str, Any]] = {
     },
 }
 
+PREMIUM_ERROR_RESPONSES: dict[int | str, dict[str, Any]] = {
+    **ERROR_RESPONSES,
+    404: {
+        "description": "League is not in the caller's league list.",
+        "model": ErrorResponse,
+    },
+}
+
+# The lineup PUT has two 422 bodies: FastAPI's request validation and the premium guard.
+LINEUP_WRITE_ERROR_RESPONSES: dict[int | str, dict[str, Any]] = {
+    **ERROR_RESPONSES,
+    422: {
+        "description": "Invalid body, or ``premium_feature_unavailable``.",
+        "content": {
+            "application/json": {
+                "schema": {
+                    "anyOf": [
+                        {"$ref": "#/components/schemas/ErrorResponse"},
+                        {"$ref": "#/components/schemas/HTTPValidationError"},
+                    ]
+                }
+            }
+        },
+    },
+}
+
 PLAYER_STATS_ERROR_RESPONSES: dict[int | str, dict[str, Any]] = {
     **ERROR_RESPONSES,
     404: {

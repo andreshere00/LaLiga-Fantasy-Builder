@@ -474,3 +474,21 @@ def test_put_lineup_target_league_malformed_returns_502_without_write(
     assert response.status_code == 502
     assert response.json()["error"] == "fantasy_error"
     assert calls == [("GET", LEAGUES_PATH)]
+
+
+def test_openapi_premium_errors_are_declared(rsa_pems: tuple[str, str]) -> None:
+    # Arrange
+    _private_pem, public_pem = rsa_pems
+
+    with make_client(public_pem, lambda _r: httpx.Response(200, json=[])) as client:
+        # Act
+        paths = client.get("/openapi.json").json()["paths"]
+
+    # Assert
+    assert "404" in paths["/leagues/{league_id}/premium"]["get"]["responses"]
+    lineup_422 = paths["/teams/{team_id}/lineup"]["put"]["responses"]["422"]
+    refs = lineup_422["content"]["application/json"]["schema"]["anyOf"]
+    assert {ref["$ref"].rsplit("/", 1)[-1] for ref in refs} == {
+        "ErrorResponse",
+        "HTTPValidationError",
+    }

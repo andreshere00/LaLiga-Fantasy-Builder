@@ -6,7 +6,7 @@ from fastapi import APIRouter, Header, Path
 
 from fantasy_api.api.deps import get_container, get_current_user
 from fantasy_api.api.payload import as_model
-from fantasy_api.openapi import ERROR_RESPONSES
+from fantasy_api.openapi import ERROR_RESPONSES, LINEUP_WRITE_ERROR_RESPONSES
 from fantasy_api.schemas.teams import LineupWrite, TeamLineup, TeamMoney
 
 router = APIRouter(tags=["teams"])
@@ -108,7 +108,7 @@ async def get_lineup_by_week(
     "/teams/{team_id}/lineup",
     response_model=TeamLineup,
     response_model_exclude_none=True,
-    responses=ERROR_RESPONSES,
+    responses=LINEUP_WRITE_ERROR_RESPONSES,
     summary="Replace the current team lineup",
 )
 async def put_lineup(

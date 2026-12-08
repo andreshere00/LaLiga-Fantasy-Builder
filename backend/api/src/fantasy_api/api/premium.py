@@ -8,7 +8,7 @@ from fastapi import APIRouter, Header, Path
 
 from fantasy_api.api.deps import get_container, get_current_user
 from fantasy_api.domain.premium import PremiumEntitlements, PremiumModule
-from fantasy_api.openapi import ERROR_RESPONSES
+from fantasy_api.openapi import PREMIUM_ERROR_RESPONSES
 from fantasy_api.schemas.premium import (
     PremiumEntitlementsResponse,
     PremiumIdealTerms,
@@ -22,7 +22,7 @@ router = APIRouter(tags=["premium"])
 @router.get(
     "/leagues/{league_id}/premium",
     response_model=PremiumEntitlementsResponse,
-    responses=ERROR_RESPONSES,
+    responses=PREMIUM_ERROR_RESPONSES,
     summary="Get premium entitlements for a league",
 )
 async def get_premium(
