@@ -186,6 +186,21 @@ def test_missing_for_lineup_standard_league_lists_every_used_module() -> None:
 # ---- Edge cases ---- #
 
 
+@pytest.mark.parametrize("value", [1, "1", "true", "yes", "on"])
+def test_from_league_truthy_non_boolean_flags_enable_nothing(value: object) -> None:
+    # Arrange
+    league_flag = _league(premium=value, features=ALL_FLAGS_ON)
+    module_flag = _league(features={"captain": value})
+
+    # Act
+    from_league_flag = PremiumEntitlements.from_league(league_flag)
+    from_module_flag = PremiumEntitlements.from_league(module_flag)
+
+    # Assert
+    assert from_league_flag.is_premium is False
+    assert from_module_flag.has(PremiumModule.CAPTAIN) is False
+
+
 def test_from_league_premium_without_config_enables_nothing() -> None:
     # Arrange
     league = FantasyLeague.model_validate({"id": "lg1", "premium": True})

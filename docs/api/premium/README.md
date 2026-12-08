@@ -22,7 +22,8 @@ block this one; a malformed matched row is **502**.
 ## Entitlement rules
 
 A module is available only when `league.premium` is `true` **and**
-`config.premiumFeatures.<module>` is `true`. A missing or `null` value means "not available".
+`config.premiumFeatures.<module>` is `true`. A missing, `null` or non-boolean value (`1`,
+`"yes"`) means "not available"; `GET /leagues` reports a non-boolean flag as `null`.
 Unknown upstream flags are ignored.
 
 | Module | Upstream flag | Effect in this API |
