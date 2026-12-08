@@ -6,6 +6,14 @@ entry, not a claim that every optional provider or deployment gate is complete.
 
 ## [Unreleased]
 
+### Premium
+
+- New `GET /leagues/{league_id}/premium` returns which LaLiga Fantasy Premium modules the caller
+  may use in one of their leagues (formations, captain, bench, coach, loans, Ideal XI), the
+  formations they may field, and the loan and Ideal XI settings Fantasy reports. A module counts
+  as available only when the league is Premium and its flag is `true`; anything missing is off.
+  Entitlements are read fresh on every call, since the league admin can switch modules at any time.
+
 ### Frontend
 
 - Market and Players show one **Filters** button on phones and tablets instead of a wrapped row of column

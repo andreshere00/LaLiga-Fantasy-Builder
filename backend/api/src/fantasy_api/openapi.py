@@ -61,6 +61,13 @@ OPENAPI_TAGS: list[dict[str, str]] = [
         ),
     },
     {
+        "name": "premium",
+        "description": (
+            "Premium league entitlements resolved from the caller's leagues, failing closed. "
+            "Read fresh on every call; Fantasy enforces the rules."
+        ),
+    },
+    {
         "name": "lineup-builder",
         "description": "Read-only lineup recommendations and conditional market-value projections.",
     },

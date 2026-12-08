@@ -1847,6 +1847,38 @@ Each item:
 | `marketValue` | integer | no |  |  |
 
 
+## Tag: `premium`
+
+Premium league entitlements resolved from the caller's leagues, failing closed. Read fresh on every call; Fantasy enforces the rules.
+
+### `GET` `/leagues/{league_id}/premium`
+
+Get premium entitlements for a league
+
+**Security:** HTTP Bearer (internal JWT)
+
+#### Inputs
+
+| Source | Name | Type | Required | Constraints | Description |
+|--------|------|------|----------|-------------|-------------|
+| path | `league_id` | string | yes |  | Fantasy league identifier. |
+
+#### Outputs
+
+**HTTP 200:** `PremiumEntitlementsResponse`
+
+| Field | Type | Required | Constraints | Description |
+|-------|------|----------|-------------|-------------|
+| `league_id` | string | yes |  |  |
+| `premium` | boolean | yes |  |  |
+| `modules` | PremiumModuleFlags | yes |  | Whether each premium module is available; ``False`` also covers unknown upstream. |
+| `formations` | array[string] | yes |  |  |
+| `loan` | PremiumLoanTerms | no |  | Loan settings as Fantasy reports them; ``None`` means upstream omitted the value. |
+| `ideal` | PremiumIdealTerms | no |  | Ideal XI settings as Fantasy reports them. |
+
+Full nested fields: [`PremiumEntitlementsResponse`](#premiumentitlementsresponse).
+
+
 ## Tag: `scouting`
 
 User-owned favorites, per-league watches and persistent alerts.
@@ -3344,6 +3376,17 @@ Type: `string`
 | `loan` | LoanPremiumConfig | no |  | Loan premium configuration. |
 | `ideal` | IdealPremiumConfig | no |  | Ideal lineup premium configuration. |
 
+### `PremiumEntitlementsResponse`
+
+| Field | Type | Required | Constraints | Description |
+|-------|------|----------|-------------|-------------|
+| `league_id` | string | yes |  |  |
+| `premium` | boolean | yes |  |  |
+| `modules` | PremiumModuleFlags | yes |  | Whether each premium module is available; ``False`` also covers unknown upstream. |
+| `formations` | array[string] | yes |  |  |
+| `loan` | PremiumLoanTerms | no |  | Loan settings as Fantasy reports them; ``None`` means upstream omitted the value. |
+| `ideal` | PremiumIdealTerms | no |  | Ideal XI settings as Fantasy reports them. |
+
 ### `PremiumFeatures`
 
 | Field | Type | Required | Constraints | Description |
@@ -3354,6 +3397,32 @@ Type: `string`
 | `loan` | boolean | no |  |  |
 | `ideal` | boolean | no |  |  |
 | `coach` | boolean | no |  |  |
+
+### `PremiumIdealTerms`
+
+| Field | Type | Required | Constraints | Description |
+|-------|------|----------|-------------|-------------|
+| `reward` | integer | no |  |  |
+
+### `PremiumLoanTerms`
+
+| Field | Type | Required | Constraints | Description |
+|-------|------|----------|-------------|-------------|
+| `duration` | integer | no |  |  |
+| `max_loans` | integer | no |  |  |
+| `min_percentage` | number | no |  |  |
+| `enable_conclude` | boolean | no |  |  |
+
+### `PremiumModuleFlags`
+
+| Field | Type | Required | Constraints | Description |
+|-------|------|----------|-------------|-------------|
+| `formations` | boolean | yes |  |  |
+| `captain` | boolean | yes |  |  |
+| `bench` | boolean | yes |  |  |
+| `coach` | boolean | yes |  |  |
+| `loan` | boolean | yes |  |  |
+| `ideal` | boolean | yes |  |  |
 
 ### `PrizeInformation`
 

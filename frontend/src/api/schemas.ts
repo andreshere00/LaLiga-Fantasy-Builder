@@ -223,6 +223,28 @@ export const fantasyLeagueSchema = readObject({
 });
 export const leaguesResponseSchema = responseSchema(z.array(fantasyLeagueSchema));
 
+/** Per-league premium entitlements; every module is false unless Fantasy reports it on. */
+export const premiumEntitlementsSchema = responseSchema(readObject({
+  leagueId: z.string(),
+  premium: z.boolean(),
+  modules: readObject({
+    formations: z.boolean(),
+    captain: z.boolean(),
+    bench: z.boolean(),
+    coach: z.boolean(),
+    loan: z.boolean(),
+    ideal: z.boolean(),
+  }),
+  formations: stringList,
+  loan: readObject({
+    duration: nullableNumber.optional(),
+    maxLoans: nullableNumber.optional(),
+    minPercentage: nullableNumber.optional(),
+    enableConclude: z.boolean().nullable().optional(),
+  }).nullable().optional(),
+  ideal: readObject({ reward: nullableNumber.optional() }).nullable().optional(),
+}));
+
 const managerSchema = readObject({
   id: nullableId.optional(),
   managerName: nullableString.optional(),
@@ -861,6 +883,7 @@ export type LeaguesProbeResponseDto = z.infer<typeof leaguesProbeResponseSchema>
 export type ErrorResponseDto = z.infer<typeof errorResponseSchema>;
 export type HealthResponseDto = z.infer<typeof healthResponseSchema>;
 export type FantasyLeagueDto = z.infer<typeof fantasyLeagueSchema>;
+export type PremiumEntitlementsDto = z.infer<typeof premiumEntitlementsSchema>;
 export type ManagerDto = z.infer<typeof managerSchema>;
 export type StandingRowDto = z.infer<typeof standingRowSchema>;
 export type ActivityItemDto = z.infer<typeof activityItemSchema>;
@@ -1193,6 +1216,7 @@ export type ApiResponseDto =
   | ClubDossierDto
   | ClubRosterStatsDto
   | z.infer<typeof leaguesResponseSchema>
+  | PremiumEntitlementsDto
   | z.infer<typeof standingResponseSchema>
   | z.infer<typeof activityResponseSchema>
   | z.infer<typeof leagueTeamsResponseSchema>
@@ -1251,6 +1275,7 @@ const endpointContracts: Array<{
   { method: "POST", path: /^\/api\/lineup-builder\/leagues\/[^/]+\/build\/stream$/, response: lineupBuildStreamEventSchema, request: lineupBuildRequestSchema },
   { method: "GET", path: /^\/api\/competitions\/\d+\/standings$/, response: competitionStandingsSchema, query: standingsQuerySchema },
   { method: "GET", path: /^\/api\/leagues$/, response: leaguesResponseSchema },
+  { method: "GET", path: /^\/api\/leagues\/[^/]+\/premium$/, response: premiumEntitlementsSchema },
   { method: "GET", path: /^\/api\/leagues\/[^/]+\/standing$/, response: standingResponseSchema },
   { method: "GET", path: /^\/api\/leagues\/[^/]+\/standing\/\d+$/, response: standingResponseSchema },
   { method: "GET", path: /^\/api\/leagues\/[^/]+\/activity\/\d+$/, response: activityResponseSchema },

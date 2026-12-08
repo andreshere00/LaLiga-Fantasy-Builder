@@ -21,6 +21,7 @@ from fantasy_api.api import (
     me,
     player_stats,
     players,
+    premium,
     scouting,
     standings,
     teams,
@@ -97,6 +98,7 @@ def create_app(
     app.include_router(auto_market.router)
     app.include_router(me.router)
     app.include_router(leagues.router)
+    app.include_router(premium.router)
     app.include_router(lineup_builder.router)
     app.include_router(teams.router)
     app.include_router(calendar.router)
