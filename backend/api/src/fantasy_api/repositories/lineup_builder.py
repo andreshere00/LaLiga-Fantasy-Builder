@@ -13,6 +13,7 @@ from fantasy_api.domain.lineup_builder.bidding import HistoryPoint, horizon_valu
 from fantasy_api.domain.lineup_builder.progress import ProgressCallback
 from fantasy_api.domain.lineup_builder.scoring import PlayerEvidence, score_player
 from fantasy_api.domain.lineup_builder.target import instant, resolve_target
+from fantasy_api.domain.premium import PremiumEntitlements
 from fantasy_api.repositories.lineup_builder_sources import (
     CandidateSourceContext,
     LineupBuilderSourceLoader,
@@ -21,8 +22,6 @@ from fantasy_api.repositories.lineup_builder_utils import _identity, _model, _mo
 from fantasy_api.schemas.calendar import CurrentWeek, Fixture
 from fantasy_api.schemas.leagues import FantasyLeague, PlayerMaster, SquadPlayer, TeamDetail
 from fantasy_api.schemas.lineup_builder import (
-    FREE_FORMATIONS,
-    PREMIUM_FORMATIONS,
     BidSuggestion,
     BuilderDiagnostic,
     BuildPreferences,
@@ -190,13 +189,7 @@ class LineupBuilderRepository:
         if league is None or league.team is None or league.team.id is None:
             raise NotFoundError("caller league was not found")
         team_id = str(league.team.id)
-        formations = list(FREE_FORMATIONS)
-        if (
-            league.config
-            and league.config.premium_features
-            and league.config.premium_features.formations is True
-        ):
-            formations += list(PREMIUM_FORMATIONS)
+        formations = list(PremiumEntitlements.from_league(league).formations())
         if set(preferences.formations) - set(formations):
             raise UpstreamError(
                 "formation requires verified entitlement",

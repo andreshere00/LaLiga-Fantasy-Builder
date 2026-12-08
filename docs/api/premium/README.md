@@ -25,7 +25,7 @@ Unknown upstream flags are ignored.
 
 | Module | Upstream flag | Effect in this API |
 |--------|---------------|--------------------|
-| `formations` | `premiumFeatures.formations` | Adds `5,2,3`, `4,6,0`, `4,2,4`, `3,6,1`, `3,3,4` to `formations` |
+| `formations` | `premiumFeatures.formations` | Adds `5,2,3`, `4,6,0`, `4,2,4`, `3,6,1`, `3,3,4` to `formations` and to the lineup builder |
 | `captain` | `premiumFeatures.captain` | Reported in `modules` |
 | `bench` | `premiumFeatures.bench` | Reported in `modules` |
 | `coach` | `premiumFeatures.coach` | Reported in `modules` |
