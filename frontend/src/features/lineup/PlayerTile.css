@@ -283,6 +283,11 @@
 .player-starter-probability[data-tone="low"] { background:var(--fb-failure); border-color:var(--fb-failure); }
 .player-starter-probability[data-tone="mid"] { background:var(--fb-warning); border-color:var(--fb-warning); }
 .player-starter-probability[data-tone="high"] { background:var(--fb-success); border-color:var(--fb-success); }
+/* Squad tiles shrink to the pitch tile size (about 57px at 320px): a tighter chip and a 16px form badge keep "100%" clear of the form badge. */
+@media (max-width:374px) {
+  .squad-grid .player-starter-probability { padding:1px 2px; font-size:10px; letter-spacing:-.02em; }
+  .squad-grid .player-form-badge { width:16px; }
+}
 .player-tile.is-position-needed.is-captain .player-name {
   border-top-color:var(--fb-ink-on-status);
 }
