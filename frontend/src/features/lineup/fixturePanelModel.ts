@@ -124,6 +124,16 @@ function conciseFixtureCountdown(targetMs: number, nowMs: number): string {
   return kept.join(" ") || "0 minutes";
 }
 
+/** Compact countdown such as ``1d 22h 36m`` or ``45m``; zero units are omitted. */
+export function compactCountdown(targetMs: number, nowMs: number): string {
+  const minutes = Math.max(0, Math.floor((targetMs - nowMs) / 60_000));
+  const parts: [number, string][] = [
+    [Math.floor(minutes / 1_440), "d"], [Math.floor((minutes % 1_440) / 60), "h"], [minutes % 60, "m"],
+  ];
+  const kept = parts.filter(([count]) => count > 0).map(([count, unit]) => `${count}${unit}`);
+  return kept.join(" ") || t("<1m");
+}
+
 /** Competition round selection is independent of the lineup editing week. */
 export function selectFixtureRound(
   current: CurrentWeekDto | undefined,

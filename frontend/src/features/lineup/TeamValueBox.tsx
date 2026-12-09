@@ -2,6 +2,7 @@ import { t, useTranslation } from "../../i18n";
 import { Help } from "../../components/ui/Help";
 
 import { formatTeamValue } from "../../api/format";
+import moneyIconUrl from "../../assets/button_money.svg";
 import {
   formatMarketValueStat,
   formatMarketValueWithChange,
@@ -54,9 +55,13 @@ export function TeamValueBox({
               {t("Last 30 days team value:")}{" "}
               {lookbackLine(evolution.thirtyDaysAgo, evolution.today, historyLoading)}
             </span>
-      </> : null} tapToOpen trigger={<span className="value-box-tooltip-wrap"
-        tabIndex={evolution ? 0 : undefined}
+      </> : t("Team value")} tapToOpen trigger={<span className="value-box-tooltip-wrap"
+        tabIndex={0}
         onPointerEnter={requestHistory} onFocus={requestHistory} />}>
+        {/* The money glyph replaces the visible "Team value" caption; the name stays for
+            assistive tech, and the tooltip spells out the evolution. */}
+        <img className="value-box-icon" src={moneyIconUrl} alt="" aria-hidden="true" />
+        <span className="visually-hidden">{t("Team value")}{" "}</span>
         <span className="value-box-text">{display}</span>
       </Help>
     </div>

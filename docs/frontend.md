@@ -482,6 +482,14 @@ scores, or lineup editing. A forecast already received before kickoff may
 remain during play as **Saved kickoff forecast**, with its original timestamp;
 it is not observed current weather. Finished matches omit weather.
 
+The heading shows the next match as a small card (both crests and names, or the number of
+matches when several kick off together) with a compact countdown such as `4d 4h`; the full
+sentence stays for screen readers. When every open match would show the same forecast note
+(for example, weather disabled), the footer says it once instead of on each card. "Last
+updated" times in the fixture footer and the standings header use one quiet clock stamp
+(`UpdatedStamp`): the time today, or the short date and time otherwise, with the full sentence
+as its tooltip. The standings header shows the season as a chip (its tooltip says completed
+matches) and the **Last 5** heading explains the result chips in its tooltip.
 The [product gallery above](#product-captures) includes the fixture panel.
 See the [calendar API guide](api/calendar/README.md) for provider behavior.
 
@@ -797,6 +805,13 @@ Save, which must be used explicitly to replace the saved lineup. When the draft 
 edits, either action first asks **Discard unsaved changes?**, starting on **Keep editing**.
 
 Code: `frontend/src/features/lineup/`.
+
+The controls bar keeps one size for its labels: matchweek, score, formation, **Build lineup**,
+**Save** and the team value read at the shared lineup size, with the mixed-case labels 2px
+larger so they match the uppercase Save label. Team value names itself with the € glyph (its
+caption is visually hidden). The section menu lists the board, ranking, fixtures and standings.
+On stacked layouts the squad panel shows 4 × 4 players a page, each card exactly as wide as a
+pitch card (a fifth of the panel, `20cqw` like the pitch); wide layouts keep 2 × 4.
 
 - **Lineup builder** requests up to seven recommendations total. The filters
   **Only current squad** and **Squad with external players** narrow that same list.

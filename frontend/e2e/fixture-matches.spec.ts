@@ -78,12 +78,15 @@ for (const theme of ["light", "dark"]) {
       const viewport = panel.getByRole("region", { name: "Fixture matches", exact: true });
       await expect(panel.getByText("Forecast 0°C · Clear")).toBeVisible();
       const countdown = panel.locator(".fixture-next-kickoff");
-      await expect(countdown).toHaveText("Next kickoff in 1 day 1 hour");
+      // Sentence for assistive tech; the visible card shows the countdown as a compact figure.
+      await expect(countdown.locator(".visually-hidden")).toHaveText("Next kickoff in 1 day 1 hour");
+      await expect(countdown.locator(".fixture-next-countdown")).toHaveText("1d 1h");
       const ink = theme === "light" ? "rgb(53, 53, 61)" : "rgb(229, 229, 229)";
       await expect(countdown).toHaveCSS("color", ink);
       await expect(panel.getByText(/^Starts in /)).toHaveCount(0);
       await expect(panel.getByText("Rain 0% · Wind 0 km/h")).toBeHidden();
-      await expect(panel.getByRole("listitem")).toHaveCount(10);
+      // Matches are grouped under day list items, so count the match cards themselves.
+      await expect(panel.locator("li.fixture-match")).toHaveCount(10);
       const badgeImages = panel.locator(".fixture-match-crest > img");
       await expect(badgeImages).toHaveCount(20);
       await expect.poll(() => badgeImages.evaluateAll((images) => images.every((image) =>
@@ -177,7 +180,10 @@ test("weather failure and unknown match states do not block the lineup or falsel
   api.weatherFailure(true);
   await page.goto("/");
   const panel = page.locator(".fixture-matches-panel");
-  await expect(panel.getByText("Forecast unavailable", { exact: true })).toHaveCount(10);
+  // Every card would repeat the same note, so the panel footer says it once instead.
+  await expect(panel.getByText("Forecast unavailable", { exact: true })).toHaveCount(1);
+  await expect(panel.locator(".fixture-panel-footer")).toContainText("Forecast unavailable");
+  await expect(panel.locator(".fixture-match-weather.is-placeholder")).toHaveCount(0);
   await expect(page.getByRole("button", { name: "Lineup builder", exact: true })).toBeVisible();
   api.phase("active"); api.postpone();
   await page.clock.setFixedTime(new Date("2026-10-13T15:00:00Z"));

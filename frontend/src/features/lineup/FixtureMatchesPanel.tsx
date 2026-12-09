@@ -1,12 +1,13 @@
 import { durationLabel, numberFormatter, dateFormatter } from "../../i18n/format";
 import { ClubLink } from "../../components/links/EntityLinks";
 import { t, useTranslation, useLanguage } from "../../i18n";
-import { useEffect, useId, useRef, useState, type CSSProperties, type ReactElement } from "react";
+import { Fragment, useEffect, useId, useRef, useState, type CSSProperties, type ReactElement } from "react";
 import type { FixtureWeatherDto } from "../../api/schemas";
 import { useAuth } from "../../auth/AuthProvider";
 import { Badge } from "../../components/ui/Badge";
 import { Button } from "../../components/ui/Button";
 import { Card, CardContent, CardHeader, CardTitle } from "../../components/ui/Card";
+import { Help } from "../../components/ui/Help";
 import { PulseRing } from "../../components/ui/PulseRing";
 import { ScrollArea } from "../../components/ui/ScrollArea";
 import { WEATHER_CONDITIONS, weatherIcon, weatherReason } from "../../components/weather";
@@ -15,9 +16,10 @@ import { windKmhFromMs } from "../players/playerDetailFormat";
 import { BadgeImage } from "../../components/BadgeImage";
 import { clubMediaFromFixture } from "../../api/clubMedia";
 import {
-  FIXTURE_TIME_ZONE, nextKickoff, weatherMatchesFixture, type PanelMatch,
+  FIXTURE_TIME_ZONE, compactCountdown, nextKickoff, weatherMatchesFixture, type PanelMatch,
 } from "./fixturePanelModel";
 import { useFixturePanel } from "./useFixturePanel";
+import { UpdatedStamp } from "./UpdatedStamp";
 import "./FixtureMatchesPanel.css";
 
 const dayFormat = dateFormatter({ timeZone: FIXTURE_TIME_ZONE, weekday: "short", day: "numeric", month: "short" });
@@ -25,8 +27,20 @@ const dayHeadingFormat = dateFormatter({ timeZone: FIXTURE_TIME_ZONE, weekday: "
 const timeFormat = dateFormatter({ timeZone: FIXTURE_TIME_ZONE, hour: "2-digit", minute: "2-digit", hourCycle: "h23" });
 const updatedFormat = dateFormatter({ timeZone: FIXTURE_TIME_ZONE, day: "numeric", month: "short", hour: "2-digit", minute: "2-digit", timeZoneName: "short" });
 
-function MatchForecast({ match, row, loading, failed, now }: {
-  match: PanelMatch; row: FixtureWeatherDto | undefined; loading: boolean; failed: boolean; now: number;
+type ForecastArgs = { match: PanelMatch; row: FixtureWeatherDto | undefined; loading: boolean; failed: boolean; now: number };
+
+/** Message a card shows instead of a forecast, or null when it shows a forecast or nothing. */
+function forecastPlaceholder({ match, row, loading, failed, now }: ForecastArgs): string | null {
+  if (match.status === "finished" || row?.weather.snapshot) return null;
+  if (row?.weather.reason === "beyond_forecast_horizon") return null;
+  const past = match.kickoffMs != null && match.kickoffMs <= now;
+  return loading && !row ? "Loading forecast…" : past ? "Kickoff forecast unavailable"
+    : failed && !row ? "Forecast unavailable" : weatherReason(row?.weather.reason);
+}
+
+function MatchForecast({ match, row, loading, failed, now, sharedNote }: ForecastArgs & {
+  /** The panel already shows this card's placeholder once for every match. */
+  sharedNote: boolean;
 }) {
   useTranslation();
   if (match.status === "finished") return null;
@@ -37,11 +51,11 @@ function MatchForecast({ match, row, loading, failed, now }: {
   const wind = windKmhFromMs(snapshot?.windSpeedMs);
   const probability = snapshot?.precipitationProbability;
   const rain = probability != null && probability >= 0 && probability <= 1 ? Math.round(probability * 100) : null;
-  const message = loading && !row ? "Loading forecast…" : row?.weather.reason === "beyond_forecast_horizon"
-    ? "Forecast closer to kickoff" : past && !snapshot ? "Kickoff forecast unavailable"
-      : failed && !row ? "Forecast unavailable" : weatherReason(row?.weather.reason);
-  if (!snapshot) return row?.weather.reason === "beyond_forecast_horizon" ? null
-    : <div className="fixture-match-weather is-placeholder"><p className="fixture-weather-meta">{t(message)}</p></div>;
+  if (!snapshot) {
+    const message = forecastPlaceholder({ match, row, loading, failed, now });
+    return message == null || sharedNote ? null
+      : <div className="fixture-match-weather is-placeholder"><p className="fixture-weather-meta">{t(message)}</p></div>;
+  }
   return (
     <details className="fixture-match-weather">
       <summary className="fixture-weather-summary">
@@ -62,9 +76,9 @@ function MatchForecast({ match, row, loading, failed, now }: {
   );
 }
 
-function FixtureMatch({ match, forecast, weatherLoading, weatherFailed, now, isNext }: {
+function FixtureMatch({ match, forecast, weatherLoading, weatherFailed, now, isNext, sharedNote }: {
   match: PanelMatch; isNext: boolean; forecast: FixtureWeatherDto | undefined; weatherLoading: boolean; weatherFailed: boolean;
-  now: number;
+  now: number; sharedNote: boolean;
 }) {
   useTranslation();
   const status = match.status === "finished" ? "Finished" : match.status === "unconfirmed"
@@ -85,7 +99,8 @@ function FixtureMatch({ match, forecast, weatherLoading, weatherFailed, now, isN
           </span>
         </div>
       ))}
-      <MatchForecast match={match} row={forecast} loading={weatherLoading} failed={weatherFailed} now={now} />
+      <MatchForecast match={match} row={forecast} loading={weatherLoading} failed={weatherFailed} now={now}
+        sharedNote={sharedNote} />
     </li>
   );
 }
@@ -128,6 +143,16 @@ function FixtureMatchesPanelContent() {
   const nextKickoffText = upcoming == null ? null
     : upcoming.pairing ? t("Next: {{0}} in {{1}}", { 0: upcoming.pairing, 1: durationLabel(Math.floor((upcoming.kickoffMs - panel.now) / 60_000), true) })
       : t("Next kickoff in {{0}}", { 0: durationLabel(Math.floor((upcoming.kickoffMs - panel.now) / 60_000), true) });
+  const nextMatch = upcoming?.matchKeys.length === 1
+    ? matches.find((match) => match.key === upcoming.matchKeys[0]) ?? null : null;
+  // When every open match would print the same forecast placeholder ("Weather forecast
+  // disabled"), say it once in the footer instead of on each card.
+  const placeholders = matches.filter((match) => match.status !== "finished").map((match) => forecastPlaceholder({
+    match, row: weatherRows.find((row) => weatherMatchesFixture(row, match)),
+    loading: panel.weather.isFetching, failed: panel.weather.isError, now: panel.now,
+  }));
+  const sharedForecastNote = placeholders.length > 1 && placeholders.every((note) => note != null && note === placeholders[0])
+    ? placeholders[0] : null;
   const reportedScores = JSON.stringify(matches.map((match) => ({
     key: match.key, text: `${match.home.name} ${match.homeScore ?? "—"}, ${match.away.name} ${match.awayScore ?? "—"}`,
   })));
@@ -143,7 +168,7 @@ function FixtureMatchesPanelContent() {
     lastAnnounced.current = { week, label, language, scores };
   }, [week, label, language, reportedScores]);
   return (
-    <Card className="fixture-matches-panel" role="region" aria-labelledby={heading}>
+    <Card id="lineup-fixtures" className="fixture-matches-panel" role="region" aria-labelledby={heading}>
       <CardHeader>
         <div className="fixture-panel-heading">
           <div>
@@ -153,7 +178,26 @@ function FixtureMatchesPanelContent() {
             <p className="fixture-panel-meta">
               {mode === "active" ? t("{{0}} of 10 matches finished", { 0: matches.filter((match) => match.status === "finished").length }) : t("{{0}} matches", { 0: matches.length })} · {FIXTURE_TIME_ZONE}
             </p>
-            {nextKickoffText ? <p className="fixture-next-kickoff">{nextKickoffText}</p> : null}
+            {upcoming && nextKickoffText ? (
+              <p className="fixture-next-kickoff">
+                <span className="visually-hidden">{nextKickoffText}</span>
+                <span className="fixture-next-card" aria-hidden="true">
+                  <span className="fixture-next-label">{t(nextMatch ? "Next match" : "Next kickoff")}</span>
+                  <span className="fixture-next-pairing">
+                    {nextMatch ? (["home", "away"] as const).map((side, index) => (
+                      <Fragment key={side}>
+                        {index === 1 ? <span className="fixture-next-vs">{t("vs")}</span> : null}
+                        <span className="fixture-next-club">
+                          <span className="fixture-next-crest"><BadgeImage media={clubMediaFromFixture(nextMatch[side])} fallback="—" /></span>
+                          <span className="fixture-next-club-name">{nextMatch[side].name}</span>
+                        </span>
+                      </Fragment>
+                    )) : t("{{0}} matches", { 0: upcoming.matchKeys.length })}
+                  </span>
+                  <span className="fixture-next-countdown">{compactCountdown(upcoming.kickoffMs, panel.now)}</span>
+                </span>
+              </p>
+            ) : null}
           </div>
           <nav className="fixture-week-pagination" aria-label={t("Fixture navigation")}>
             <Button variant="outline" shape="square" size="icon" aria-label={t("Previous matchweek")}
@@ -189,7 +233,8 @@ function FixtureMatchesPanelContent() {
               const item = <FixtureMatch key={match.key} match={match} now={panel.now}
                 isNext={upcoming?.matchKeys.includes(match.key) ?? false}
                 forecast={weatherRows.find((row) => weatherMatchesFixture(row, match))}
-                weatherLoading={panel.weather.isFetching} weatherFailed={panel.weather.isError} />;
+                weatherLoading={panel.weather.isFetching} weatherFailed={panel.weather.isError}
+                sharedNote={sharedForecastNote != null} />;
               const last = days[days.length - 1];
               if (last?.day === day) last.items.push(item);
               else days.push({ day, items: [item] });
@@ -205,8 +250,19 @@ function FixtureMatchesPanelContent() {
           <p className="fixture-panel-empty">{mode === "unavailable" ? t("Fixture status unavailable.") : t("No matches available for this fixture.")}</p> : null}
       </CardContent>
       <div className="fixture-panel-footer">
-        <span>{panel.updatedAt > 0 ? <>{t("Matches retrieved ")}<time dateTime={new Date(panel.updatedAt).toISOString()}>{updatedFormat.format(panel.updatedAt)}</time></> : t("Results refresh every 30 seconds")}</span>
-        <span>{t("Forecasts: ")}<a href="https://openweathermap.org/" target="_blank" rel="noreferrer">{t("OpenWeather")}</a> {t(" · Kickoff forecast")}</span>
+        {panel.updatedAt > 0
+          ? <UpdatedStamp value={panel.updatedAt} label={t("Matches retrieved ")} timeZone={FIXTURE_TIME_ZONE} />
+          : <span>{t("Results refresh every 30 seconds")}</span>}
+        <span className="fixture-footer-forecast">
+          <span className="fixture-weather-icon" aria-hidden="true"
+            style={{ "--weather-icon": `url("${weatherIcon("few_clouds")}")` } as CSSProperties} />
+          {sharedForecastNote ? t(sharedForecastNote) : <>
+            <span className="visually-hidden">{t("Forecasts: ")}</span>
+            <Help content={t("Kickoff forecast")} trigger={<a href="https://openweathermap.org/" target="_blank" rel="noreferrer" />}>
+              {t("OpenWeather")}
+            </Help>
+          </>}
+        </span>
       </div>
       <p className="fixture-panel-sr-only" aria-live="polite" aria-atomic="true">{announcement}</p>
     </Card>

@@ -12,7 +12,9 @@ for (const theme of ["light", "dark"]) {
       await expect(toolbar.getByRole("button", { name: "Lineup builder" })).toBeVisible();
       await page.evaluate(() => document.fonts.ready);
       await expect(toolbar.locator("h1")).toHaveCSS("text-align", "center");
-      for (const block of await toolbar.locator(".control-block").all()) {
+      // Builder, Save and Team value name themselves (text or icon), so only captioned blocks
+      // are checked for a centred caption.
+      for (const block of await toolbar.locator(".control-block:has(.field-label)").all()) {
         const label = block.locator(".field-label");
         await expect(label).toHaveCSS("text-align", "center");
         const labelBox = (await label.boundingBox())!;
@@ -29,6 +31,15 @@ for (const theme of ["light", "dark"]) {
           return Math.abs((left + right) / 2 - (bounds.left + bounds.right) / 2);
         });
         expect(offset).toBeLessThan(2);
+      }
+      // Team value has no visible caption; it keeps the button height and bottom edge.
+      await expect(toolbar.locator(".team-value .field-label")).toHaveCount(0);
+      await expect(toolbar.getByText("Team value", { exact: true })).toHaveClass(/visually-hidden/);
+      const valueBox = (await toolbar.locator(".value-box").boundingBox())!;
+      const saveBox = (await toolbar.locator(".save-lineup-shell").boundingBox())!;
+      expect(Math.abs(valueBox.height - saveBox.height)).toBeLessThan(2);
+      if (Math.abs(valueBox.y - saveBox.y) < saveBox.height) {
+        expect(Math.abs(valueBox.y + valueBox.height - saveBox.y - saveBox.height)).toBeLessThan(2);
       }
       const bounds = (await toolbar.boundingBox())!;
       expect(bounds.x).toBeGreaterThanOrEqual(0);

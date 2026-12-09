@@ -14,8 +14,8 @@ export function squadCountLabel(
 
 /** Players visible on one squad panel page (2×4 grid). */
 export const SQUAD_PAGE_SIZE = 8;
-/** Narrow layout shows three columns, so a page is 3×3 and never leaves a gap in the last row. */
-export const SQUAD_PAGE_SIZE_NARROW = 9;
+/** Narrow layout shows four pitch-sized columns, so a page is 4×4 and never leaves a gap in the last row. */
+export const SQUAD_PAGE_SIZE_NARROW = 16;
 /** Mirrors the stacked-layout media query in `LineupPage.css`. */
 const NARROW_QUERY = "(max-width: 1099px), (max-aspect-ratio: 4/3)";
 

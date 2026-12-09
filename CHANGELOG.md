@@ -12,6 +12,10 @@ entry, not a claim that every optional provider or deployment gate is complete.
   instead of a sticky tab bar, which frees a row on every screen. The menu fades in, marks the
   section being read, and phones keep the header on one row.
 - Hover, press and focus colour changes now ease in across the app instead of switching instantly.
+- Lineup: the controls bar labels share one size, the squad panel on phones and tablets shows 16
+  pitch-sized cards a page (was 9 larger ones), the fixtures heading shows the next match as a
+  crest card with a short countdown, a forecast note shared by every match is said once, and
+  update times use one quiet clock stamp.
 
 ## [0.7.13] - 2026-12-09
 

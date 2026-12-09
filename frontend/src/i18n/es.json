@@ -1812,6 +1812,9 @@
   "Show all competitions": "Ver todas las competiciones",
   "Previous matches": "Partidos anteriores",
   "Next match": "Próximo partido",
+  "Next kickoff": "Próximo inicio",
+  "Kickoff forecast": "Pronóstico al inicio",
+  "Latest on the right": "Más reciente a la derecha",
   "Started": "Inicio",
   "Expected return": "Vuelta prevista",
   "Injury status": "Estado de la lesión",
@@ -2248,5 +2251,8 @@
   "The permission could not be renewed. Try again.": "No se ha podido renovar el permiso. Inténtalo de nuevo.",
   "Permission to act is paused. Renew it to resume the rules.": "El permiso para actuar está en pausa. Renuévalo para reanudar las reglas.",
   "Filters": "Filtros",
-  "Filters, {{0}} active": "Filtros activos: {{0}}"
+  "Filters, {{0}} active": "Filtros activos: {{0}}",
+  "Lineup sections": "Secciones de la alineación",
+  "Fixtures": "Jornada",
+  "Standings": "Clasificación"
 }

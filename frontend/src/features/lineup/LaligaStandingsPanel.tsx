@@ -9,11 +9,13 @@ import type { CompetitionStandingsDto } from "../../api/schemas";
 import { Badge } from "../../components/ui/Badge";
 import { Button } from "../../components/ui/Button";
 import { Card, CardContent, CardHeader, CardTitle } from "../../components/ui/Card";
+import { Help } from "../../components/ui/Help";
 import { ScrollArea } from "../../components/ui/ScrollArea";
 import {
   Table, TableBody, TableCaption, TableCell, TableHead, TableHeader, TableRow,
 } from "../../components/ui/Table";
 import { ProfilePhoto } from "../shell/ProfilePhoto";
+import { UpdatedStamp } from "./UpdatedStamp";
 import "./StandingsPanels.css";
 
 type StandingMatch = CompetitionStandingsDto["rows"][number]["last5Matches"][number];
@@ -35,6 +37,27 @@ function dateLabel(value: string): string {
   return new Date(value).toLocaleString(locale(), {
     day: "numeric", month: "short", year: "numeric", hour: "2-digit", minute: "2-digit",
   });
+}
+
+const seasonLabel = (season: number) => `${season}/${String(season + 1).slice(-2)}`;
+
+/** "Last 5" header whose tooltip is the result legend: the chips themselves, oldest to newest. */
+function FormLegend() {
+  useTranslation();
+  return (
+    <Help className="standings-form-legend" content={<span className="standings-legend">
+      {(Object.keys(outcomes) as (keyof typeof outcomes)[]).map((key) => (
+        <span className="standings-legend-item" key={key}>
+          <Badge variant={outcomes[key].variant}>{shortLabel(key)}</Badge>{t(outcomes[key].label)}
+        </span>
+      ))}
+      <span className="standings-legend-item">
+        <span aria-hidden="true">→</span>{t("Latest on the right")}
+      </span>
+    </span>}>
+      {t("Last 5")}<span className="standings-form-arrow" aria-hidden="true">→</span>
+    </Help>
+  );
 }
 
 function MatchResult({ match, teamName }: { match: StandingMatch; teamName: string }) {
@@ -86,27 +109,33 @@ export function LaligaStandingsPanel() {
   const data = query.data;
   const updatedAt = data?.sourceUpdatedAt ?? data?.fetchedAt;
   return (
-    <Card className="standings-panel" role="region" aria-labelledby={headingId}>
+    <Card id="lineup-standings" className="standings-panel" role="region" aria-labelledby={headingId}>
       <CardHeader>
         <div className="standings-heading">
-          <CardTitle id={headingId}>{t("LALIGA standings")}</CardTitle>
-          <Button variant="ghost" size="sm" shape="square" aria-label={t("Refresh LALIGA standings")}
-            aria-disabled={query.isFetching} aria-busy={query.isFetching || undefined}
-            onClick={() => { if (!query.isFetching) void query.refetch(); }}>
-            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor"
-              strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
-              <path d="M21 12a9 9 0 1 1-2.64-6.36" />
-              <path d="M21 3v6h-6" />
-            </svg>
-          </Button>
+          <div className="standings-title">
+            <CardTitle id={headingId}>{t("LALIGA standings")}</CardTitle>
+            {data ? (
+              <Help className="standings-season" content={t("Completed matches")}>
+                <Badge>{seasonLabel(data.season)}</Badge>
+              </Help>
+            ) : null}
+          </div>
+          <div className="standings-actions">
+            {updatedAt ? (
+              <UpdatedStamp value={updatedAt}
+                label={data?.sourceUpdatedAt ? t("Source updated ") : t("Retrieved ")} />
+            ) : null}
+            <Button variant="ghost" size="sm" shape="square" aria-label={t("Refresh LALIGA standings")}
+              aria-disabled={query.isFetching} aria-busy={query.isFetching || undefined}
+              onClick={() => { if (!query.isFetching) void query.refetch(); }}>
+              <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor"
+                strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+                <path d="M21 12a9 9 0 1 1-2.64-6.36" />
+                <path d="M21 3v6h-6" />
+              </svg>
+            </Button>
+          </div>
         </div>
-        <p className="standings-meta">
-          {data ? `${data.season}/${String(data.season + 1).slice(-2)} · ` : ""}{t("Completed matches")}</p>
-        {updatedAt ? <p className="standings-meta">
-          {data?.sourceUpdatedAt ? t("Source updated ") : t("Retrieved ")}
-          <time dateTime={updatedAt}>{dateLabel(updatedAt)}</time>
-        </p> : null}
-        <p className="standings-legend">{t("W Win · D Draw · L Loss · Latest on the right")}</p>
         {query.isError ? <p className="standings-error" role="alert">
           {data ? t("Refresh failed. Showing previously retrieved standings. ") : ""}
           {t(errorCopy(query.error))}
@@ -122,11 +151,11 @@ export function LaligaStandingsPanel() {
           {data ? (
             <Table className="standings-table">
               <TableCaption className="standings-sr-only">
-                {t("LALIGA ")}{data.season}/{String(data.season + 1).slice(-2)} {t(" standings from completed matches. Last five results run from oldest to newest.")}</TableCaption>
+                {t("LALIGA ")}{seasonLabel(data.season)} {t(" standings from completed matches. Last five results run from oldest to newest.")}</TableCaption>
               <TableHeader><TableRow>
                 {columns.map(([short, label]) => (
                   <TableHead key={label} aria-label={t(label)}>
-                    {short === "Team" || short === "Last 5" ? t(short) : shortLabel(short)}
+                    {short === "Last 5" ? <FormLegend /> : short === "Team" ? t(short) : shortLabel(short)}
                   </TableHead>
                 ))}
               </TableRow></TableHeader>

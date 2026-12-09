@@ -1163,10 +1163,12 @@
     max-height: none;
   }
 
+  /* Full width and its own container, so a squad column is 20cqw like a pitch tile (PlayerTile.css). */
   .squad-panel .side-panel-body {
     flex: 0 0 auto;
     align-self: center;
-    width: min(100%, 440px);
+    width: 100%;
+    container-type: inline-size;
   }
 
   .squad-panel .squad-panel-scroll {
@@ -1177,10 +1179,12 @@
     justify-content: flex-start;
   }
 
+  /* Four columns of pitch-sized cards: a squad tile is the same card as on the pitch above. */
   .squad-grid {
-    grid-template-columns: repeat(3, minmax(0, 1fr));
-    grid-template-rows: repeat(3, auto);
-    justify-content: stretch;
+    /* 20% of the panel's outer width (body + its 12px side padding), the pitch tile's share of the board. */
+    grid-template-columns: repeat(4, minmax(0, calc((100cqw + 24px) / 5)));
+    grid-template-rows: repeat(4, auto);
+    justify-content: center;
     width: 100%;
     height: auto;
     max-height: none;
@@ -1303,7 +1307,8 @@
 .accent-control-shell:has(.save-lineup-button:is(:disabled,[aria-disabled="true"])) .save-lineup-button { color:var(--fb-muted); cursor:not-allowed; }
 .accent-control-shell:has(.save-lineup-button:is(:disabled,[aria-disabled="true"])) img { opacity:.5; }
 :root[data-theme="dark"] .accent-control-shell:has(.save-lineup-button:is(:disabled,[aria-disabled="true"])) img { filter:brightness(0) invert(1); }
-.recommend-button { align-items:center; justify-content:center; text-align:center; font-size:16px; font-weight:600; }
+/* Mixed-case labels sit 2px above the uppercase Save label so their cap heights read the same. */
+.recommend-button { align-items:center; justify-content:center; text-align:center; font-size:calc(var(--lineup-font-medium) + 2px); font-weight:600; }
 .recommend-button-text,.save-lineup-button-text { flex:0 1 auto; text-align:center; }
 .pager button:focus-visible { outline-offset:-3px; }
 .board-controls .lineup-formation-trigger { justify-content:center; text-align:center; min-width:var(--lineup-formation-control-min); min-height:var(--lineup-control-height); }
@@ -1334,3 +1339,46 @@
     margin-inline: auto;
   }
 }
+
+/* Compact matchday bar below the three-column layout: the six controls flow as one wrapping
+   group (two rows on tablets, three on phones) instead of one stacked zone per row. Builder and
+   Save name themselves, so they carry no caption and align to the captioned controls' baseline. */
+@media (max-width: 1099px), (max-aspect-ratio: 4/3) {
+  .board-controls-bar.side-panel { padding: 16px; }
+  .board-controls-title { margin-bottom: 12px; font-size: 24px; }
+  .board-controls {
+    flex-direction: row; flex-wrap: wrap; align-items: flex-end; justify-content: center;
+    gap: 12px;
+  }
+  .board-controls .controls-zone { display: contents; }
+  .board-controls .controls-zone-center .recommend { flex: 0 1 200px; }
+  .board-controls .field-label { margin-bottom: 4px; }
+}
+
+/* Team value names itself with the money glyph (the caption is visually hidden), so every
+   control in the bar is a bare 44px box and their bottom edges line up. */
+.value-box .value-box-tooltip-wrap { height:100%; align-self:stretch; }
+.value-box-icon { display:block; flex:0 0 18px; width:18px; height:18px; filter:brightness(0); }
+/* Team value matches the Save and Build controls beside it; tabular numerals keep it steady. */
+.board-controls .value-box .value-box-text {
+  font-size:calc(var(--lineup-font-medium) + 2px); font-weight:600; line-height:1; color:var(--fb-tertiary);
+  font-variant-numeric:tabular-nums; letter-spacing:.01em;
+}
+:root[data-theme="dark"] .value-box-icon { filter:brightness(0) invert(1); }
+
+/* Pitch and squad tiles show a player the same way. `.pitch img` (fill, 100% × 100%) is meant for
+   pitch artwork and was stretching pitch portraits to the frame; photos keep their own ratio,
+   scaled to the frame height and anchored on the name bar, exactly as in the squad grid. */
+.lineup-page .pitch .player-photo {
+  width:auto; height:100%; max-width:100%;
+  object-fit:contain; object-position:bottom center;
+}
+
+/* Squad header: title, then one row with the player count and the filter action. */
+.squad-panel .squad-filter-bar { align-items:center; column-gap:12px; }
+.squad-panel .squad-count {
+  display:inline-flex; align-items:center; margin:0; color:var(--fb-muted);
+  font-size:12px; font-weight:500; letter-spacing:.04em; text-transform:uppercase;
+  font-variant-numeric:tabular-nums;
+}
+.squad-panel.side-panel-modal > .column-title { margin-bottom:8px; }
