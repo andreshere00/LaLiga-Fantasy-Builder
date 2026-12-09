@@ -1949,6 +1949,7 @@
   "View hierarchy levels": "View hierarchy levels",
   "Loading roles: {{0}} of {{1}}.": "Loading roles: {{0}} of {{1}}.",
   "About": "About",
+  "About {{0}}": "About {{0}}",
   "Results, recent form, home and away record, and goals over the selected matches.": "Results, recent form, home and away record, and goals over the selected matches.",
   "Finished matches in the selected window, newest first, with score and result.": "Finished matches in the selected window, newest first, with score and result.",
   "Scheduled matches in the selected window, soonest first, with date and kickoff time.": "Scheduled matches in the selected window, soonest first, with date and kickoff time.",

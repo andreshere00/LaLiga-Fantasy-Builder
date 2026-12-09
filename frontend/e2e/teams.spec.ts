@@ -139,7 +139,9 @@ test("club dossier keyboard, filters, and actions", async ({ page }) => {
   await page.keyboard.press("Enter");
   await expect(page).toHaveURL(/\/teams\/20/);
   const sections = page.getByRole("navigation", { name: "Club sections" });
-  await sections.getByRole("link", { name: "Players" }).focus();
+  await sections.getByRole("button", { name: /^Club sections/ }).focus();
+  await page.keyboard.press("Enter");
+  await page.getByRole("menuitem", { name: "Players" }).focus();
   await page.keyboard.press("Enter");
   await expect(page.getByText("No current injuries were published.")).toBeVisible();
   await expect(page.getByText("Matchweek coverage was not published.")).toBeVisible();

@@ -22,7 +22,7 @@ import { RecentPoints } from "./RecentPoints";
 import { useRecentPoints, type RecentPoint } from "./useRecentPoints";
 import { TeamHierarchySection } from "./TeamHierarchySection";
 import { TeamMeter } from "./TeamMeter";
-import { TeamSummary } from "./TeamSummary";
+import { TeamWidgetHead } from "./TeamSummary";
 import { publishedColumns, sortSquad, splitIdle, type SquadColumn, type SquadRow } from "./teamTable";
 
 type Roster = NonNullable<ClubDossierDto["roster"]>;
@@ -101,9 +101,13 @@ export function TeamPlayersSection({
   const renderRow = (row: SquadRow) => (
     <tr key={row.playerId}>
       <th className="is-player" scope="row">
-        <PlayerLink className="team-player-link" playerId={row.playerId} returnTo={returnTo}>
-          {row.name}
-        </PlayerLink>
+        {/* A face per row tells players apart at a glance; the name stays the link. */}
+        <span className="team-table-player">
+          <ProfilePhoto className="team-table-photo" url={media.get(row.playerId)?.photoUrl ?? null} fallback={<PersonIcon />} />
+          <PlayerLink className="team-player-link" playerId={row.playerId} returnTo={returnTo}>
+            {row.name}
+          </PlayerLink>
+        </span>
       </th>
       <td className="is-position">
         <span
@@ -128,8 +132,7 @@ export function TeamPlayersSection({
     <section id="team-players" tabIndex={-1} aria-labelledby="team-players-title">
       <h2 id="team-players-title" className="team-section-title">{t("Players")}</h2>
       <div className="team-block">
-        <h3 id="team-mvps-title">{t("MVPs")}</h3>
-        <TeamSummary id="team-summary-mvps" widget="mvps" />
+        <TeamWidgetHead id="team-mvps-title" summaryId="team-summary-mvps" widget="mvps" title={t("MVPs")} />
         <MvpStrip
           players={roster.mvps}
           outlooks={outlooks.profiles}
@@ -140,35 +143,34 @@ export function TeamPlayersSection({
         />
       </div>
       <div className="team-block">
-        <h3 id="team-squad-title">{t("Squad")}</h3>
-        <TeamSummary id="team-summary-squad" widget="squad" />
-        {clubName ? (
+        <TeamWidgetHead id="team-squad-title" summaryId="team-summary-squad" widget="squad" title={t("Squad")} />
+        <div className="team-squad-meta">
           <p className="team-note">
-            <Link className="entity-link" to={playersFilterPath({ team: clubName })}>
+            {season
+              ? t("{{0}} players. LaLiga {{1}} season totals from FutbolFantasy.", {
+                0: roster.coverage.players,
+                1: season.season,
+              })
+              : roster.coverage.matchweeks.length > 0
+                ? t("{{0}} players across matchweeks {{1}}.", { 0: roster.coverage.players, 1: weeks })
+                : t("{{0}} players. Matchweek coverage was not published.", {
+                  0: roster.coverage.players,
+                })}
+            {!season && roster.coverage.shortWindow ? ` ${t("Totals cover a short window.")}` : ""}
+            {unavailable > 0
+              ? ` ${unavailable === 1
+                ? t("Counts are blank for 1 player without a published profile.")
+                : t("Counts are blank for {{0}} players without a published profile.", {
+                  0: unavailable,
+                })}`
+              : ""}
+          </p>
+          {clubName ? (
+            <Link className="entity-link team-squad-compare" to={playersFilterPath({ team: clubName })}>
               {t("Compare all {{0}} players on Players →", { 0: clubName })}
             </Link>
-          </p>
-        ) : null}
-        <p className="team-note">
-          {season
-            ? t("{{0}} players. LaLiga {{1}} season totals from FutbolFantasy.", {
-              0: roster.coverage.players,
-              1: season.season,
-            })
-            : roster.coverage.matchweeks.length > 0
-              ? t("{{0}} players across matchweeks {{1}}.", { 0: roster.coverage.players, 1: weeks })
-              : t("{{0}} players. Matchweek coverage was not published.", {
-                0: roster.coverage.players,
-              })}
-          {!season && roster.coverage.shortWindow ? ` ${t("Totals cover a short window.")}` : ""}
-          {unavailable > 0
-            ? ` ${unavailable === 1
-              ? t("Counts are blank for 1 player without a published profile.")
-              : t("Counts are blank for {{0}} players without a published profile.", {
-                0: unavailable,
-              })}`
-            : ""}
-        </p>
+          ) : null}
+        </div>
         {seasonStats?.loading ? (
           <p className="team-note team-loading" role="status">
             <BouncingBall size="sm" />
@@ -327,11 +329,9 @@ function MvpStrip({
                   />
                   <div className="team-mvp-name">
                     <h4><PlayerLink playerId={player.playerId} returnTo={returnTo}>{player.name}</PlayerLink></h4>
-                    {position || age != null ? (
-                      <p className="team-mvp-meta">
-                        {[position ? t(position) : null, age != null ? `${age}${t(" years old")}` : null]
-                          .filter(Boolean).join(" · ")}
-                      </p>
+                    {/* The position chip beside the name already says the role, so the line keeps only the age. */}
+                    {age != null ? (
+                      <p className="team-mvp-meta">{`${age}${t(" years old")}`}</p>
                     ) : null}
                   </div>
                   {player.positionId != null ? (
@@ -339,7 +339,8 @@ function MvpStrip({
                       className={`team-pos team-pos--${positionTone(player.positionId)}`}
                       title={positionLabel(player.positionId) ?? undefined}
                     >
-                      {positionAbbrev(player.positionId)}
+                      <span aria-hidden="true">{positionAbbrev(player.positionId)}</span>
+                      {position ? <span className="visually-hidden">{t(position)}</span> : null}
                     </span>
                   ) : null}
                 </div>

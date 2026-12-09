@@ -302,16 +302,13 @@ directory arrives. A section with no data after the dossier loads keeps its head
 "No information is available for this club yet."; if the dossier itself fails, sections stay
 plain anchors beside the error. Season
 statistics that are still loading show a small `PulseRing` above the squad table.
-The club strip and the Performance, Players, Lineup, and News & Injuries links (each with a
-decorative icon, in that order and in the same order down the page) stay available from the
-keyboard. That bar is named **Club sections**, separate
-from the header's Sections navigation. On a phone the four header destinations move to
-the bottom bar and keep their labels inside the safe area.
-
-The Club sections bar (the shared `.fb-section-tabs` style, also used by player details) is sticky and follows the section being read as the page
-scrolls (measured below the sticky header and bar, not a fixed offset); selecting a link, or opening a `?section=` URL, jumps to that section and
-keeps the jump in place while images and radar chips finish loading, until the
-reader scrolls. Sections are separated by a rule and share one heading style.
+The Performance, Players, Lineup, and News & Injuries sections (each with a decorative icon,
+in the same order as down the page) are listed in the header's ☰ section menu, named **Club
+sections** (`SectionMenu`). The current item follows the section being read as the page
+scrolls; choosing one, or opening a `?section=` URL, jumps to that section and keeps the jump
+in place while images and radar chips finish loading, until the reader scrolls. On a phone the
+four header destinations move to the bottom bar and keep their labels inside the safe area.
+Sections are separated by a rule and share one heading style.
 
 On a wide screen the three MVP cards share a row, the competition filter sits
 beside the match window, previous matches beside upcoming ones, and the coach
@@ -320,21 +317,22 @@ as Lineup, in the published position lines, with the bench beside the pitch. The
 squad table stays full width once event columns are published; with only FSYP it
 is capped so position and points stay beside the name. A phone stacks each pair.
 News & Injuries puts the injured players beside the news feed; a phone stacks them, injuries first.
-On a phone the four section links become equal-width tabs with the icon above the label.
 Performance shows the match window at the right end of the filter row on wide screens, and on
 a narrow screen the competition buttons keep only their logo (the name stays as the accessible
 name and tooltip).
 
-Every widget opens with an **About** line: one visible sentence under its heading that says
-what the widget is, not what it currently shows. The fixed, translated texts live in
+Every widget has an **About** sentence that says what the widget is, not what it currently
+shows. It is not drawn: an (i) beside the widget heading opens it, and the page keeps it for
+screen readers right after the heading. The fixed, translated texts live in
 `teamSummaries.ts` (`widgetDescription`) and are shown by `TeamSummary` for Overview, Previous
 and Upcoming matches, MVPs, Squad, Hierarchy levels, Starters, Coach, Alternatives, Injured
 players, and News. They carry no numbers, so they stay true whatever the data says. The widget's
 own list, table, or group points back to its description with `aria-describedby`, so a screen
-reader announces it again when that element is entered. In Performance the three lines (Overview,
-Previous matches, Upcoming matches) share one **About** block under the section title (`TeamAbout`): a single line naming the
-widgets that opens to show each description, instead of repeating inside every card.
+reader announces it again when that element is entered (`TeamWidgetHead`).
 
+Squad table rows lead with the player's photo (a person icon when there is none) and alternate a
+subtle fill, so each row reads as one line. The "Compare all players of … in Players" link wraps
+on narrow screens instead of widening the page.
 The squad table folds players with a published zero in the Minutes column, or a published zero
 FSYP, behind a full-width "Show players without minutes" toggle (`splitIdle`); a blank is not a
 zero, and when every row would be folded they all stay visible. The Hierarchy levels dialog leaves
@@ -408,7 +406,8 @@ the dialog first. Alternatives sit in a narrower column as one collapsible group
 attack), each header showing the translated line, a count and, when collapsed, the two
 likeliest names; the line holding the likeliest alternative starts open and Expand all
 opens the rest. Rows show form, FSYP, last five points, a probability bar coloured like the Lineup tile (red below 50%, amber below 75%, green from 75%)
-and a quiet bookmark toggle. Every resolved name links to the player page and Back returns to this club. Published names
+and a quiet bookmark toggle. Groups share one neutral border; only an open group gets a dark
+accent on its left edge, so position lines are not told apart by four colours. Every resolved name links to the player page and Back returns to this club. Published names
 ("I. Williams") are matched first inside the club squad (initial plus surname), then in the
 catalog; an unmatched name stays plain text marked "Details unavailable". Form loads for the XI and for open alternative lines; last-five points follow the same ids. Market actions use the
 existing menu and dialogs only when the selected league has a listing, bid, clause, or
@@ -420,12 +419,13 @@ unavailable.
 **News & Injuries** (`section=news`) has two blocks with a heading and a one-line subtitle each.
 
 Injured players are cards ordered by squad role (the player profile's hierarchy, the same
-value and icon as the player details page), then FSYP. Each card shows the photo, name
-(linked to the player when the name matches the club squad), FSYP, hierarchy, injury type,
-recovery phase, expected return, and start date with elapsed days, plus the medical-report
-link when the source publishes one. Names are matched against the club squad
-(`matchRosterPlayer`); an unmatched player keeps the card with dashes for FSYP and
-hierarchy. The phase badge is neutral because severity is not published. An unpublished
+value and icon as the player details page), then FSYP. Each card reads as a short summary: the
+photo, then name (linked to the player when the name matches the club squad), FSYP and squad
+role on one line; the injury in bold; the expected return (bold) and start date with elapsed
+days, each on its own line; and a footer with the recovery-phase chip beside the medical-report
+link when the source publishes one. Facts that are not published are left out rather than shown
+as dashes. Names are matched against the club squad (`matchRosterPlayer`); an unmatched player
+keeps the card without FSYP or role. The phase badge is neutral because severity is not published. An unpublished
 injury block stays distinct from a published empty list.
 
 News is the club's `ultimos-cambios` feed: about the last week of events, grouped by Madrid

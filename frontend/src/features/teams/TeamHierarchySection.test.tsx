@@ -66,6 +66,15 @@ describe("TeamHierarchySection", () => {
       .toContain("A list of every player grouped by squad role");
   });
 
+  it("TeamHierarchySection_usage_hint_moves_from_a_visible_line_into_the_heading_help", () => {
+    renderSection();
+    const summary = document.querySelector("#team-summary-hierarchy") as HTMLElement;
+    expect(summary.classList.contains("visually-hidden")).toBe(true);
+    expect(summary.textContent).toContain("Roles are read when you open the list.");
+    expect(screen.getByRole("button", { name: "About Hierarchy levels" })).toBeTruthy();
+    expect(document.querySelector(".team-note")).toBeNull();
+  });
+
   it("TeamHierarchySection_hash_link_followed_while_mounted_opens_the_list", () => {
     render(
       <MemoryRouter initialEntries={["/teams/3"]}>

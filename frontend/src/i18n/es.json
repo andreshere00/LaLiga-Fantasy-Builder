@@ -1949,6 +1949,7 @@
   "View hierarchy levels": "Ver niveles de jerarquía",
   "Loading roles: {{0}} of {{1}}.": "Cargando papeles: {{0}} de {{1}}.",
   "About": "Acerca de",
+  "About {{0}}": "Acerca de: {{0}}",
   "Results, recent form, home and away record, and goals over the selected matches.": "Resultados, forma reciente, balance como local y visitante, y goles en los partidos seleccionados.",
   "Finished matches in the selected window, newest first, with score and result.": "Partidos terminados de la ventana seleccionada, del más reciente al más antiguo, con marcador y resultado.",
   "Scheduled matches in the selected window, soonest first, with date and kickoff time.": "Partidos programados de la ventana seleccionada, del más próximo al más lejano, con fecha y hora de inicio.",

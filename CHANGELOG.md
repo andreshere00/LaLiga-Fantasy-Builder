@@ -16,6 +16,10 @@ entry, not a claim that every optional provider or deployment gate is complete.
   pitch-sized cards a page (was 9 larger ones), the fixtures heading shows the next match as a
   crest card with a short countdown, a forecast note shared by every match is said once, and
   update times use one quiet clock stamp.
+- Teams: widget descriptions open from an (i) beside each heading instead of a visible line, the
+  alternatives drop their four position colours for one neutral style, squad table rows show the
+  player photo and alternate shading, and injury cards read as a short summary without dashes for
+  missing facts. A long "Compare all players" link no longer makes the page scroll sideways.
 
 ## [0.7.13] - 2026-12-09
 

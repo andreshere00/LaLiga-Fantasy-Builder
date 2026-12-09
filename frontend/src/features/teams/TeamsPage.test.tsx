@@ -1,4 +1,4 @@
-import { act, cleanup, render, screen } from "@testing-library/react";
+import { act, cleanup, fireEvent, render, screen, waitFor } from "@testing-library/react";
 import { MemoryRouter, Route, Routes } from "react-router-dom";
 import { beforeEach, describe, expect, it, vi } from "vitest";
 import { ApiError } from "../../api/errors";
@@ -173,9 +173,7 @@ describe("Teams page", () => {
     document.documentElement.style.setProperty("--app-header-height", "120px");
     try {
       act(() => { window.dispatchEvent(new Event("scroll")); });
-      const bar = screen.getByRole("navigation", { name: "Club sections" });
-      const current = bar.querySelector('[aria-current="true"]');
-      expect(current?.textContent).toBe("Players");
+      await waitFor(() => expect(screen.getByRole("button", { name: "Club sections: Players" })).toBeTruthy());
     } finally {
       document.documentElement.style.removeProperty("--app-header-height");
     }
@@ -184,9 +182,11 @@ describe("Teams page", () => {
   it("TeamsPage_navigation_gives_each_section_an_icon_and_each_club_a_short_name", async () => {
     renderTeams("/teams/4");
     await screen.findByRole("heading", { name: "FC Barcelona" });
-    const tabs = screen.getByRole("navigation", { name: "Club sections" }).querySelectorAll("a");
+    fireEvent.click(screen.getByRole("button", { name: /^Club sections/ }));
+    const tabs = await screen.findAllByRole("menuitem");
     expect(tabs).toHaveLength(4);
-    for (const tab of tabs) expect(tab.querySelector("svg.team-section-icon[aria-hidden='true']")).toBeTruthy();
+    for (const tab of tabs) expect(tab.querySelector("svg.team-section-icon")).toBeTruthy();
+    fireEvent.keyDown(tabs[0], { key: "Escape" });
     const picker = screen.getByRole("navigation", { name: "Choose a club" });
     const villarreal = picker.querySelector("a[title='Villarreal CF']") as HTMLElement;
     expect(villarreal.querySelector(".team-picker-name")?.textContent).toBe("VIL");
@@ -200,8 +200,8 @@ describe("Teams page", () => {
     const rank = document.querySelector(".team-rank") as HTMLElement;
     expect(rank.textContent).toContain("LaLiga position 3");
     expect(rank.textContent).toContain("45 pts");
-    const tabs = [...screen.getByRole("navigation", { name: "Club sections" }).querySelectorAll("a")]
-      .map((link) => link.textContent);
+    fireEvent.click(screen.getByRole("button", { name: /^Club sections/ }));
+    const tabs = (await screen.findAllByRole("menuitem")).map((item) => item.textContent);
     expect(tabs).toEqual(["Performance", "Players", "Lineup", "News & Injuries"]);
     const ids = [...document.querySelectorAll(".team-page > section")].map((section) => section.id);
     expect(ids).toEqual(["team-performance", "team-players", "team-lineup", "team-news"]);

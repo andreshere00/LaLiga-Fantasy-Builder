@@ -5,7 +5,7 @@ import { usePlayerOutlooks } from "../lineup/useSquadStats";
 import { matchRosterPlayer } from "./teamLineup";
 import { TeamInjuryCard, type InjuryItem } from "./TeamInjuryCard";
 import { TeamNewsFeed } from "./TeamNewsFeed";
-import { TeamSummary } from "./TeamSummary";
+import { TeamWidgetHead } from "./TeamSummary";
 
 type Roster = NonNullable<ClubDossierDto["roster"]>;
 type Injuries = ClubDossierDto["injuries"];
@@ -42,19 +42,15 @@ export function TeamNewsInjuriesSection({ injuries, news, squad, returnTo }: {
       <h2 id="team-news-title" className="team-section-title">{t("News & Injuries")}</h2>
       <div className="team-news-board">
         <div className="team-block team-injuries">
-          <h3 id="team-injuries-title">
-            {t("Injured players")}
-            {injuredCount > 0 ? <span className="team-count">{injuredCount}</span> : null}
-          </h3>
-          <TeamSummary id="team-summary-injuries" widget="injuries" />
-          <p className="team-note">{t("Most important players first.")}</p>
+          <TeamWidgetHead id="team-injuries-title" summaryId="team-summary-injuries" widget="injuries"
+            title={t("Injured players")} note={t("Most important players first.")}
+            extra={injuredCount > 0 ? <span className="team-count">{injuredCount}</span> : null} />
           <InjuryList injuries={injuries} rows={rows} loading={outlooks.isLoading}
             returnTo={returnTo} />
         </div>
         <div className="team-block team-news">
-          <h3 id="team-news-block-title">{t("News")}</h3>
-          <TeamSummary id="team-summary-news" widget="news" />
-          <p className="team-note">{t("Status changes, lineups and call-ups, newest first.")}</p>
+          <TeamWidgetHead id="team-news-block-title" summaryId="team-summary-news" widget="news"
+            title={t("News")} note={t("Status changes, lineups and call-ups, newest first.")} />
           {news
             ? <TeamNewsFeed events={news.items} summaryId="team-summary-news" />
             : null}

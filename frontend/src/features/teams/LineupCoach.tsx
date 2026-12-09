@@ -2,7 +2,7 @@ import { t, useTranslation } from "../../i18n";
 import type { ClubDossierDto } from "../../api/schemas";
 import { ScrapedText } from "../translation/ScrapedText";
 import { TeamMeter } from "./TeamMeter";
-import { TeamSummary } from "./TeamSummary";
+import { TeamSummary, TeamWidgetHead } from "./TeamSummary";
 import { predictabilityLabel, rotationsLabel, substituteRiskLabel } from "./teamLineupLabels";
 
 type Prediction = NonNullable<ClubDossierDto["prediction"]>;
@@ -40,9 +40,10 @@ export function LineupCoach({ prediction, heading, subtitle }: { prediction: Pre
   const season = coach?.seasonPredictabilityPercent;
   return (
     <div className="team-coach-block">
-      {heading ? <h3 id="team-coach-title">{heading}</h3> : null}
-      <TeamSummary id="team-summary-coach" widget="coach" />
-      {subtitle ? <p className="team-note">{subtitle}</p> : null}
+      {heading ? (
+        <TeamWidgetHead id="team-coach-title" summaryId="team-summary-coach" widget="coach"
+          title={heading} note={subtitle} />
+      ) : <TeamSummary id="team-summary-coach" widget="coach" note={subtitle} />}
       <article
         className="team-coach"
         aria-labelledby={heading ? "team-coach-title" : undefined}

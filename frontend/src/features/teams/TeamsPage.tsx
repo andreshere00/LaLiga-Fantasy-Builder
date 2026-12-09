@@ -1,5 +1,5 @@
 import { Button } from "../../components/ui/Button";
-import { useEffect, useRef, useState } from "react";
+import { useEffect, useRef } from "react";
 import { t, useTranslation } from "../../i18n";
 import {
   useClubDossierQuery, useClubIndexQuery, useClubRosterStatsQuery, useCompetitionStandingsQuery,
@@ -17,6 +17,7 @@ import { TeamPerformanceSection } from "./TeamPerformanceSection";
 import { TeamLineupSection } from "./TeamLineupSection";
 import { TeamNewsInjuriesSection } from "./TeamNewsInjuriesSection";
 import { TeamSectionIcon } from "./TeamSectionIcon";
+import { SectionMenu } from "../../components/ui/SectionMenu";
 import {
   TeamDossierLoading, TeamPickerSkeleton, TeamSectionSkeleton,
 } from "./TeamSkeletons";
@@ -43,18 +44,6 @@ export function TeamsPage({ opponentClubId = null }: { opponentClubId?: number |
   const standings = useCompetitionStandingsQuery();
   useReauthOnError([index.error, dossier.error]);
   const clubs = index.data?.clubs ?? [];
-  const [reading, setReading] = useState<TeamSection | null>(null);
-  useEffect(() => {
-    if (status !== "ready") return undefined;
-    const update = () => setReading(sectionInView());
-    update();
-    window.addEventListener("scroll", update, { passive: true });
-    window.addEventListener("resize", update);
-    return () => {
-      window.removeEventListener("scroll", update);
-      window.removeEventListener("resize", update);
-    };
-  }, [status, clubId]);
   useEffect(() => {
     // On narrow screens the picker scrolls; keep the selected club visible after a deep link or a pick.
     const active = document.querySelector<HTMLElement>('.team-picker [aria-current="page"]');
@@ -91,7 +80,6 @@ export function TeamsPage({ opponentClubId = null }: { opponentClubId?: number |
       for (const name of events) window.removeEventListener(name, stop);
     };
   }, [dossier.data, clubId, route.section]);
-  const current = reading ?? route.section;
   if (status !== "ready") return <GatePanel status={status} />;
   if (!clubId && clubs.length > 0) {
     const next = initialClubId(clubs, document.documentElement.lang || "en", { opponentClubId });
@@ -136,27 +124,23 @@ export function TeamsPage({ opponentClubId = null }: { opponentClubId?: number |
           </Link>
         ))}
       </nav>
-      <nav className="fb-section-tabs team-sections" aria-label={t("Club sections")}>
-        {(Object.keys(SECTION_LABELS) as TeamSection[]).map((section) => (
-          <a
-            key={section}
-            href={`#${teamSectionId(section)}`}
-            aria-current={current === section ? "true" : undefined}
-            onClick={(event) => {
-              event.preventDefault();
-              setReading(section);
-              const next = new URLSearchParams(search);
-              if (section === DEFAULT_SECTION) next.delete("section");
-              else next.set("section", section);
-              setSearch(next, { replace: true });
-              document.getElementById(teamSectionId(section))?.focus();
-            }}
-          >
-            <TeamSectionIcon section={section} />
-            {t(SECTION_LABELS[section])}
-          </a>
-        ))}
-      </nav>
+      <SectionMenu
+        className="team-sections"
+        label="Club sections"
+        sections={TEAM_SECTIONS.map((section) => ({
+          id: teamSectionId(section),
+          label: SECTION_LABELS[section],
+          icon: <TeamSectionIcon section={section} />,
+        }))}
+        onSelect={(id) => {
+          const section = TEAM_SECTIONS.find((candidate) => teamSectionId(candidate) === id);
+          if (!section) return;
+          const next = new URLSearchParams(search);
+          if (section === DEFAULT_SECTION) next.delete("section");
+          else next.set("section", section);
+          setSearch(next, { replace: true });
+        }}
+      />
       {index.isError && clubs.length === 0 ? (
         <LoadError message={t("The clubs could not be loaded.")} retrying={index.isFetching}
           onRetry={() => void index.refetch()} />
@@ -236,22 +220,6 @@ export function TeamsPage({ opponentClubId = null }: { opponentClubId?: number |
  * The section being read: the last one whose top has passed the sticky bars.
  * Returns null above the first section so the route's section stays authoritative.
  */
-function sectionInView(): TeamSection | null {
-  const root = getComputedStyle(document.documentElement);
-  const header = parseFloat(root.getPropertyValue("--app-header-height")) || 0;
-  const nav = document.querySelector<HTMLElement>(".team-sections");
-  const sticky = nav && getComputedStyle(nav).position === "sticky" ? nav.offsetHeight : 0;
-  const offset = Math.max(parseFloat(root.scrollPaddingTop) || 0, header + sticky) + 24;
-  let found: TeamSection | null = null;
-  for (const section of TEAM_SECTIONS) {
-    const element = document.getElementById(teamSectionId(section));
-    if (element && element.getBoundingClientRect().top <= offset) found = section;
-  }
-  const bottomReached = window.innerHeight + window.scrollY >= document.documentElement.scrollHeight - 4;
-  if (bottomReached && window.scrollY > 0) return "news";
-  return found;
-}
-
 /**
  * Before the dossier arrives a section is a skeleton. Once it has loaded, a section the
  * club has no data for keeps its heading and says so, so section links never land on a
