@@ -29,7 +29,8 @@ for (const { theme, width } of [{ theme: "light", width: 1440 }, { theme: "dark"
     const arrow = await moreAverages.locator("[aria-hidden='true']").boundingBox();
     expect(label).not.toBeNull();
     expect(arrow).not.toBeNull();
-    expect(arrow!.x - (label!.x + label!.width)).toBeGreaterThanOrEqual(15);
+    // The bar-chart icon follows the label after a 12px gap.
+    expect(arrow!.x - (label!.x + label!.width)).toBeGreaterThanOrEqual(12);
     await moreAverages.click();
     const performance = page.getByRole("dialog", { name: "Per-match performance", exact: true });
     await expect(performance).toBeVisible();

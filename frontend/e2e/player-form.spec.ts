@@ -97,11 +97,12 @@ test("negative, zero and unavailable scores remain distinct in the graph and sum
   await expect(form.getByText("Average 1.7", { exact: true })).toBeVisible();
   await expect(form.getByRole("radio", { name: /: 0 fantasy points/ })).toHaveCount(1);
   await expect(form.getByRole("radio", { name: /Points unavailable/ })).toBeChecked();
-  const negative = await form.locator(".player-form-bar.is-negative").boundingBox();
-  const baseline = await form.locator(".player-form-zero-line").boundingBox();
-  const positive = await form.locator(".player-form-bar:not(.is-negative)").boundingBox();
-  expect(negative!.y).toBeCloseTo(baseline!.y, 0);
-  expect(positive!.y + positive!.height).toBeCloseTo(baseline!.y, 0);
+  // One frame for all three boxes: sections loading above the chart may move the page between reads.
+  const [negative, baseline, positive] = await form.evaluate((region) => [
+    ".player-form-bar.is-negative", ".player-form-zero-line", ".player-form-bar:not(.is-negative)",
+  ].map((selector) => region.querySelector(selector)!.getBoundingClientRect().toJSON() as DOMRect));
+  expect(negative.y).toBeCloseTo(baseline.y, 0);
+  expect(positive.y + positive.height).toBeCloseTo(baseline.y, 0);
   await expect(form.getByRole("region", { name: "Selected fixture details" }))
     .toContainText("Unavailable");
 });
