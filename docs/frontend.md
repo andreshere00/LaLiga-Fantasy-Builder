@@ -112,6 +112,16 @@ are synthesized by the browser. Width adaptation comes from responsive layout,
 wrapping, and the existing type scale, rather than variable-font width axes.
 The app uses Base UI for dialogs, selection, menus, tooltips, collapsibles and
 toasts, with local CSS and native buttons/fields where appropriate.
+Pages with three or more sections (Lineup, Teams, player details) list them in one
+`SectionMenu` (`components/ui/SectionMenu.tsx`): a ☰ button at the header's left corner,
+before the logo, that opens a menu of the sections with their icons. Choosing one scrolls to
+it and marks it current (`aria-current="location"`); the current item follows the section
+being read. The menu fades and slides in over `--fb-motion-base` and closes faster; reduced
+motion turns that off. On phones (600px or less) the header keeps one row: the logo alone,
+its name kept for assistive technology. The account options button uses a settings (tune)
+icon. Every hover, press and focus change on links, buttons, rows and cards eases colour,
+border, outline and opacity over the shared colour duration (`global.css`, zero specificity,
+so a component's own transition wins); transforms are never animated on containers.
 Help tooltips on information-only triggers also open with a tap on touch screens
 (tap again or outside to close); triggers that act on press, such as position filters,
 keep their action. Lineup tiles do both: a tap selects the player and shows the

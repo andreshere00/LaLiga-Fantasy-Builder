@@ -14,6 +14,7 @@ import { ScoutingDialog } from "../scouting/ScoutingPanel";
 import { NotificationsButton } from "./NotificationsButton";
 import { ProfilePhoto } from "./ProfilePhoto";
 import { materialIconPaths } from "../../assets/material-icons/paths";
+import { SECTION_MENU_SLOT_ID } from "../../components/ui/SectionMenu";
 import "./Header.css";
 
 const LOGOUT_ICON = "M17 7l-1.41 1.41L18.17 11H8v2h10.17l-2.58 2.58L17 17l5-5zM4 5h8V3H4c-1.1 0-2 .9-2 2v14c0 1.1.9 2 2 2h8v-2H4V5z";
@@ -88,6 +89,8 @@ export function Header() {
   return (
     <header className="app-header" ref={headerRef}>
       <div className="header-content">
+        {/* Pages put their section menu here (SectionMenu): a ☰ at the header's left corner. */}
+        <div id={SECTION_MENU_SLOT_ID} className="app-header-sections" />
         <Link to="/" className="brand-bar">
           <img src="/favicon.png" className="brand-logo" alt="" />
           <span>{t("LALIGA Fantasy Builder")}</span>
@@ -110,7 +113,7 @@ export function Header() {
             onClick={() => setOptionsOpen((open) => !open)}
           >
             <svg viewBox="0 0 24 24" aria-hidden="true">
-              <path d="M4 6h16M4 12h16M4 18h16" fill="none" stroke="currentColor" strokeWidth="2" />
+              <path fill="currentColor" d="M3 17v2h6v-2H3zM3 5v2h10V5H3zm10 16v-2h8v-2h-8v-2h-2v6h2zM7 9v2H3v2h4v2h2V9H7zm14 4v-2H11v2h10zm-6-4h2V7h4V5h-4V3h-2v6z" />
             </svg>
             <span>{t("Options")}</span>
           </button>

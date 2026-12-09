@@ -88,3 +88,17 @@
 
 /* Landscape phones: the header scrolls away so the bottom bar is the only fixed chrome. */
 @media(max-height:500px) { .app-header { position:static; } }
+
+/* Slot for the page's section menu: a ☰ at the header's left corner, before the LFB logo. */
+.app-header-sections { display:flex; align-items:center; flex:none; }
+.app-header-sections:empty { display:none; }
+@media(max-width:1000px) {
+  .header-content:has(.app-header-sections:not(:empty)) { grid-template-columns:auto minmax(0,1fr) auto; }
+  .header-content:has(.app-header-sections:not(:empty)) .brand-bar { grid-column:2; }
+  .header-content:has(.app-header-sections:not(:empty)) .nav-actions { grid-column:3; }
+  .app-header-sections { grid-row:1; grid-column:1; }
+}
+@media(max-width:600px) {
+  /* Phones keep one header row: the logo alone, its name kept for assistive technology. */
+  .brand-bar span { position:absolute; width:1px; height:1px; overflow:hidden; clip-path:inset(50%); white-space:nowrap; }
+}

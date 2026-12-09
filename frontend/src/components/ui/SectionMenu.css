@@ -1,0 +1,113 @@
+/* Three-line section menu shared by Lineup, Teams and player details. */
+.fb-section-menu {
+  position: sticky;
+  top: var(--app-header-height, 0px);
+  z-index: 80;
+  display: flex;
+  width: max-content;
+  max-width: 100%;
+  margin-bottom: 16px;
+  background: var(--fb-surface);
+}
+
+.fb-section-menu-trigger {
+  display: inline-flex;
+  align-items: center;
+  gap: 10px;
+  min-width: 44px;
+  min-height: 44px;
+  padding: 0 14px 0 10px;
+  border: 1px solid var(--fb-control-line);
+  border-radius: 0;
+  background: var(--fb-surface);
+  color: var(--fb-secondary);
+  font: inherit;
+  font-size: 13px;
+  font-weight: 500;
+  letter-spacing: .02em;
+  text-transform: uppercase;
+  cursor: pointer;
+  transition: background-color var(--fb-color-duration) var(--fb-color-ease),
+    border-color var(--fb-color-duration) var(--fb-color-ease);
+}
+
+.fb-section-menu-trigger:hover,
+.fb-section-menu-trigger[data-popup-open] {
+  background: var(--fb-subtle);
+  border-color: var(--fb-secondary);
+}
+
+.fb-section-menu-trigger:focus-visible {
+  outline: 2px solid var(--fb-focus);
+  outline-offset: 3px;
+}
+
+.fb-section-menu-bars {
+  width: 22px;
+  height: 22px;
+  flex: none;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 1.8;
+  stroke-linecap: square;
+}
+
+.fb-section-menu-current {
+  max-width: 50vw;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.fb-section-menu-popup {
+  min-width: 220px;
+  transform-origin: var(--transform-origin);
+  transition: opacity var(--fb-motion-base) var(--fb-ease-out), transform var(--fb-motion-base) var(--fb-ease-out);
+}
+/* Opening drops the list in from the ☰; closing is shorter so navigation never waits on it. */
+.fb-section-menu-popup[data-starting-style],
+.fb-section-menu-popup[data-ending-style] { opacity: 0; transform: translateY(-6px) scale(.98); }
+.fb-section-menu-popup[data-ending-style] {
+  transition-duration: var(--fb-motion-fast);
+  transition-timing-function: var(--fb-ease-in);
+}
+
+
+.fb-section-menu-item {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  min-height: 44px;
+  padding: 0 12px;
+  border-left: 3px solid transparent;
+  color: var(--fb-secondary);
+  font-size: 14px;
+  font-weight: 500;
+  cursor: pointer;
+  outline: none;
+  transition: background-color var(--fb-color-duration) var(--fb-color-ease);
+}
+
+.fb-section-menu-item[data-highlighted] { background: var(--fb-subtle); }
+
+/* The section being read: a primary edge plus heavier type, never colour alone. */
+.fb-section-menu-item[aria-current="location"] {
+  border-left-color: var(--fb-primary);
+  color: var(--fb-tertiary);
+  font-weight: 700;
+}
+
+.fb-section-menu-icon { display: inline-flex; width: 18px; height: 18px; flex: none; }
+.fb-section-menu-icon svg { width: 18px; height: 18px; fill: currentColor; }
+
+/* In the header: an icon-only ☰ that moves with the header; its name holds the current section. */
+.app-header-sections .fb-section-menu { position: static; margin: 0; background: none; }
+.app-header-sections .fb-section-menu-trigger { width: 44px; padding: 0; justify-content: center; }
+.app-header-sections .fb-section-menu-current {
+  position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap;
+}
+
+@media (max-height: 500px) { .fb-section-menu { position: static; } }
+@media (prefers-reduced-motion: reduce) {
+  .fb-section-menu-trigger, .fb-section-menu-item, .fb-section-menu-popup { transition: none; }
+}

@@ -6,6 +6,13 @@ entry, not a claim that every optional provider or deployment gate is complete.
 
 ## [Unreleased]
 
+### Frontend
+
+- Lineup, Teams and player details list their sections in one ☰ menu at the header's left corner
+  instead of a sticky tab bar, which frees a row on every screen. The menu fades in, marks the
+  section being read, and phones keep the header on one row.
+- Hover, press and focus colour changes now ease in across the app instead of switching instantly.
+
 ## [0.7.13] - 2026-12-09
 
 ### Automatic market rules
