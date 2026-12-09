@@ -1,6 +1,9 @@
 .player-averages-more.fb-button { font-size: 12px; }
-.player-averages-more-arrow {
-  display: inline-block;
-  margin-inline-start: 16px;
-  font-size: 18px;
+/* A bar chart: the button opens the full per-match statistics. */
+.player-averages-more-icon {
+  width: 20px;
+  height: 20px;
+  flex: none;
+  margin-inline-start: 12px;
+  fill: currentColor;
 }

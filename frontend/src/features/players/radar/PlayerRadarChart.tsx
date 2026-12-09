@@ -35,7 +35,7 @@ export function PlayerRadarChart({ radar, comparison = null, compact = false }: 
       <RadarChart data={points} outerRadius={compact ? "56%" : "62%"} startAngle={90} endAngle={-270} accessibilityLayer={false}>
         <PolarGrid stroke="var(--fb-muted)" strokeOpacity={0.3} />
         <PolarAngleAxis dataKey="label" tickSize={compact ? 8 : 20} tick={<AxisTick size={compact ? 10 : 12} />} />
-        {compact ? null : <PolarRadiusAxis domain={[0, 100]} ticks={[25, 50, 75, 100]} tick={{ fontSize: 10, fill: "var(--fb-muted)" }} axisLine={false} />}
+        {compact ? null : <PolarRadiusAxis domain={[0, 100]} ticks={[25, 50, 75]} tick={{ fontSize: 10, fill: "var(--fb-muted)" }} axisLine={false} />}
         {compact ? <PolarRadiusAxis domain={[0, 100]} tick={false} axisLine={false} /> : null}
         {complete ? <Radar name={radar.player} dataKey="player" stroke="var(--fb-primary)" strokeWidth={2.5} fill="var(--fb-primary)" fillOpacity={0.13} isAnimationActive={false} /> : null}
         {comparison ? <Radar name={comparison.player} dataKey="comparison" stroke="var(--fb-secondary)" strokeWidth={2} strokeDasharray="6 4" fill="none" isAnimationActive={false} /> : null}

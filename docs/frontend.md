@@ -509,7 +509,8 @@ The **Form – fixture stats** section offers Last 5, Last 10, Last 20, Last 40,
 Last 60, and **Show match statistics** views. A chronological bar chart puts
 Fantasy points on a shared scale with an average reference line, including
 negative scores and explicit zeroes. Total, average, and best scores summarize
-the fixtures actually shown. Select a fixture to see its points, minutes, and
+the fixtures actually shown. Select a fixture to see its points and minutes (each value
+carries its unit, "14 pts Fantasy" and "34 min", instead of a separate label) and
 expandable event statistics, including DAZN points. The latest fixture is selected
 initially; native radio controls support arrow keys, and the chart scrolls
 horizontally for longer histories. The last five scores fit together on phones.
@@ -539,11 +540,25 @@ records per page with independent sliding three-number navigation and result
 counts. Panels use their natural height and stack on phones and tablets.
 
 The player header groups a compact portrait, club and position, player name,
-availability and a separate Fantasy-points reading. Labeled player options and
+availability and a separate Fantasy-points reading. An injured, suspended or doubtful player
+gets one alert under the header (`PlayerInjuryAlert`): a short headline with the injury icon,
+the diagnosis and the expected return when published, instead of the availability reason in
+small type. The **Favorite** button explains on hover and focus what saving does: the player is
+followed in Favorites and highlighted in Market and Players, alerts can be turned on for a
+listing or an open clause, and automatic market rules buy or sell favorites only through rules
+the user arms; screen readers hear the same text. Labeled player options and
 favorite actions stay beside the identity on desktop and below it on phones.
 Six equal metric cells occupy a full-width row below the identity, adapting to
 three columns on tablets and two on phones. The **More averages** action sits
-beside the section heading. The cells highlight position-specific averages; all
+beside the section heading, with a bar-chart icon. The cells highlight position-specific
+averages chosen from metrics LaLiga Fantasy also publishes per matchweek, so each can be read
+against a baseline: under the value, a verdict (**Better than typical**, **In line with
+typical** or **Worse than typical**, with a rising, level or falling icon and colour) and the
+typical figure. Typical is the median per-match value of every catalog player in the same
+position with at least three played matchweeks (`positionBaselines`, at least five players);
+for possessions lost, goals conceded and fouls committed lower is better, and a gap within 10%
+(or 0.05) reads as in line. A note under the grid names the sample. The player's own value can
+come from FutbolFantasy while the baseline comes from LaLiga Fantasy matchweeks. All
 statistics open in a **More averages** performance dialog, keeping the profile
 header compact. FutbolFantasy season averages take priority.
 When a supported scraped metric is missing, the UI averages that metric across
@@ -564,7 +579,8 @@ prediction. Shot and crossing breakdowns show approximate subset shares only
 when both inputs come from the same FutbolFantasy season; mixed-source fallback
 means, missing inputs, zero denominators, and inconsistent counts produce no share.
 Other shot attempts include blocked attempts, so the remainder is not labeled
-off-target. There are no invented player rankings or quality thresholds.
+off-target. Metrics with a position baseline show the same verdict as the header cells; the
+others show none. There are no invented quality thresholds.
 
 Definitions were researched on 22 October 2026 against
 [Opta's event guide](https://www.statsperform.com/opta-event-definitions/) and
@@ -576,15 +592,11 @@ mapping uses season `ballSteals` and fallback `ball_recovery`, while LaLiga's
 assists without a goal remain separate from key passes. Source definitions and
 calculation details remain available inside the dialog. No API contracts changed.
 
-Section shortcuts link directly to keyboard-focusable headings for Overview,
-Form, Market value, Matches, and News & injuries. They use the shared
-`.fb-section-tabs` bar from the design system, the same one as the Teams club
-sections: a sticky bar beneath the app header whose current tab has a coral
-underline and `aria-current="location"`. On phones the tabs become equal-width
-cells with the icon above the label; on screens 500px tall or less (landscape
-phones) the bar scrolls with the page.
-The current section updates when scrolling, using links, or navigating history.
-If the bar overflows, the active link scrolls into view without moving page focus. Links retain native heading focus and URL hashes.
+Section shortcuts for Overview, Form, Market value, Matches, and News & injuries (plus the
+performance profile once its radar is published) live in the header's ☰ section menu, named
+**Player sections**, the same `SectionMenu` as the Teams club sections. Each item jumps to a
+keyboard-focusable heading and records the URL hash; the current item (`aria-current="location"`)
+updates when scrolling, choosing an item, or navigating history.
 Phone profiles place the portrait beside the player's identity. This grouping
 applies [proximity](https://lawsofux.com/law-of-proximity/) and
 [chunking](https://lawsofux.com/chunking/) to the existing data and design system.
@@ -596,7 +608,8 @@ a separate retryable state. A failed update retains previous results unless
 the server confirms the player no longer exists.
 
 Market value labels the current price, change, and actual date range returned by
-the server. Previous results remain visible and explicitly labeled during a
+the server. The change in euros and percent carries a rising or falling icon and a colour
+scale: green for a rise of 5% or more, neutral for a smaller rise, red for a fall. Previous results remain visible and explicitly labeled during a
 period update or after a failed update; Retry uses the selected period. Changing
 **Last N** or the market period reports progress and failure only in that section,
 with a single Retry, instead of repeating it in a page banner and other sections. A
@@ -1235,6 +1248,10 @@ The shared Recharts view renders the seven fixed role axes on a 0–100 scale,
 accompanied by an accessible table and source/population details. Minutes are raw
 sample context. Missing spokes retain their table row and hide the polygon;
 zero is valid. Source failure does not block the rest of the player profile.
+Readings use plain words: the table's column is **Better than** and a value reads "99 %"
+(the percentile, rounded down, never up), and axis labels spell the metric out ("Completed
+passes" rather than "Passes cmp"). Match results on player details read **Victory**, **Draw**
+or **Defeat**.
 
 The six supplied role examples live in `frontend/test/fixtures/player-radars.json`
 for shared Python/frontend contract tests and mocked browser tests of real player

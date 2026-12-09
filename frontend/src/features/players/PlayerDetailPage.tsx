@@ -1,4 +1,3 @@
-import { ScrapedText } from "../translation/ScrapedText";
 import { playersFilterPath } from "./playersSearchParams";
 import { ClubLink } from "../../components/links/EntityLinks";
 import { t, useTranslation } from "../../i18n";
@@ -69,14 +68,15 @@ import { useScouting } from "../scouting/ScoutingProvider";
 import { rosterPhotoByMasterId, teamIdsFromLeagueTeams } from "./model/playerRow";
 import { PlayerMatchesSection } from "./PlayerMatchesSection";
 import { PlayerFantasySection, PlayerFantasySummary } from "./PlayerFantasySection";
+import { materialIconPaths } from "../../assets/material-icons/paths";
 import { PlayerAveragesPanel } from "./PlayerAveragesPanel";
 import { PlayerRadarSection } from "./radar/PlayerRadarSection";
 import { PlayerSectionNavigation } from "./PlayerSectionNavigation";
+import { PlayerInjuryAlert } from "./PlayerInjuryAlert";
 import { detailReturnTo, returnPlace } from "./playerReturn";
 import { PlayerFormHistory } from "./PlayerFormHistory";
-import { playerAverages } from "./playerAverages";
+import { playerAverages, positionBaselines } from "./playerAverages";
 import { PlayerDetailScreenLoading } from "./PlayerScreenLoading";
-import injuryIcon from "../../assets/button_injury_red.svg";
 import "./PlayerDetailPage.css";
 import "./PlayerProfileHeader.css";
 
@@ -325,17 +325,11 @@ function PlayerDetailBody({ masterId }: PlayerDetailBodyProps) {
   const currentValue = asFiniteNumber(marketBlock?.currentValue);
   const changeTone = marketChangeTone(deltaRel);
   const averages = playerAverages(profileBlock?.averages, fantasyAveragesPlayer);
+  const averageBaselines = useMemo(() => positionBaselines(catalogQuery.data, positionId), [catalogQuery.data, positionId]);
   const marketWindow = asRecord(marketBlock?.window);
   const marketFrom = text(marketWindow?.from);
   const marketTo = text(marketWindow?.to);
 
-  const injury = asRecord(profileBlock?.injury);
-  const hasActiveInjury = injury?.active === true ||
-    (injury?.active == null && text(injury?.diagnosis) != null);
-  const availabilityNote = text(injury?.availabilityText);
-  const showAvailabilityNote = hasActiveInjury || text(injury?.diagnosis) != null ||
-    (availabilityNote != null && (!text(catalogMaster?.playerStatus) ||
-      availabilityNote.toLocaleLowerCase("en") !== availability));
   const actionContext = {
     money: marketListing.money,
     now,
@@ -437,19 +431,12 @@ function PlayerDetailBody({ masterId }: PlayerDetailBodyProps) {
             <dl className="player-profile-points">
               <div><dt>{t("Fantasy points")}</dt><dd>{(points ?? MISSING_STAT)}</dd></div>
             </dl>
-            {showAvailabilityNote ? (
-              <p className="player-detail-availability-reason">
-                {hasActiveInjury ? (
-                  <img className="player-detail-injury-icon" src={injuryIcon}
-                    alt={t("Active injury")} />
-                ) : null}
-                {<ScrapedText text={[availabilityNote, text(injury?.diagnosis)].filter(Boolean).join(" — ")} />}
-              </p>
-            ) : null}
+            <PlayerInjuryAlert playerStatus={text(catalogMaster?.playerStatus)} profile={asRecord(profileBlock)}
+              now={now} sectionHref={detailReady ? "#player-fantasy-title" : null} />
           </div>
         </div>
         {detailReady || catalogMaster || leagueMaster ? (
-          <PlayerAveragesPanel rows={averages} positionId={positionId} playerName={name} />
+          <PlayerAveragesPanel rows={averages} positionId={positionId} playerName={name} baselines={averageBaselines} />
         ) : null}
         <div className="player-detail-header-actions">
           {ownSquadCard ? (
@@ -570,18 +557,18 @@ function PlayerDetailBody({ masterId }: PlayerDetailBodyProps) {
               </div>
               <div><dt>{t("Change in shown period")}</dt><dd>
               <span className={`player-detail-market-delta ${changeTone}`}>
-                {deltaAbs != null && deltaAbs > 0 ? (
-                  <svg viewBox="0 0 24 24" aria-hidden="true">
-                    <path d="M12 19V5m0 0-7 7m7-7 7 7" />
+                {deltaAbs != null && deltaAbs !== 0 ? (
+                  <svg className={`player-detail-market-trend is-${deltaAbs > 0 ? "up" : "down"}`} viewBox="0 0 24 24" aria-hidden="true" focusable="false">
+                    <path d={deltaAbs > 0 ? materialIconPaths.trending_up : materialIconPaths.trending_down} />
                   </svg>
                 ) : null}
                 {deltaAbs != null ? `${deltaAbs > 0 ? "+" : ""}${formatEuro(deltaAbs)}` : MISSING_STAT}
               </span>
               {" · "}
               <span className={`player-detail-market-delta ${changeTone}`}>
-                {deltaRel != null && deltaRel > 0 ? (
-                  <svg viewBox="0 0 24 24" aria-hidden="true">
-                    <path d="M12 19V5m0 0-7 7m7-7 7 7" />
+                {deltaRel != null && deltaRel !== 0 ? (
+                  <svg className={`player-detail-market-trend is-${deltaRel > 0 ? "up" : "down"}`} viewBox="0 0 24 24" aria-hidden="true" focusable="false">
+                    <path d={deltaRel > 0 ? materialIconPaths.trending_up : materialIconPaths.trending_down} />
                   </svg>
                 ) : null}
                 {(deltaRelPercent(deltaRel) ?? MISSING_STAT)}

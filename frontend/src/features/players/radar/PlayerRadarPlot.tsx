@@ -6,11 +6,12 @@ import { PlayerRadarChart } from "./PlayerRadarChart";
 import { radarMetric, radarProfile, radarSourceText } from "./radarLocalization";
 import "./playerRadar.css";
 
-const number = numberFormatter({ minimumFractionDigits: 1, maximumFractionDigits: 1 });
 const date = dateFormatter({ day: "numeric", month: "short", year: "numeric", timeZone: "UTC" });
 const readableDate = (value: string) => date.format(new Date(value));
 
-const percentile = (value: number | null) => value === null ? t("Not published") : `P${number.format(value)}`;
+const share = numberFormatter({ style: "percent", maximumFractionDigits: 0 });
+/** Plain reading of a percentile under the "Better than" column: P99.4 reads "99 %", never rounded up. */
+const percentile = (value: number | null) => value === null ? t("Not published") : share.format(Math.floor(value) / 100);
 
 /** Unknown populations are never compatible, even when both keys are null. */
 export function canCompareRadars(a: PlayerRadarDto, b: PlayerRadarDto): boolean {
@@ -55,7 +56,7 @@ export function PlayerRadarPlot({ radar, comparison, embedded = false }: { radar
       <div className="player-radar-table-wrap">
         <table className="player-radar-table">
           <caption className={embedded ? "visually-hidden" : undefined}>{t("Percentiles for ")}{radar.player}{other ? t(" and {{0}}", { 0: other.player }) : ""}</caption>
-          <thead><tr><th scope="col">{t("Metric")}</th><th scope="col">{other ? radar.player : t("Percentile")}</th>{other ? <th scope="col">{other.player}</th> : null}</tr></thead>
+          <thead><tr><th scope="col">{t("Metric")}</th><th scope="col">{other ? radar.player : t("Better than")}</th>{other ? <th scope="col">{other.player}</th> : null}</tr></thead>
           <tbody>{radar.axes.map((axis, i) => <tr key={axis.key}>
             <th scope="row">{radarMetric(axis).label}<small>{radarMetric(axis).definition}</small></th>
             <td><span className="player-radar-value">{percentile(axis.percentile)}</span>
@@ -95,7 +96,7 @@ function RadarMethodology({ radar, titleId }: { radar: PlayerRadarDto; titleId: 
         <section className="player-radar-reading-guide" aria-labelledby={`${titleId}-reading`}>
           <h4 id={`${titleId}-reading`}>{t("Reading this radar")}</h4>
           <ul>
-            <li><strong>{t("P80")}</strong><span>{t("The published 80th percentile, not an 80% success rate.")}</span></li>
+            <li><strong>{t("Better than 80%")}</strong><span>{t("Ahead of 80% of the reference sample (the 80th percentile), not an 80% success rate.")}</span></li>
             <li><strong>{t("Minutes")}</strong><span>{t("Describe the sample; they are not a radar metric.")}</span></li>
             <li><strong>{t("Raw statistics")}</strong><span>{t("Not included and cannot be reconstructed from percentiles.")}</span></li>
           </ul>

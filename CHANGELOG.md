@@ -20,6 +20,11 @@ entry, not a claim that every optional provider or deployment gate is complete.
   alternatives drop their four position colours for one neutral style, squad table rows show the
   player photo and alternate shading, and injury cards read as a short summary without dashes for
   missing facts. A long "Compare all players" link no longer makes the page scroll sideways.
+- Player details: each headline average shows whether it is better, in line with or worse than the
+  typical player in that position (median of LaLiga Fantasy matchweeks), the market value change
+  has a trend icon and colour scale, injured or doubtful players get one alert under the header,
+  the Favorite button explains what saving does, form values carry their units, results read
+  Victory/Draw/Defeat and the radar reads "Better than 99 %" instead of "P99.4".
 
 ## [0.7.13] - 2026-12-09
 

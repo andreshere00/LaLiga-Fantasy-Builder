@@ -108,8 +108,7 @@
 .player-form-history .player-form-selected h3 { margin: 0 0 5px; font: 700 22px/1.3 var(--fb-font-body); letter-spacing: 0; text-transform: none; color: var(--fb-tertiary); }
 .player-form-selected time { color: var(--fb-muted); font-size: 12px; }
 .player-form-selected-scores { display: flex; flex-wrap: wrap; gap: 16px 32px; margin: 0; }
-.player-form-selected-scores dt { color: var(--fb-muted); font-size: 13px; }
-.player-form-selected-scores dd { margin: 6px 0 0; color: var(--fb-tertiary); font-size: 28px; font-weight: 700; font-variant-numeric: tabular-nums; }
+.player-form-selected-scores dd { margin: 0; color: var(--fb-tertiary); font-size: 28px; font-weight: 700; font-variant-numeric: tabular-nums; }
 .player-form-statistics { flex: 1 0 100%; min-width: 0; }
 .player-form-statistics > p { margin: 0 0 12px; color: var(--fb-muted); font-size: 12px; line-height: 1.6; }
 .player-form-statistics .player-form-details { grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 0 24px; margin: 0; padding: 0; border: 0; }
@@ -163,3 +162,6 @@
   .player-form-selected > .fb-button { width: 100%; }
   .player-form-statistics .player-form-details { grid-template-columns: 1fr; }
 }
+
+/* Unit after a selected-fixture figure ("14 Fantasy pts", "34 min"). */
+.player-form-unit { margin-inline-start: 6px; color: var(--fb-muted); font-size: 14px; font-weight: 600; }

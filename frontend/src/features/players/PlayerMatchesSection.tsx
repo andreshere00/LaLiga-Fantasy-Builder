@@ -163,7 +163,7 @@ function MatchCard({
       </div>
       {!upcoming ? <p className="player-match-result">
         <strong>{(homeScore ?? t("—"))} – {(awayScore ?? t("—"))}</strong>
-        {fixture?.result ? <span>{fixture.result === "W" ? t("Won") : fixture.result === "L" ? t("Lost") : t("Draw")}</span> : null}
+        {fixture?.result ? <span>{fixture.result === "W" ? t("Victory") : fixture.result === "L" ? t("Defeat") : t("Draw")}</span> : null}
       </p> : null}
       <time className="player-match-date" dateTime={matchDate ?? undefined}>
         {date}

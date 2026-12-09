@@ -57,3 +57,7 @@
   .player-identity-layout:has(> .player-status-indicators:not(:empty)) > :is(.market-name-line, .market-name) { grid-column:1; grid-row:2; }
   .player-identity-layout:has(> .player-status-indicators:not(:empty)) > .player-status-indicators { grid-column:2; grid-row:1 / span 2; }
 }
+
+/* Favorite help: what saving does, one short line per effect. */
+.player-bookmark-help { display: grid; gap: 4px; }
+.player-bookmark-help strong { color: var(--fb-tertiary); font-weight: 600; }

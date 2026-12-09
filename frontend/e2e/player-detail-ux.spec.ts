@@ -39,14 +39,15 @@ for (const { theme, width } of [{ theme: "light", width: 1440 }, { theme: "dark"
     await expect(moreAverages).toBeFocused();
 
     const sections = page.getByRole("navigation", { name: "Player sections" });
-    await expect(sections.getByRole("link", { name: "Overview", exact: true }))
-      .toHaveAttribute("aria-current", "location");
-    await sections.getByRole("link", { name: "Market value", exact: true }).focus();
+    const sectionMenu = sections.getByRole("button", { name: /^Player sections/ });
+    await expect(sectionMenu).toHaveAccessibleName("Player sections: Overview");
+    await sectionMenu.focus();
+    await page.keyboard.press("Enter");
+    await page.getByRole("menuitem", { name: "Market value", exact: true }).focus();
     await page.keyboard.press("Enter");
     const marketHeading = page.getByRole("heading", { name: "Market value", exact: true });
     await expect(marketHeading).toBeFocused();
-    await expect(sections.getByRole("link", { name: "Market value", exact: true }))
-      .toHaveAttribute("aria-current", "location");
+    await expect(sectionMenu).toHaveAccessibleName("Player sections: Market value");
     const headingTop = await marketHeading.evaluate((element) => element.getBoundingClientRect().top);
     const headerBottom = await page.locator(".app-header").evaluate((element) => element.getBoundingClientRect().bottom);
     const shortcutsBottom = await sections.evaluate((element) => getComputedStyle(element).position === "sticky"
@@ -62,10 +63,10 @@ for (const { theme, width } of [{ theme: "light", width: 1440 }, { theme: "dark"
     await expect(page.getByRole("region", { name: "Daily market values" }).getByRole("row")).toHaveCount(13);
     await page.screenshot({ path: info.outputPath(`player-market-${theme}-${width}.png`) });
 
-    await sections.getByRole("link", { name: "Form", exact: true }).click();
+    await sectionMenu.click();
+    await page.getByRole("menuitem", { name: "Form", exact: true }).click();
     await expect(page.getByRole("heading", { name: "Form — fixture stats", exact: true })).toBeFocused();
-    await expect(sections.getByRole("link", { name: "Form", exact: true }))
-      .toHaveAttribute("aria-current", "location");
+    await expect(sectionMenu).toHaveAccessibleName("Player sections: Form");
     const showStatistics = page.getByRole("button", { name: "Show match statistics", exact: true });
     await showStatistics.click();
     await expect(page.locator(".player-form-details")).toHaveCount(1);
@@ -79,18 +80,20 @@ test("section selection follows browser history and manual scrolling without cha
   await mockApplication(page);
   await page.goto("/players/1");
   const navigation = page.getByRole("navigation", { name: "Player sections" });
-  const market = navigation.getByRole("link", { name: "Market value", exact: true });
-  const form = navigation.getByRole("link", { name: "Form", exact: true });
-  await market.click();
-  await expect(market).toHaveAttribute("aria-current", "location");
-  await form.click();
-  await expect(form).toHaveAttribute("aria-current", "location");
+  const menu = navigation.getByRole("button", { name: /^Player sections/ });
+  const choose = async (name: string) => {
+    await menu.click();
+    await page.getByRole("menuitem", { name, exact: true }).click();
+  };
+  await choose("Market value");
+  await expect(menu).toHaveAccessibleName("Player sections: Market value");
+  await choose("Form");
+  await expect(menu).toHaveAccessibleName("Player sections: Form");
   await page.goBack();
   await expect(page).toHaveURL(/#player-market-title$/);
-  await expect(market).toHaveAttribute("aria-current", "location");
+  await expect(menu).toHaveAccessibleName("Player sections: Market value");
   await page.locator("#player-fantasy-title").evaluate((heading) => heading.scrollIntoView());
-  await expect(navigation.getByRole("link", { name: "News & injuries", exact: true }))
-    .toHaveAttribute("aria-current", "location");
+  await expect(menu).toHaveAccessibleName("Player sections: News & injuries");
   await expect(page).toHaveURL(/#player-market-title$/);
 });
 

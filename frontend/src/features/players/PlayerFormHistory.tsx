@@ -213,8 +213,11 @@ export function PlayerFormHistory({ rows }: { rows: readonly unknown[] }) {
             <time dateTime={selected.date ?? undefined}>{selected.dateLabel}</time>
           </div>
           <dl className="player-form-selected-scores">
-            <div><dt>{t("Fantasy points")}</dt><dd>{(selected.points ?? t("Unavailable"))}</dd></div>
-            <div><dt>{t("Minutes played")}</dt><dd>{(selected.minutes ?? t("Unavailable"))}</dd></div>
+            {/* The unit beside each figure names it; the term stays for screen readers. */}
+            <div><dt className="visually-hidden">{t("Fantasy points")}</dt>
+              <dd>{selected.points ?? t("Unavailable")}{selected.points != null ? <span className="player-form-unit">{t("Fantasy pts")}</span> : null}</dd></div>
+            <div><dt className="visually-hidden">{t("Minutes played")}</dt>
+              <dd>{selected.minutes ?? t("Unavailable")}{selected.minutes != null ? <span className="player-form-unit">{t("min")}</span> : null}</dd></div>
           </dl>
         </div>
         <Button variant="outline" aria-expanded={showAdvancedStats} aria-controls={showAdvancedStats ? `${detailsId}-stats` : undefined}

@@ -1,3 +1,5 @@
+import { useId } from "react";
+import { Help } from "../../components/ui/Help";
 import { t, useTranslation } from "../../i18n";
 
 import "./PlayerBookmarkButton.css";
@@ -21,20 +23,38 @@ export function PlayerBookmarkButton({
   variant,
 }: PlayerBookmarkButtonProps) {
   useTranslation();
-  return (
+  const descriptionId = useId();
+  const effects = [
+    t("Followed in Favorites and highlighted in Market and Players."),
+    t("Optional alerts when they go on the market or their clause opens."),
+    t("Auto market buys or sells favorites only through rules you arm."),
+  ];
+  const button = (
     <button
       type="button"
       disabled={disabled}
       className={["player-bookmark-btn", variant === "quiet" && "is-quiet", pressed && "is-active"].filter(Boolean).join(" ")}
       aria-label={t("Favorite {{0}}", { 0: playerName })}
+      aria-describedby={descriptionId}
       aria-pressed={pressed}
-      title={variant === "quiet" ? (pressed ? t("Remove from favorites") : t("Save to favorites")) : undefined}
       onClick={onToggle}
+    />
+  );
+  // What a favorite does, on hover and keyboard focus; screen readers get it as the description.
+  return (
+    <Help
+      trigger={button}
+      tapToOpen={false}
+      content={<span className="player-bookmark-help">
+        <strong>{pressed ? t("Remove from favorites") : t("Save to favorites")}</strong>
+        {effects.map((effect) => <span key={effect}>{effect}</span>)}
+      </span>}
     >
       <svg className="player-bookmark-icon" viewBox="0 0 24 24" aria-hidden="true">
         <path d="M6 3h12v18l-6-4-6 4V3Z" stroke="currentColor" strokeWidth="1.5" fill={pressed ? "currentColor" : "none"} />
       </svg>
       {showLabel ? <span>{t("Favorite")}</span> : null}
-    </button>
+      <span id={descriptionId} className="visually-hidden">{effects.join(" ")}</span>
+    </Help>
   );
 }
