@@ -122,6 +122,11 @@ its name kept for assistive technology. The account options button uses a settin
 icon. Every hover, press and focus change on links, buttons, rows and cards eases colour,
 border, outline and opacity over the shared colour duration (`global.css`, zero specificity,
 so a component's own transition wins); transforms are never animated on containers.
+Behind every page, two soft washes drift slowly on a fixed `body::before` layer: a faint
+coral tint (7% of `--fb-primary`) and a glow of `--fb-bg-start`, both from theme tokens, so
+light and dark keep their own contrast. They move over 48 seconds and back (`fb-ambient-drift`).
+The layer is empty, ignores the pointer and sits under the content, so text and cards never
+move; reduced motion stops it.
 Help tooltips on information-only triggers also open with a tap on touch screens
 (tap again or outside to close); triggers that act on press, such as position filters,
 keep their action. Lineup tiles do both: a tap selects the player and shows the

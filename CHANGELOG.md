@@ -8,6 +8,8 @@ entry, not a claim that every optional provider or deployment gate is complete.
 
 ### Frontend
 
+- A faint coral wash now drifts slowly behind every page, in light and dark; it stays still when
+  the system asks for reduced motion.
 - Lineup, Teams and player details list their sections in one ☰ menu at the header's left corner
   instead of a sticky tab bar, which frees a row on every screen. The menu fades in, marks the
   section being read, and phones keep the header on one row.

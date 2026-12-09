@@ -220,3 +220,24 @@ test("date range errors explain the correction and remain associated with the in
   await expect(to).not.toHaveAttribute("aria-invalid");
   await expect(page.getByRole("button", { name: "Apply range", exact: true })).toBeEnabled();
 });
+
+test.describe("ambient background", () => {
+  const drift = () => getComputedStyle(document.body, "::before").animationName;
+
+  test("drifts behind the page when motion is allowed", async ({ page }) => {
+    await page.emulateMedia({ reducedMotion: "no-preference" });
+    await mockApplication(page);
+    await page.goto("/market");
+    await expect(page.getByRole("heading", { name: "Market", exact: true })).toBeVisible();
+    expect(await page.evaluate(drift)).toBe("fb-ambient-drift");
+    expect(await page.evaluate(() => getComputedStyle(document.body, "::before").pointerEvents)).toBe("none");
+  });
+
+  test("stays still under reduced motion", async ({ page }) => {
+    await page.emulateMedia({ reducedMotion: "reduce" });
+    await mockApplication(page);
+    await page.goto("/market");
+    await expect(page.getByRole("heading", { name: "Market", exact: true })).toBeVisible();
+    expect(await page.evaluate(drift)).toBe("none");
+  });
+});
