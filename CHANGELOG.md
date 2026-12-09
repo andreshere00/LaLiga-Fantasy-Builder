@@ -6,6 +6,18 @@ entry, not a claim that every optional provider or deployment gate is complete.
 
 ## [Unreleased]
 
+## [0.7.13] - 2026-12-09
+
+### Automatic market rules
+
+- A league check that fails now says why: the rules response carries `lastError` and
+  `lastErrorAt` (`<step>:<category>:<status>`, e.g. `rules:fantasy_error:429`), and the worker
+  logs the same reason without tokens or upstream bodies. Before, a `degraded` league recorded
+  nothing, so a stalled list-only rule could not be diagnosed (migration
+  `0006_auto_market_last_error.sql`).
+- A timeout or dropped connection to LaLiga during a check now degrades the league and backs off,
+  instead of escaping the pass and retrying every 30 seconds.
+
 ### Frontend
 
 - Market and Players show one **Filters** button on phones and tablets instead of a wrapped row of column
@@ -15,6 +27,11 @@ entry, not a claim that every optional provider or deployment gate is complete.
   navigation, so the whole formation shows without scrolling (never narrower than 320px).
 - Club crests in player cards have a 44px touch area, and Market, Players and Lineup data labels are at
   least 12px (they were 9–11px).
+
+### Tooling
+
+- The `ux-best-practices` skill gained an audit procedure (`references/audit.md`): heuristic walkthrough,
+  WCAG 2.2 AA checks, phone-specific checks and a severity-ranked report template.
 
 ## [0.7.12] - 2026-12-06
 
@@ -38,16 +55,6 @@ entry, not a claim that every optional provider or deployment gate is complete.
   384 MiB; `SCRAPER_CACHE_MAX_ENTRIES` keeps the 512-entry limit). Before, 512 full pages could
   reach about 360 MB, since one page takes about 700 KB in memory, and push the container past
   its 512 MB limit. `/internal/health` reports `cache.bytes` and `cache.max_bytes`.
-
-### Automatic market rules
-
-- A league check that fails now says why: the rules response carries `lastError` and
-  `lastErrorAt` (`<step>:<category>:<status>`, e.g. `rules:fantasy_error:429`), and the worker
-  logs the same reason without tokens or upstream bodies. Before, a `degraded` league recorded
-  nothing, so a stalled list-only rule could not be diagnosed (migration
-  `0006_auto_market_last_error.sql`).
-- A timeout or dropped connection to LaLiga during a check now degrades the league and backs off,
-  instead of escaping the pass and retrying every 30 seconds.
 
 ## [0.7.11] - 2026-12-06
 
