@@ -1,6 +1,7 @@
 import { t, useTranslation } from "../../../i18n";
 import type { ReactElement } from "react";
 import { Help } from "../../../components/ui/Help";
+import { materialIconPaths } from "../../../assets/material-icons/paths";
 
 import { formatEuro, formatPercent, formatSignedEuro } from "../../../api/format";
 import {
@@ -36,18 +37,15 @@ export function ValueCell({
   const tone = variationPercentTone(variationPercent);
   const stats = marketValueSnapshot(valueHistory, marketValue);
 
-  const change =
-    absolute || percent ? (
-      <>
-        {absolute}
-        {percent ? ` (${percent})` : null}
-      </>
-    ) : (
-      "—"
-    );
+  // The row shows the relative change with a trend line; the absolute amount is in the tooltip.
+  const trend = variation == null || variation === 0 ? null : variation > 0 ? "up" : "down";
+  const change = percent ?? absolute ?? "—";
 
   return (
     <Help className="market-value-line" content={<>
+        {absolute ? <span className="market-value-tooltip-line">
+          {t("Change: ")}{absolute}{percent ? ` (${percent})` : null}
+        </span> : null}
         <span className="market-value-tooltip-line">
           {t("Last market value: ")}{formatMarketValueStat(stats.last)}
         </span>
@@ -67,7 +65,14 @@ export function ValueCell({
 
     </>}>
       <span className="market-value-primary">{formatEuro(marketValue)}</span>
-      <span className={`market-value-change ${tone}`}>{change}</span>
+      <span className={`market-value-change ${tone}`}>
+        {trend ? (
+          <svg className={`market-value-trend is-${trend}`} viewBox="0 0 24 24" aria-hidden="true" focusable="false">
+            <path d={trend === "up" ? materialIconPaths.trending_up : materialIconPaths.trending_down} />
+          </svg>
+        ) : null}
+        {change}
+      </span>
     </Help>
   );
 }

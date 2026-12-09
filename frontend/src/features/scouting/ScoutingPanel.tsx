@@ -182,7 +182,9 @@ export function ScoutingPanel() {
       <path d="M6 3h12v18l-6-4-6 4V3Z" stroke="currentColor" strokeWidth="1.5" fill="none" />
     </svg>
   } onClick={() => { const next = new URLSearchParams(params); next.set("scouting", "favorites"); setParams(next, { replace: true }); }}>
-    {t("Favorites")} ({scouting.favorites.size}){scouting.unread > 0 ? <span className="scouting-unread" aria-label={t("{{0}} unread alerts", { 0: scouting.unread })}>{scouting.unread}</span> : null}
+    {/* Phones swap the label for a bare count; the label stays the accessible name. */}
+    <span className="scouting-trigger-label">{t("Favorites")} ({scouting.favorites.size})</span>
+    <span className="scouting-trigger-count" aria-hidden="true">{scouting.favorites.size}</span>{scouting.unread > 0 ? <span className="scouting-unread" aria-label={t("{{0}} unread alerts", { 0: scouting.unread })}>{scouting.unread}</span> : null}
   </Button>;
 }
 

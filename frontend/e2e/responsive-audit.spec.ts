@@ -8,7 +8,7 @@ for (const route of ["/market", "/players"]) {
     await mockApplication(page);
     await page.setViewportSize({ width: 740, height: 360 });
     await page.goto(route);
-    await expect(page.locator(".market-row").first()).toBeVisible();
+    await expect(page.locator(".market-data-row").first()).toBeVisible();
     await page.evaluate(() => window.scrollTo(0, 300));
     // Sticky and fixed chrome must not cover more than 40% of the viewport.
     const pinned = await page.evaluate(() => {

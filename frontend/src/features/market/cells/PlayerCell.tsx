@@ -13,7 +13,7 @@ import { PlayerTile } from "../../lineup/PlayerTile";
 import { bidAmountTooltipLabel } from "../bidTooltip";
 import { protectionDescription } from "../model/protection";
 import type { MarketRow } from "../model/row";
-import { PlayerDetailsLink } from "../../players/PlayerDetailsLink";
+import { PlayerPortraitLink } from "../../players/PlayerDetailsLink";
 
 type PlayerCellProps = {
   row: MarketRow;
@@ -36,13 +36,7 @@ export function PlayerCell({ row, now, columnLabel = t("Player"), bookmark }: Pl
     <>
       <div className="market-card">
         {row.playerId && row.positionId !== 5 ? (
-          <PlayerDetailsLink
-            playerId={row.playerId}
-            playerName={row.name}
-            className="market-player-details-link"
-            card
-            returnTo="/market"
-          />
+          <PlayerPortraitLink playerId={row.playerId} returnTo="/market" />
         ) : null}
         <PlayerTile
           name={row.name}

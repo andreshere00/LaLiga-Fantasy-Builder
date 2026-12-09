@@ -1,8 +1,9 @@
 import { t, useTranslation } from "../../../i18n";
 import { Menu } from "@base-ui/react/menu";
-import { useRef } from "react";
+import { useId, useRef } from "react";
 import { Link } from "react-router-dom";
 import { Help } from "../../../components/ui/Help";
+import { formatEuro } from "../../../api/format";
 import bidIconUrl from "../../../assets/button_bid.svg";
 import { bidAmountTooltipLabel } from "../bidTooltip";
 import {
@@ -29,6 +30,8 @@ type MarketActionMenuProps = {
   actions: MarketActionsApi;
   detailsPlayer?: { id: string; name: string };
   detailsReturnTo?: string;
+  /** Show the user's bid amount inside the "Bid placed" button (the Market rows). */
+  showBidAmount?: boolean;
 };
 
 function menuItemTooltip(
@@ -52,9 +55,12 @@ function menuItemTooltip(
   return offer.disabledReason ?? CLAUSE_BLOCKED_MESSAGE;
 }
 
-export function MarketActionMenu({ row, context, actions, detailsPlayer, detailsReturnTo }: MarketActionMenuProps) {
+export function MarketActionMenu({
+  row, context, actions, detailsPlayer, detailsReturnTo, showBidAmount = false,
+}: MarketActionMenuProps) {
   useTranslation();
   const trigger = useRef<HTMLButtonElement>(null);
+  const bidAmountId = useId();
   const offersMenu = useMarketOffersMenu();
   const auto = useAutoMarket();
   const offers = resolveMarketActionOffers(row, context);
@@ -72,8 +78,17 @@ export function MarketActionMenu({ row, context, actions, detailsPlayer, details
     <div className="market-actions">
       <Menu.Root>
         <Help content={row.myBid ? bidAmountTooltipLabel(row.myBid.money) : null} trigger={<span />}>
-          <Menu.Trigger ref={trigger} className={"market-actions-trigger" + (bidded ? " is-bidded" : "")}>
-            {bidded ? <><img className="market-actions-bid-icon" src={bidIconUrl} alt="" aria-hidden /><span>{t("Bidded")}</span></> : t("Options")}
+          <Menu.Trigger ref={trigger}
+            className={"market-actions-trigger" + (bidded ? " is-bidded" : "") + (bidded && showBidAmount ? " has-bid-amount" : "")}
+            aria-describedby={row.myBid && showBidAmount ? bidAmountId : undefined}>
+            {row.myBid && showBidAmount ? <>
+              {/* The amount is a description, so the accessible name stays "Bid placed". */}
+              <span className="market-actions-bid-label">
+                <img className="market-actions-bid-icon" src={bidIconUrl} alt="" aria-hidden /><span>{t("Bidded")}</span>
+              </span>
+              <span className="market-actions-bid-amount" aria-hidden="true">{formatEuro(row.myBid.money)}</span>
+              <span id={bidAmountId} hidden>{bidAmountTooltipLabel(row.myBid.money)}</span>
+            </> : bidded ? <><img className="market-actions-bid-icon" src={bidIconUrl} alt="" aria-hidden /><span>{t("Bidded")}</span></> : t("Options")}
           </Menu.Trigger>
         </Help>
         <Menu.Portal><Menu.Positioner sideOffset={4} align="end" className="fb-menu-positioner">

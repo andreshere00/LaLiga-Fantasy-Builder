@@ -25,6 +25,11 @@ entry, not a claim that every optional provider or deployment gate is complete.
   has a trend icon and colour scale, injured or doubtful players get one alert under the header,
   the Favorite button explains what saving does, form values carry their units, results read
   Victory/Draw/Defeat and the radar reads "Better than 99 %" instead of "P99.4".
+- Market and Players: rows are about 80px on desktop (were 130–177px) and phone cards about 250px
+  (were 500–660px), with no captions; column headings are the filter buttons, and phones get one
+  funnel beside the search. FSYP has a colour bar, value changes have trend icons, a current bid
+  shows its amount inside **Bid placed**, the portrait opens the player's details, and the
+  Market toolbar no longer overlaps the balance on tablets.
 
 ## [0.7.13] - 2026-12-09
 

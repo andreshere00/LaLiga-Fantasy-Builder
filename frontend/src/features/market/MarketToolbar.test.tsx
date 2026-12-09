@@ -29,6 +29,12 @@ describe("MarketToolbar", () => {
     expect(screen.getByRole("button", { name: "Clear filters" })).toBeTruthy();
   });
 
+  it("MarketToolbar_filters_control_renders_beside_search", () => {
+    renderToolbar({ filtersControl: <button type="button">Filters</button> });
+    const controls = screen.getByRole("searchbox", { name: "Search market" }).closest(".market-search-controls");
+    expect(controls?.contains(screen.getByRole("button", { name: "Filters" }))).toBe(true);
+  });
+
   it("MarketToolbar_clear_filters_invokes_callback", () => {
     const { onClearFilters } = renderToolbar({ activeFilterCount: 1 });
     fireEvent.click(screen.getByRole("button", { name: "Clear filters" }));

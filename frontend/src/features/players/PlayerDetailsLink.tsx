@@ -50,3 +50,21 @@ export function PlayerDetailsLink({
     </Link>
   );
 }
+
+/**
+ * Makes a list-row portrait open the player detail screen. It covers the photo for pointer and
+ * touch only: the row's name link already reaches the same page by keyboard and screen reader, so
+ * this one is left out of the tab order and the accessibility tree. The club crest stays above it.
+ */
+export function PlayerPortraitLink({ playerId, returnTo }: { playerId: string; returnTo?: string }) {
+  return (
+    <Link
+      to={`/players/${encodeURIComponent(playerId)}`}
+      state={returnTo ? { returnTo } : undefined}
+      className="player-portrait-link"
+      tabIndex={-1}
+      aria-hidden="true"
+      {...preloadHandlers(`/players/${playerId}`)}
+    />
+  );
+}

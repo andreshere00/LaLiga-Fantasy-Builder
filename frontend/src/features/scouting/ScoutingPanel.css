@@ -70,3 +70,5 @@
   .scouting-form .player-score-badge { width:20px; height:20px; }
   .scouting-preferences .scouting-lead-time { align-items:stretch; flex-direction:column; gap:4px; }
 }
+/* Shown instead of the label only where a page hides the label (Players toolbar on phones). */
+.scouting-trigger-count { display:none; }

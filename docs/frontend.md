@@ -730,14 +730,15 @@ previous/next arrows, plus first/last buttons once there are more than three pag
 Above **1280px**, the catalog shows every comparison column side by side. From
 **1001px to 1280px** (tablet landscape), Team sits under the player name and Owned
 by under Availability, so the table fits without horizontal scrolling. At
-**1000px or less**, labeled player cards retain points, form, market value, clause,
-availability, ownership, and actions, two per row above 700px and one per row
-below. Up to 1000px wide the column labels give way to one **Filters** button (with a count of active
-columns) that opens a single sheet with every column's filter; above that, column filters wrap onto as many
-lines as needed instead of scrolling. Loading placeholders follow the row layout.
+**1000px or less**, compact caption-free player cards (about 250px tall) retain points,
+form, market value, clause, availability, ownership, and actions, two per row above 700px and
+one per row below; on phones the toolbar keeps the title, Favorites and Auto market on one row,
+each button showing its icon and count. Up to 1000px wide the column headings are hidden and a 44px funnel button beside the search (with a
+count of active columns, named **Filters** for assistive tech) opens a single sheet with every column's
+filter; above that, each column heading is itself the filter button, with its funnel right after the word. Loading placeholders follow the row layout.
 
-Market value also groups **Your bid** (red, only for a current bid) and **Release
-clause**, including its shield and lock countdown. Phone cards keep these facts
+Market value also groups the **Release clause**, including its shield and lock countdown; a
+current bid's amount is shown under **Bid placed** in the actions. Phone cards keep these facts
 in the value section. Only listed players have a bid count in Actions: known zero stays zero; missing or invalid counts show Unavailable.
 Owned, unlisted players retain their roster clause; free agents show Not applicable,
 while unknown clause/ownership data shows Unavailable. Known roster fields take
@@ -905,6 +906,21 @@ Code: `frontend/src/features/market/` (`model/`, `cells/`, `actions/`,
 `MarketPage.tsx`, `useMarketBoard.ts`). Row helpers are re-exported from
 `marketRows.ts`.
 
+The list is built to be scanned. On wide screens a row is about 80px: a 48 × 64 portrait, then
+bookmark · name · status flags on one line, value with its trend icon (rising green, falling
+red) and the clause with its timer on one line, and seller · bids · Options together. FSYP
+carries a 3px colour bar on its left edge (`fsypTone`: 7 or more strong, 5–7 good, 3–5 neutral,
+below 3 weak) while the number stays in the text colour. A current bid shows its amount under
+**Bid placed** inside the action button (its description, "Your bid: X €"), not as a separate
+coral figure. Up to 1000px rows become caption-free cards: photo | save · name · flags … FSYP;
+position · availability · ⏱ offer ends; value · trend · clause; the form chips; and a footer
+with seller and bids on the left and Options on the right. The column names stay as hidden
+text for assistive technology. Tapping a portrait opens the player's details (pointer only;
+the name link is the keyboard path), and the club crest keeps its own link. On tablets and
+phones the toolbar puts search and the filters funnel on the first line and the tools and
+balance on the second; the balance box fits its amount, and the pending-offers count is a chip
+inside **Offers**. The Players catalog uses the same rows, cards, FSYP scale and filters.
+
 ### Toolbar
 
 - **Amount available** groups the reported balance from
@@ -972,8 +988,8 @@ Code: `frontend/src/features/market/` (`model/`, `cells/`, `actions/`,
   one minute show `<1m`; absent or invalid dates show an unavailable indicator.
 - **Search and filters** (`marketFilters.ts`, column header filter icons): toolbar
   `query` matches player, seller and team; column editors use separate `player`
-  and `seller` strings (AND with `query`). Each filterable table column has a funnel
-  icon that opens min/max or text controls (market value 1.000–1.000.000 €,
+  and `seller` strings (AND with `query`). Each filterable table heading is a button
+  (its word plus a funnel) that opens min/max or text controls (market value 1.000–1.000.000 €,
   whole-number points/form). **Clear filters** in the toolbar resets everything;
   **Clear column filter** resets only that column. Filter state stays on the page
   across refetches; values use `useDeferredValue`. Column filters open a
@@ -1217,10 +1233,10 @@ schedule as a full-width section. Desktop can show all table columns together;
 mobile retains horizontal scrolling with pinned team identities. The bounded
 vertical table area keeps its heading, refresh action and column headers nearby.
 
-The market uses comparison rows with a 144px minimum height on desktop and
-labeled player cards at 1000px and below (two per row above 700px). From 1001px to 1100px
+The market uses comparison rows of about 80px on desktop and compact caption-free player
+cards at 1000px and below (two per row above 700px). From 1001px to 1100px
 Availability sits above Offer ends in one column. Cards keep points, form history, market value, availability,
-expiry and seller actions visible; column filters wrap instead of scrolling. The loading placeholder
+expiry and seller actions visible. The loading placeholder
 takes the same card shape at those widths, so the page does not jump from a table to cards. The result count reflects the active filters. Season averages
 are labeled explicitly, and LaLiga listings omit the inapplicable release-clause
 line. Transaction dialogs and confirmations retain their existing behavior.

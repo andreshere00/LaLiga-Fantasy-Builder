@@ -18,7 +18,13 @@ export function ReleaseClauseDetail({ row, now }: { row: ReleaseClauseData; now:
         {protection ? <Help content={protection} className="market-clause-protection">
           <img className="market-clause-shield" src={shieldIconUrl} alt={protection} />
         </Help> : null}
-        <span>{t("Release clause: ")}<span className={row.buyoutClause != null && row.buyoutClause > 0 ? "market-clause-amount" : undefined}>{value}</span></span>
+        <span>
+          {protection ? null : <svg className="market-clause-lock" viewBox="0 0 24 24" aria-hidden="true">
+            <rect x="5" y="11" width="14" height="10" /><path d="M8 11V7a4 4 0 0 1 8 0v4" />
+          </svg>}
+          <span className="visually-hidden">{t("Release clause: ")}</span>
+          <span className={row.buyoutClause != null && row.buyoutClause > 0 ? "market-clause-amount" : undefined}>{value}</span>
+        </span>
       </span>
       {countdown != null ? <Help content={clauseUnlockTooltip(countdown)} className="market-clause-timer">
         <span aria-hidden="true">{remainingLabel(row.clauseUnlockAt, now)}</span>

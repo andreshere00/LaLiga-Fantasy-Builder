@@ -2,7 +2,6 @@ import { PlayerBookmarkButton } from "../players/PlayerBookmarkButton";
 import { useScouting } from "../scouting/ScoutingProvider";
 import { t, useTranslation } from "../../i18n";
 import type { MarketActionsApi } from "./actions/useMarketActions";
-import { formatEuro } from "../../api/format";
 import type { MarketActionContext } from "./actions/marketActions";
 import { AvailabilityCell } from "./cells/AvailabilityCell";
 import { FormCell } from "./cells/FormCell";
@@ -91,9 +90,6 @@ export function MarketRowCells({
           variationPercent={row.variationPercent}
           valueHistory={row.valueHistory}
         />
-        {row.myBid ? <span className="market-bid-value">
-          {t("Your bid: ")}{formatEuro(row.myBid.money)}
-        </span> : null}
         {row.sellerKind !== "laliga" ? <ReleaseClauseDetail row={row} now={now} /> : null}
       </span>
       <span
