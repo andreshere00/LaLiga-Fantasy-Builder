@@ -1,11 +1,20 @@
 import { test, expect } from "@playwright/test";
-import { mockApplication } from "./fixtures";
+import { catalog, mockApplication } from "./fixtures";
 
 for (const theme of ["light", "dark"]) {
   for (const width of [320, 1024, 1440]) {
     test(`squad pagination frame and navigation ${theme} ${width}`, async ({ page }, info) => {
       await page.setViewportSize({ width, height: 1000 });
       await mockApplication(page);
+      if (width < 1100) {
+        // Narrow layouts show 16 players per page: a 20-player squad needs a second page.
+        await page.route("**/api/leagues/l1/teams/t1", (route) => route.fulfill({ json: {
+          id: "t1", manager: { managerName: "Demo Manager" }, teamValue: 80_000_000,
+          players: catalog.slice(0, 20).map((player) => ({
+            playerTeamId: "s" + player.id, buyoutClause: 10_000_000, playerMaster: player,
+          })),
+        } }));
+      }
       await page.addInitScript((value) => localStorage.setItem("lfb-theme", value), theme);
       await page.goto("/");
       const pager = page.locator(".squad-pager .pager");

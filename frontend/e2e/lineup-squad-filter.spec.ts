@@ -162,8 +162,8 @@ test("own listed players carry a market mark on the squad cards only", async ({ 
   await page.goto("/");
   const squad = page.locator(".squad-grid--ready");
   await expect(squad.getByRole("button", { name: /^Player 01/ })).toBeVisible();
-  await expect(squad.locator(".player-market-badge")).toHaveCount(0);
-  await page.getByRole("button", { name: "Next squad page" }).click();
+  await expect(squad.getByRole("button", { name: /^Player 01.*On the market/ })).toHaveCount(0);
+  // Phones show 16 players per page, so the whole 13-player squad is on the first page.
   await expect(squad.getByRole("button", { name: /^Player 13.*On the market/ })).toBeVisible();
   await expect(squad.locator(".player-market-badge")).toHaveCount(1);
   await expect(page.locator(".pitch-tile .player-market-badge")).toHaveCount(0);

@@ -23,7 +23,8 @@ for (const theme of ["light", "dark"]) {
         await page.goto(route === "players" ? "/players?q=Player" : "/market");
         await expect(page.locator(route === "players" ? ".players-row" : ".market-data-row").first()).toBeVisible();
         await page.evaluate(() => window.scrollTo(0, 600));
-        await expect.poll(() => page.evaluate(() => window.scrollY)).toBeGreaterThan(200);
+        // Compact rows make the wide market short: about 190px of scroll is enough to pin the headers.
+        await expect.poll(() => page.evaluate(() => window.scrollY)).toBeGreaterThan(150);
         const short = page.viewportSize()!.height <= 500;
         if (short) {
           // Landscape phones keep the whole screen for content: nothing stays pinned at the top.
