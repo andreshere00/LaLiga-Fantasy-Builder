@@ -6,7 +6,8 @@ description: >-
   built on Base UI, plain-CSS `fb-` design system, Anton/LALIGA Text fonts, light/dark tokens and
   en/es copy. Use whenever you create, change or review a page, component, dialog, form, table,
   widget, style, copy string or interaction under `frontend/src`, even when the request does not
-  mention UX, and when asked for a UX review or audit of the frontend.
+  mention UX, and when asked for a UX review, critique, accessibility, responsive or performance
+  audit of the frontend (heuristic walkthrough, WCAG 2.2 AA, severity-ranked report).
 ---
 
 # UX best practices for LaLiga Fantasy Builder
@@ -32,6 +33,8 @@ Optimise for fast, confident, reversible-where-possible decisions.
 Read [references/design-system.md](references/design-system.md) before touching styles or building
 a new component. Read [references/laws-of-ux.md](references/laws-of-ux.md) for the full set of 30
 laws with repo-specific "do / don't" guidance; the summary below covers what bites most often.
+When asked to audit, critique or review (not to build), follow
+[references/audit.md](references/audit.md) instead of improvising a review.
 
 ## Workflow for any frontend change
 
@@ -153,5 +156,7 @@ These are enforced by global CSS or existing tests; do not work around them.
 When you finish a frontend change, include a short "UX notes" line in your summary listing the
 laws that shaped the change and any deliberate trade-off (for example, "Hick's Law: moved
 rare filters behind a disclosure; Fitts's Law: kept 44px targets in the dense table"). When asked
-for a UX review, report findings grouped by law, each with the file and line, the user impact, and
-the concrete fix using the existing primitives.
+for a UX review of a diff, report findings grouped by law, each with the file and line, the user
+impact, and the concrete fix using the existing primitives. For a flow or full audit, use the
+severity-ranked report in [references/audit.md](references/audit.md): audit the mocked app, stop
+at every Fantasy confirmation dialog, and never confirm a write.
