@@ -11,7 +11,7 @@ directly and keeps the internal JWT in memory only.
 
 ## Spanish and English
 
-The header's Options button opens the league/account panel on mobile and desktop.
+The header's Options button (icon only, at every width) opens the league/account panel on mobile and desktop.
 The panel is grouped under captions instead of separate boxes: **Preferences**
 (language and theme), **League** (selector), and **Account** (a Profile row with
 avatar and chevron, then Log out/Log in), with hairline dividers between groups.
