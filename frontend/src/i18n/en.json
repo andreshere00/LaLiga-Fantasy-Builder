@@ -2275,5 +2275,10 @@
   "In line with typical": "In line with typical",
   "Season total": "Season total",
   "Starter": "Starter",
-  "Open LALIGA standings": "Open LALIGA standings"
+  "Open LALIGA standings": "Open LALIGA standings",
+  "Next matchweek unavailable": "Next matchweek unavailable",
+  "No upcoming matchweek": "No upcoming matchweek",
+  "Even": "Even",
+  "Matchweek {{0}} favourites": "Matchweek {{0}} favourites",
+  "Favourite": "Favourite"
 }
