@@ -1081,6 +1081,7 @@
 .team-news-read {
   display: inline-flex;
   align-items: center;
+  gap: 4px;
   min-height: 44px;
   color: var(--fb-secondary);
   font-size: 13px;

@@ -142,3 +142,21 @@ for (const motion of ["no-preference", "reduce"] as const) {
     expect(name).toBe(motion === "reduce" ? "none" : "fb-pulse");
   });
 }
+
+for (const theme of ["light", "dark"] as const) {
+  test(`team news links keep a space before the arrow: ${theme}`, async ({ page }) => {
+    await page.addInitScript((value) => localStorage.setItem("lfb-theme", value), theme);
+    await mockApplication(page);
+    await page.goto("/teams/4");
+    await expect(page.locator(".team-masthead")).toBeVisible();
+    const gap = await page.locator("body").evaluate((body) => {
+      const link = body.appendChild(document.createElement("a"));
+      link.className = "team-news-read";
+      const value = getComputedStyle(link).columnGap;
+      link.remove();
+      return value;
+    });
+    expect(gap).toBe("4px");
+  });
+
+}
