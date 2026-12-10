@@ -192,6 +192,12 @@ uv run poe up
 - API docs: http://localhost:8001/docs.
 - Scraping health: http://localhost:8002/health/live.
 
+Logs: every Python service prints one line per event as
+`time | date | path | method | level | message | latency`. Locally nothing is
+exported. `uv run poe up-otel` also starts the local OpenTelemetry collector
+(profile `otel`) and sends traces and logs from auth, API, workers, radar and
+scraping to it; it prints them with its `debug` exporter.
+
 LaLiga linking offers the methods enabled by the server: an approved browser
 callback, optional [manual desktop pairing](docs/authentication/manual-browser-pairing.md),
 or the guided macOS helper described in the [auth setup](backend/auth/README.md).

@@ -1,3 +1,6 @@
+# Local OpenTelemetry Collector (Compose profiles: full, otel).
+# Receives OTLP/HTTP traces and logs from the Python services on :4318
+# (/v1/traces, /v1/logs) and prints them. Nothing leaves the machine.
 receivers:
   otlp:
     protocols:
@@ -14,6 +17,10 @@ exporters:
 service:
   pipelines:
     traces:
+      receivers: [otlp]
+      processors: [batch]
+      exporters: [debug]
+    logs:
       receivers: [otlp]
       processors: [batch]
       exporters: [debug]
