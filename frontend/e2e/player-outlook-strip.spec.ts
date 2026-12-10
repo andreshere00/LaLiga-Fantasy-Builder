@@ -14,3 +14,12 @@ test("the section menu bars morph into a close mark while open", async ({ page }
   await expect(trigger.locator(".fb-section-menu-bar.is-top")).not.toHaveCSS("transform", "none");
 });
 
+test("the options dials slide on hover", async ({ page }) => {
+  await mockApplication(page);
+  await page.goto("/");
+  const trigger = page.locator(".nav-options-trigger");
+  const knob = trigger.locator(".nav-options-knob.is-top");
+  await expect(knob).toHaveCSS("transform", "none");
+  await trigger.hover();
+  await expect(knob).not.toHaveCSS("transform", "none");
+});

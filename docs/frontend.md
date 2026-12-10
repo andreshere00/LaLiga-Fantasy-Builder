@@ -122,7 +122,7 @@ motion turns that off. While the menu is open the ☰ bars morph into a ✕ (the
 the centre and the middle one fades); reduced motion swaps them without the transition. Up to 1000px the header keeps one row. The 44px logo matches the ☰ button's height, and the app
 name sits centred beside it whenever the bar leaves it more than 300px; otherwise the name stays
 for assistive technology only. The account options button uses a settings (tune)
-icon. Select lists mark the chosen option with a ← arrow. Every hover, press and focus change on links, buttons, rows and cards eases colour,
+icon whose dials slide along their tracks on hover and while the panel is open. Select lists mark the chosen option with a ← arrow. Every hover, press and focus change on links, buttons, rows and cards eases colour,
 border, outline and opacity over the shared colour duration (`global.css`, zero specificity,
 so a component's own transition wins); transforms are never animated on containers.
 Behind every page, two soft washes drift slowly on a fixed `body::before` layer: a faint

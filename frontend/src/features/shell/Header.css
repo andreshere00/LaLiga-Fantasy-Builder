@@ -93,6 +93,13 @@
 @media (hover:hover) and (prefers-reduced-motion:no-preference) {
   .nav-alerts-btn:hover svg { animation:nav-bell-ring calc(var(--fb-motion-slow) * 3) var(--fb-ease-out); }
 }
+/* The options dials slide along their tracks on hover and while the panel is open; reduced motion jumps. */
+.nav-options-track { fill:none; stroke:currentColor; stroke-width:2; }
+.nav-options-knob { fill:currentColor; transition:transform var(--fb-motion-slow) var(--fb-ease-out); }
+.nav-options-trigger:hover .nav-options-knob.is-top,.nav-actions.is-open > .nav-options-trigger .nav-options-knob.is-top { transform:translateX(-8px); }
+.nav-options-trigger:hover .nav-options-knob.is-mid,.nav-actions.is-open > .nav-options-trigger .nav-options-knob.is-mid { transform:translateX(9px); }
+.nav-options-trigger:hover .nav-options-knob.is-bottom,.nav-actions.is-open > .nav-options-trigger .nav-options-knob.is-bottom { transform:translateX(-5px); }
+@media (prefers-reduced-motion:reduce) { .nav-options-knob { transition:none; } }
 .nav-alerts-btn:focus-visible { outline:2px solid var(--ring, var(--fb-primary)); outline-offset:2px; }
 .nav-alerts-badge { position:absolute; top:-6px; right:-6px; min-width:18px; height:18px; padding:0 4px; box-sizing:border-box; display:grid; place-items:center; background:var(--fb-primary); color:var(--fb-on-brand); font:700 11px/1 var(--fb-font-body); font-variant-numeric:tabular-nums; }
 
