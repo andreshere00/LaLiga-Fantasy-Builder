@@ -52,6 +52,17 @@
   stroke-linecap: square;
 }
 
+/* ☰ morphs into ✕ while the menu is open: the outer bars swing onto the centre, the middle one fades. */
+.fb-section-menu-bar {
+  transform-box: view-box;
+  transform-origin: 12px 12px;
+  transition: transform var(--fb-motion-slow) var(--fb-ease-out),
+    opacity var(--fb-motion-fast) var(--fb-ease-out);
+}
+.fb-section-menu-trigger[data-popup-open] .fb-section-menu-bar.is-top { transform: rotate(45deg) translateY(5px); }
+.fb-section-menu-trigger[data-popup-open] .fb-section-menu-bar.is-mid { opacity: 0; transform: scaleX(0); }
+.fb-section-menu-trigger[data-popup-open] .fb-section-menu-bar.is-bottom { transform: rotate(-45deg) translateY(-5px); }
+
 .fb-section-menu-current {
   max-width: 50vw;
   overflow: hidden;
@@ -109,5 +120,5 @@
 
 @media (max-height: 500px) { .fb-section-menu { position: static; } }
 @media (prefers-reduced-motion: reduce) {
-  .fb-section-menu-trigger, .fb-section-menu-item, .fb-section-menu-popup { transition: none; }
+  .fb-section-menu-trigger, .fb-section-menu-item, .fb-section-menu-popup, .fb-section-menu-bar { transition: none; }
 }

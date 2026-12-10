@@ -122,7 +122,9 @@ export function SectionMenu({ label, sections, onSelect, hashHistory = false, cl
       <Menu.Root>
         <Menu.Trigger className="fb-section-menu-trigger" aria-label={`${t(label)}: ${t(active.label)}`}>
           <svg className="fb-section-menu-bars" viewBox="0 0 24 24" aria-hidden="true" focusable="false">
-            <path d="M4 7h16M4 12h16M4 17h16" />
+            <path className="fb-section-menu-bar is-top" d="M4 7h16" />
+            <path className="fb-section-menu-bar is-mid" d="M4 12h16" />
+            <path className="fb-section-menu-bar is-bottom" d="M4 17h16" />
           </svg>
           <span className="fb-section-menu-current" aria-hidden="true">{t(active.label)}</span>
         </Menu.Trigger>
