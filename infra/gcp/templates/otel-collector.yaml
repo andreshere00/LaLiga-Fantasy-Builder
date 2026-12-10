@@ -1,0 +1,50 @@
+# Production OpenTelemetry Collector. The Python services send OTLP/HTTP traces and logs to
+# otel-collector:4318 on the Compose networks; no port is published on the host.
+#
+# It authenticates with the fantasybuilder-otel service account key mounted at
+# GOOGLE_APPLICATION_CREDENTIALS (write-only roles); the project comes from that key. The
+# metadata guard blocks the metadata server for containers, so resource attributes are static
+# instead of detected with resourcedetection/gcp.
+receivers:
+  otlp:
+    protocols:
+      http:
+        endpoint: 0.0.0.0:4318
+
+processors:
+  # Refuse data before the container reaches its 96 MiB Compose limit.
+  memory_limiter:
+    check_interval: 1s
+    limit_mib: 72
+    spike_limit_mib: 16
+  resource:
+    attributes:
+      - {key: cloud.provider, value: gcp, action: upsert}
+      - {key: cloud.platform, value: gcp_compute_engine, action: upsert}
+      - {key: deployment.environment.name, value: production, action: upsert}
+  batch:
+    send_batch_size: 512
+    timeout: 5s
+
+exporters:
+  googlecloud:
+    log:
+      default_log_name: fantasybuilder
+    sending_queue:
+      queue_size: 500
+
+service:
+  telemetry:
+    logs:
+      level: warn
+    metrics:
+      level: none
+  pipelines:
+    traces:
+      receivers: [otlp]
+      processors: [memory_limiter, resource, batch]
+      exporters: [googlecloud]
+    logs:
+      receivers: [otlp]
+      processors: [memory_limiter, resource, batch]
+      exporters: [googlecloud]

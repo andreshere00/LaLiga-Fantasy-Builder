@@ -21,7 +21,8 @@ does not publish an application with development credentials.
 | Private backup bucket | Regional Standard storage, daily database dumps, lifecycle expiry after 14 days plus a 7-day soft-delete recovery window. |
 | Private host bootstrap bucket | Holds the startup scripts, one object per content. The VM runs the one that `startup-script-url` metadata points to as root at boot. |
 | Artifact Registry Docker repository | App images, cleanup of old untagged versions, protection for the three most recent versions. Tagged releases require deliberate cleanup. |
-| Five Secret Manager secret containers | Runtime, identity, auth, API, and scraper dotenv files; secret versions are uploaded outside Terraform. |
+| Six Secret Manager secret containers | Runtime, identity, auth, API, scraper and collector dotenv files; secret versions are uploaded outside Terraform. |
+| OpenTelemetry Collector identity | `fantasybuilder-otel` service account with only `roles/cloudtrace.agent` and `roles/logging.logWriter`, plus the Cloud Trace and Cloud Logging APIs. See [Tracing and logs](#tracing-and-logs). |
 | Optional GitHub publisher and deployer | Separate keyless identities restricted to this repository ID, `main` pushes, and the CI workflow; registry writer and VM deployment permissions. |
 | Optional operator IAM | OS administrator login, Compute read access, instance-scoped IAP access, and service-account use. |
 | Optional billing budget | Project usage before credits at 50%, 90%, and 100% thresholds. Alerts do not stop spending. |
@@ -34,12 +35,13 @@ disabled too. It acts once and does not detect a later manual re-enable or role 
 run the [security check](#security-check) for that. Destroying the resource re-enables the
 accounts without restoring removed roles.
 
-The VM service account can read only this repository, these five secrets and the
+The VM service account can read only this repository, these six secrets and the
 bootstrap bucket, and create objects only in the backup bucket. It cannot delete or
 download backups, or change its own bootstrap. Anyone who can write to the bootstrap
 bucket controls the VM, so leave write access to the provisioning identity.
 No service-account keys, application secrets, secret payload data sources, or
-secret-version resources are used by Terraform.
+secret-version resources are used by Terraform. The collector's key is created by hand (below)
+and never enters Terraform state.
 Docker's forwarding chain blocks container HTTP calls to the metadata server;
 host scripts retain metadata-based credentials. A Docker systemd pre-start rule
 restores this protection before containers resume after a reboot.
@@ -253,7 +255,7 @@ Copy the examples to an ignored directory on your workstation:
 ```bash
 mkdir -p tmp/gcp-secrets
 chmod 700 tmp/gcp-secrets
-for service in runtime identity auth api scraping; do
+for service in runtime identity auth api scraping otel; do
   cp "infra/gcp/examples/$service.env.example" "tmp/gcp-secrets/$service.env"
   chmod 600 "tmp/gcp-secrets/$service.env"
 done
@@ -264,7 +266,8 @@ generate each password/service token independently with `openssl rand -hex 32`.
 Database passwords are interpolated into connection URLs, so use these URL-safe
 hex values. Generate the vault AES key with `openssl rand -base64 32`. Provide a
 stable random `BETTER_AUTH_SECRET`, real authenticated SMTP credentials, a
-verified email sender, and a real scraper contact. Unused social-provider keys
+verified email sender, a real scraper contact, and the collector key described in
+[`otel.env.example`](examples/otel.env.example). Unused social-provider keys
 must be omitted entirely rather than set to empty strings.
 
 For an existing installation, preserve the identity secret, vault key, passwords,
@@ -272,12 +275,12 @@ and data. Changing dotenv passwords does not change existing PostgreSQL roles;
 changing the vault/identity encryption keys can make stored data unreadable.
 Coordinate real rotations separately.
 
-Upload all five files. The following uses the default `name_prefix`; use the
+Upload all six files. The following uses the default `name_prefix`; use the
 actual names from `terraform output secret_names` if you changed it:
 
 ```bash
 PROJECT_ID=your-existing-project-id
-for service in runtime identity auth api scraping; do
+for service in runtime identity auth api scraping otel; do
   gcloud secrets versions add "fantasybuilder-$service-env" \
     --project="$PROJECT_ID" --data-file="tmp/gcp-secrets/$service.env"
 done
@@ -354,6 +357,61 @@ stop `fantasybuilder-auto-market-worker-1` and delete the rows in `auto_market_g
 The worker shares the VM's memory and CPU budget. Include polling and database
 backup activity in capacity checks; this documentation does not claim the
 four-user sizing has been load-tested with scouting enabled.
+
+### Tracing and logs
+
+The Python services (auth, API, both workers, the radar job and scraping) run with
+`APP_ENV=production` and send OTLP/HTTP traces and logs to `otel-collector:4318`. The
+`otel-collector` container (`otel/opentelemetry-collector-contrib`, config in
+[`templates/otel-collector.yaml`](templates/otel-collector.yaml)) applies `memory_limiter`,
+static GCP resource attributes and `batch`, then writes traces to Cloud Trace and logs, with
+their trace ids, to Cloud Logging (log name `fantasybuilder`). Docker's `json-file` logs stay
+as they are.
+
+- No port is published: only containers on the Compose `internal` and `egress` networks
+  reach it. It is not on the database network.
+- Nothing depends on it. If it stops, the services drop telemetry and keep serving.
+- The metadata guard blocks containers from the VM identity, so the collector cannot use it.
+  It authenticates with a key of `fantasybuilder-otel`, which can only write traces and log
+  entries. `fantasybuilder-fetch-secrets` decodes `OTEL_WRITER_KEY_BASE64` from the
+  `otel` payload into `otel-writer.json` in the private release directory. Only the
+  collector mounts that file. A release fails before startup when the key is missing or is
+  not a service account key.
+- For the same reason resource attributes are static: `resourcedetection/gcp` would need
+  the metadata server.
+- It has a 96 MiB memory limit; `memory_limiter` refuses data above 72 MiB. The
+  long-running services' limits sum to 1792 MiB on the 2 GB host.
+
+Rotate the key by creating a new one, uploading a new `otel-env` version, deploying, and then
+deleting the old key with `gcloud iam service-accounts keys delete`. If an organization
+policy blocks key creation (`iam.disableServiceAccountKeyCreation`), keys cannot be created
+in this project; leave telemetry off by setting `OTEL_ENABLED=false` in the service payloads.
+
+Expected usage, for about four users, stays inside the free tiers (2.5 million spans
+ingested and 50 GiB of logs a month; see the
+[cost architecture](../../docs/deployment/google-cloud-cost-architecture.md)). To export
+fewer spans, set `OTEL_TRACES_SAMPLER=parentbased_traceidratio` and
+`OTEL_TRACES_SAMPLER_ARG` in a service payload.
+
+### Upgrading an existing installation for tracing
+
+Each step changes the live project; run it only after approval.
+
+1. Review the plan and apply Terraform: it enables the two APIs, creates the
+   `fantasybuilder-otel` account and its two roles, the `fantasybuilder-otel-env` secret
+   container and a new bootstrap object.
+2. Create the key and upload `otel.env` as shown in
+   [`otel.env.example`](examples/otel.env.example). Delete the local key file afterwards.
+3. Rerun the startup script to install the new Compose file, collector config and
+   `fetch-secrets`. Before this step a release does not need the `otel` payload; from
+   this step on it does.
+4. Run `fantasybuilder-deploy`.
+5. Open the app, then find the request's trace in Cloud Trace and its log lines (same
+   trace id) in Cloud Logging. Check `docker stats` for the collector's memory.
+
+To roll back, set `OTEL_ENABLED=false` in the service payloads and deploy, then stop the
+collector (`docker compose ... stop otel-collector`). The radar job reads no payload, so its
+exports stop only when the collector does; its spans are then dropped and the job carries on.
 
 ## 4. Set DNS and activate
 

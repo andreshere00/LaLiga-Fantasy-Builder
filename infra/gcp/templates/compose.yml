@@ -11,7 +11,8 @@ x-runtime: &runtime
 
 # Each service gets a memory ceiling, so one that leaks is killed and restarted by Docker
 # instead of starving the 2 GB host. memswap_limit equals mem_limit so a leak cannot spill into swap.
-# The limits sum to under 1.8 GB. The scraper caches up to 128 MiB of pages in memory.
+# The long-running limits sum to 1792 MiB. The scraper caches up to 128 MiB of pages in memory;
+# it gave 32 MiB to the OpenTelemetry Collector.
 services:
   postgres:
     <<: *runtime
@@ -95,6 +96,8 @@ services:
       AUTO_MARKET_SERVICE_TOKEN: ${AUTO_MARKET_SERVICE_TOKEN:?Set AUTO_MARKET_SERVICE_TOKEN}
       DEBUG: "false"
       USE_MEMORY_STORE: "false"
+      APP_ENV: production
+      OTEL_EXPORTER_OTLP_ENDPOINT: http://otel-collector:4318
       DATABASE_URL: postgresql://fantasy_vault:${VAULT_DB_PASSWORD:?Set VAULT_DB_PASSWORD}@postgres:5432/fantasy_auth
       REDIS_URL: redis://redis:6379/0
       AUTH_JWKS_URL: http://identity:8003/auth/jwks
@@ -123,6 +126,8 @@ services:
       SCOUTING_DATABASE_URL: postgresql://fantasy_api:${APP_DB_PASSWORD:?Set APP_DB_PASSWORD}@postgres:5432/fantasy_app
       SCOUTING_SERVICE_TOKEN: ${SCOUTING_SERVICE_TOKEN:?Set SCOUTING_SERVICE_TOKEN}
       DEBUG: "false"
+      APP_ENV: production
+      OTEL_EXPORTER_OTLP_ENDPOINT: http://otel-collector:4318
       AUTH_JWKS_URL: http://identity:8003/auth/jwks
       AUTH_INTERNAL_BASE_URL: http://auth:8000
       INTERNAL_JWT_ISSUER: https://${APP_DOMAIN}/auth
@@ -150,6 +155,8 @@ services:
     healthcheck:
       disable: true
     environment:
+      APP_ENV: production
+      OTEL_EXPORTER_OTLP_ENDPOINT: http://otel-collector:4318
       SCOUTING_DATABASE_URL: postgresql://fantasy_api:${APP_DB_PASSWORD:?Set APP_DB_PASSWORD}@postgres:5432/fantasy_app
       SCOUTING_SERVICE_TOKEN: ${SCOUTING_SERVICE_TOKEN:?Set SCOUTING_SERVICE_TOKEN}
       AUTH_INTERNAL_BASE_URL: http://auth:8000
@@ -168,6 +175,8 @@ services:
     healthcheck:
       disable: true
     environment:
+      APP_ENV: production
+      OTEL_EXPORTER_OTLP_ENDPOINT: http://otel-collector:4318
       AUTO_MARKET_DATABASE_URL: ${AUTO_MARKET_DATABASE_URL:?Set AUTO_MARKET_DATABASE_URL}
       AUTO_MARKET_SERVICE_TOKEN: ${AUTO_MARKET_SERVICE_TOKEN:?Set AUTO_MARKET_SERVICE_TOKEN}
       AUTH_INTERNAL_BASE_URL: http://auth:8000
@@ -189,6 +198,8 @@ services:
       SCRAPING_BASE_URL: http://scraping:8002
       SCRAPING_SERVICE_TOKEN: ${SCRAPING_SERVICE_TOKEN:?Set SCRAPING_SERVICE_TOKEN}
       RADAR_DATASET_ROOT: ""
+      APP_ENV: production
+      OTEL_EXPORTER_OTLP_ENDPOINT: http://otel-collector:4318
     volumes:
       - "${RADAR_DATA_DIR:-/var/lib/fantasybuilder/radar}:/data/radar"
       - "${RADAR_REVIEW_DIR:-/var/lib/fantasybuilder/radar-review}:/data/radar-review:ro"
@@ -201,13 +212,15 @@ services:
 
   scraping:
     <<: *runtime
-    mem_limit: 512m
-    memswap_limit: 512m
+    mem_limit: 480m
+    memswap_limit: 480m
     image: ${SCRAPING_IMAGE:?Set SCRAPING_IMAGE}
     env_file: ["${CONFIG_DIR:-/etc/fantasybuilder/current}/scraping.env"]
     environment:
       DEBUG: "false"
       SCRAPING_SERVICE_PORT: "8002"
+      APP_ENV: production
+      OTEL_EXPORTER_OTLP_ENDPOINT: http://otel-collector:4318
       SCRAPING_SERVICE_TOKEN: ${SCRAPING_SERVICE_TOKEN:?Set SCRAPING_SERVICE_TOKEN}
       SCRAPING_EXPOSE_DOCS: "false"
     # Rate limiting and cache remain in one process, as in the current service.
@@ -216,6 +229,23 @@ services:
       interval: 10s
       timeout: 5s
       retries: 3
+    networks: [internal, egress]
+
+  # Receives OTLP/HTTP from the Python services and writes to Cloud Trace and Cloud Logging.
+  # No published port; nothing depends on it, so the application runs on if it is down. Its
+  # only credential is the write-only fantasybuilder-otel key from the otel secret.
+  otel-collector:
+    <<: *runtime
+    mem_limit: 96m
+    memswap_limit: 96m
+    image: otel/opentelemetry-collector-contrib:0.120.0
+    command: ["--config=/etc/otelcol/config.yaml"]
+    read_only: true
+    environment:
+      GOOGLE_APPLICATION_CREDENTIALS: /etc/otelcol/credentials.json
+    volumes:
+      - ./otel-collector.yaml:/etc/otelcol/config.yaml:ro
+      - "${CONFIG_DIR:-/etc/fantasybuilder/current}/otel-writer.json:/etc/otelcol/credentials.json:ro"
     networks: [internal, egress]
 
   frontend:

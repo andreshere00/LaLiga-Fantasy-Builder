@@ -137,7 +137,7 @@ the application and its databases.
 | Disk | One 30 GiB standard persistent disk, initially for OS, images, database volume, and Caddy data. Monitor capacity; do not let old images fill it. |
 | Public networking | One reserved Standard Tier IPv4; DNS A record for `fantasybuilder.es`. |
 | TLS and routing | Caddy on 80/443; `/auth/*` directly to identity with the actual client IP; other paths through frontend/Nginx. |
-| Runtime | Production Compose template, one instance per backend plus a separate scouting process from the API image. Local Compose uses the `apps` profile; optional OTEL stays disabled initially. |
+| Runtime | Production Compose template, one instance per backend plus a separate scouting process from the API image. Local Compose uses the `apps` profile; production runs an OpenTelemetry Collector that writes to Cloud Trace and Cloud Logging (see [Telemetry](#telemetry)). |
 | Storage isolation | PostgreSQL identity/vault/application databases and roles remain separate; durable PostgreSQL and Caddy volumes. Redis stays private. |
 | Backups | Daily logical backups of the identity, auth and application scouting databases to a private regional Cloud Storage bucket. Bound retention; rehearse restoring them. Back up vault and identity secrets separately. |
 | Access | SSH through IAP with OS Login; restrict SSH to IAP's required source range rather than opening it to everyone. |
@@ -217,3 +217,25 @@ remaining-credit check, or production load test was performed. A single VM is
 one failure domain: application and data access stop together during downtime.
 That tradeoff is reasonable for four users if brief outages and restore-based
 recovery are acceptable.
+
+## Telemetry
+
+The OpenTelemetry Collector on the VM writes traces to Cloud Trace and logs to Cloud Logging.
+Both stay inside their free tiers at the current size (about four users). This is an
+estimate from the code's span and log volume, not a measurement:
+
+| Source | Spans a month | INFO log lines a month |
+| --- | --- | --- |
+| API requests (about 2,000 a day, about 10 spans each) | 600,000 | 120,000 |
+| Auto-market worker (one tick every 30 s, about 5 spans) | 430,000 | 90,000 |
+| Scouting worker (one tick every 60 s, about 3 spans) | 130,000 | 45,000 |
+| Weekly radar refresh (about 750 players, about 25 spans each) | 80,000 | 20,000 |
+| **Total** | **about 1.25 million** | **about 275,000** |
+
+Cloud Trace includes 2.5 million ingested spans a month at no charge. At about 1 KB a line,
+the log lines come to well under 1 GiB a month against Cloud Logging's 50 GiB allotment.
+Spans are kept 30 days and log entries 30 days, both at no charge. The collector uses at most
+96 MiB of the VM's memory and adds no infrastructure cost. If the span count approaches the
+allotment, set `OTEL_TRACES_SAMPLER=parentbased_traceidratio` with a ratio in
+`OTEL_TRACES_SAMPLER_ARG`.
+

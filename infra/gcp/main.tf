@@ -17,9 +17,9 @@ locals {
     "compute.googleapis.com", "iam.googleapis.com", "iap.googleapis.com",
     "oslogin.googleapis.com", "storage.googleapis.com",
     "artifactregistry.googleapis.com", "secretmanager.googleapis.com",
-    "cloudresourcemanager.googleapis.com",
+    "cloudresourcemanager.googleapis.com", "cloudtrace.googleapis.com", "logging.googleapis.com",
   ], var.github_actions == null ? [] : ["iamcredentials.googleapis.com", "sts.googleapis.com"], var.billing_account_id == null ? [] : ["billingbudgets.googleapis.com"]))
-  secret_ids = { for name in ["runtime", "identity", "auth", "api", "scraping"] : name => "${var.name_prefix}-${name}-env" }
+  secret_ids = { for name in ["runtime", "identity", "auth", "api", "scraping", "otel"] : name => "${var.name_prefix}-${name}-env" }
   operator_roles = {
     for pair in setproduct(var.admin_members, ["roles/compute.osAdminLogin", "roles/compute.viewer"]) :
     "${pair[0]}:${pair[1]}" => { member = pair[0], role = pair[1] }
@@ -47,6 +47,7 @@ locals {
     "/opt/fantasybuilder/compose.yml"                          = { mode = "0644", content = file("${path.module}/templates/compose.yml") }
     "/opt/fantasybuilder/Caddyfile"                            = { mode = "0644", content = file("${path.module}/../../docker/Caddyfile") }
     "/opt/fantasybuilder/identity.sh"                          = { mode = "0644", content = file("${path.module}/../../docker/postgres/identity.sh") }
+    "/opt/fantasybuilder/otel-collector.yaml"                  = { mode = "0644", content = file("${path.module}/templates/otel-collector.yaml") }
     "/etc/systemd/system/docker.service.d/fantasybuilder.conf" = { mode = "0644", content = file("${path.module}/templates/docker-metadata-guard.conf") }
     }, {
     for name in ["fetch-secrets", "release", "start", "backup", "deploy", "metadata-guard", "radar-sync", "autoheal"] :
@@ -133,6 +134,23 @@ resource "google_service_account" "vm" {
   account_id   = "${var.name_prefix}-vm"
   display_name = "Fantasy Builder VM: secrets, image pulls, backup uploads"
   depends_on   = [google_project_service.required]
+}
+
+# The OpenTelemetry Collector's own identity. The metadata guard keeps every container away
+# from the VM identity (Secret Manager read), so the collector authenticates with a key of this
+# account instead: it can only write traces and log entries. The key is created by hand with
+# gcloud and uploaded to the otel secret, so it never enters Terraform state.
+resource "google_service_account" "otel_writer" {
+  account_id   = "${var.name_prefix}-otel"
+  display_name = "Fantasy Builder OTel Collector: write traces and logs only"
+  depends_on   = [google_project_service.required]
+}
+
+resource "google_project_iam_member" "otel_writer" {
+  for_each = toset(["roles/cloudtrace.agent", "roles/logging.logWriter"])
+  project  = var.project_id
+  role     = each.value
+  member   = "serviceAccount:${google_service_account.otel_writer.email}"
 }
 
 resource "google_storage_bucket" "backups" {
