@@ -6,6 +6,8 @@ entry, not a claim that every optional provider or deployment gate is complete.
 
 ## [Unreleased]
 
+## [0.7.14] - 2026-12-10
+
 ### API
 
 - `GET /players/{id}/stats/profile` and the detail aggregate return `source_url`, the player's FutbolFantasy page.
