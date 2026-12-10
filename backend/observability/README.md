@@ -99,6 +99,7 @@ without an active span. Never pass arguments, bodies, raw URLs with ids, or toke
 from fantasy_observability.asgi import RequestContextMiddleware, TracedAPIRouter, outbound_headers
 
 router = TracedAPIRouter()  # every route endpoint traced at INFO, health paths excluded
+# Health paths: /health, /health/live, /health/ready, /healthz, /ready, /readyz, /livez
 app.add_middleware(RequestContextMiddleware)  # X-Request-Id in and out, one access line,
                                               # joins an incoming traceparent
 httpx.get(url, headers=outbound_headers())  # forwards X-Request-Id and traceparent

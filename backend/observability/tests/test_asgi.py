@@ -42,6 +42,7 @@ def read_sync() -> dict[str, str]:
 
 
 @router.get("/health")
+@router.get("/health/live")
 def health() -> dict[str, str]:
     return {"status": "ok"}
 
@@ -161,9 +162,11 @@ def test_middleware_skips_access_line_for_health(pipe_logs: LogCapture) -> None:
 
     # Act
     response = client.get("/health")
+    live = client.get("/health/live")
 
     # Assert
     assert response.headers["x-request-id"]
+    assert live.status_code == 200
     assert not [line for line in pipe_logs.lines if "GET /health" in line]
 
 
