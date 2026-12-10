@@ -14,6 +14,7 @@ import { bidAmountTooltipLabel } from "../bidTooltip";
 import { protectionDescription } from "../model/protection";
 import type { MarketRow } from "../model/row";
 import { PlayerPortraitLink } from "../../players/PlayerDetailsLink";
+import { PlayerOutlookStrip } from "../../players/PlayerOutlookStrip";
 
 type PlayerCellProps = {
   row: MarketRow;
@@ -81,6 +82,7 @@ export function PlayerCell({ row, now, columnLabel = t("Player"), bookmark }: Pl
             ) : null}
           </span>
         </span>
+        {row.playerId && row.positionId !== 5 ? <PlayerOutlookStrip playerId={row.playerId} /> : null}
       </span>
     </>
   );

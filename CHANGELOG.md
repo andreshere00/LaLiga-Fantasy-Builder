@@ -8,6 +8,7 @@ entry, not a claim that every optional provider or deployment gate is complete.
 
 ### Frontend
 
+- Market and Players cards summarise form, starter likelihood, hierarchy and injury risk as one row of icons, with the words in a tooltip.
 - The options button's dials slide along their tracks on hover and while the panel is open.
 - The ☰ section menu button morphs into a ✕ while its menu is open.
 - Abbreviated LALIGA standings headers (#, Pts, W, D, L, GF, GA, GD) explain themselves on hover, focus or tap.

@@ -1,0 +1,20 @@
+/* Four icons in one 44px-tall target: form, starter likelihood, squad role, injury risk. */
+.player-outlook-strip {
+  display:inline-flex; align-items:center; gap:10px; min-height:44px; padding:0 2px;
+  color:var(--fb-secondary); cursor:help;
+}
+.player-outlook-strip:focus-visible { outline:2px solid var(--fb-focus); outline-offset:3px; }
+.player-outlook-strip.is-loading { cursor:default; }
+.player-outlook-strip-skeleton { width:112px; height:20px; }
+.player-outlook-chip { display:inline-flex; align-items:center; gap:4px; }
+.player-outlook-chip img { display:block; width:20px; height:20px; }
+.player-outlook-chip .player-form-rating-icon.is-dark { display:none; }
+:root[data-theme="dark"] .player-outlook-chip .player-form-rating-icon.is-light { display:none; }
+:root[data-theme="dark"] .player-outlook-chip .player-form-rating-icon.is-dark { display:block; }
+:root[data-theme="dark"] .player-outlook-chip .player-outlook-neutral-icon { filter:brightness(0) invert(1); }
+.player-outlook-percent { font:600 13px/1 var(--fb-font-body); font-variant-numeric:tabular-nums; }
+.player-outlook-chip[data-tone="low"] .player-outlook-percent { color:var(--fb-muted); }
+.player-outlook-tooltip { display:grid; gap:2px; margin:0; }
+.player-outlook-tooltip > div { display:flex; justify-content:space-between; gap:12px; }
+.player-outlook-tooltip dt { font-weight:400; }
+.player-outlook-tooltip dd { margin:0; font-weight:700; }

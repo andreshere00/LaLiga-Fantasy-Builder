@@ -1,6 +1,30 @@
 import { test, expect } from "@playwright/test";
 import { mockApplication } from "./fixtures";
 
+for (const width of [390, 1024, 1440]) {
+  test(`market cards summarise form, starter, hierarchy and injury risk as icons: ${width}`, async ({ page }, info) => {
+    await mockApplication(page);
+    await page.setViewportSize({ width, height: 900 });
+    await page.goto("/market");
+    const strip = page.getByTestId("player-outlook-strip").first();
+    await expect(strip).toBeVisible();
+    await expect(strip).toHaveAccessibleName(
+      "Form: Good. Starter likelihood: 85%. Hierarchy: Key player. Injury risk: Low",
+    );
+    await expect(strip.locator(".player-outlook-chip")).toHaveCount(4);
+    expect((await strip.boundingBox())!.height).toBeGreaterThanOrEqual(44);
+    await strip.hover();
+    await expect(page.getByRole("tooltip")).toContainText("Injury risk");
+    await page.screenshot({ path: info.outputPath(`market-outlook-${width}.png`) });
+  });
+}
+
+test("players rows show the same outlook icons", async ({ page }) => {
+  await mockApplication(page);
+  await page.goto("/players?q=Player");
+  await expect(page.getByTestId("player-outlook-strip").first()).toBeVisible();
+});
+
 test("the section menu bars morph into a close mark while open", async ({ page }) => {
   await mockApplication(page);
   await page.setViewportSize({ width: 390, height: 844 });

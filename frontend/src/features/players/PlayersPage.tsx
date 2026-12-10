@@ -48,6 +48,7 @@ import { useMarketBoard } from "../market/useMarketBoard";
 import type { SquadCard } from "../../api/mappers";
 import { MarketPlayerSearch } from "../market/MarketPlayerSearch";
 import availableIcon from "../../assets/button_available.svg";
+import { PlayerOutlookStrip } from "./PlayerOutlookStrip";
 import { PlayerBookmarkButton } from "./PlayerBookmarkButton";
 import { PlayerPortraitLink } from "./PlayerDetailsLink";
 import { PlayersScreenLoading } from "./PlayerScreenLoading";
@@ -178,6 +179,7 @@ function PlayersListRow({
             </Help> : null}
           </span>
         </span>
+        {row.positionId !== 5 ? <PlayerOutlookStrip playerId={row.playerId} /> : null}
       </span>
       <span className="market-cell players-team-cell" role="cell" data-column="team" data-label={t("Team")}>{row.teamName ? <ClubLink badgeUrl={row.teamBadgeUrl} name={row.teamName}>{row.teamName}</ClubLink> : "—"}</span>
       <span className="market-cell" role="cell" data-column="position" data-label={t("Position")}>
