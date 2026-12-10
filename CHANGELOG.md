@@ -6,6 +6,8 @@ entry, not a claim that every optional provider or deployment gate is complete.
 
 ## [Unreleased]
 
+## [0.7.15] - 2026-12-10
+
 ### Frontend
 
 - The lineup builder lists the next matchweek's fixtures with each club's LALIGA position and the favourite.
