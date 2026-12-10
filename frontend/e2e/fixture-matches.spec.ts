@@ -1,7 +1,7 @@
 import { readFileSync } from "node:fs";
 import { resolve } from "node:path";
 import { test, expect, type Page } from "@playwright/test";
-import { mockApplication } from "./fixtures";
+import { mockApplication, standingsFixture } from "./fixtures";
 
 const crests = JSON.parse(readFileSync(resolve(process.cwd(), "e2e/fixtures/club-crests.json"), "utf8")) as Record<string, string>;
 const clubs = [4, 15, 3, 2, 5, 17, 16, 20, 18, 28, 6, 13, 9, 33, 8, 14, 21, 7, 11, 19];
@@ -259,4 +259,22 @@ test("browse previous and next fixtures without changing the lineup week", async
   await expect(panel.getByRole("heading", { name: "LALIGA · Fixture 8" })).toBeVisible();
   await expect(panel.getByRole("button", { name: "Current fixture" })).toHaveCount(0);
   expect(api.calls.writes).toEqual([]);
+});
+
+test("each fixture club shows its last five LALIGA results", async ({ page }) => {
+  await page.setViewportSize({ width: 1440, height: 1000 });
+  await mockFixtureMatches(page);
+  await page.route(/\/api\/competitions\/\d+\/standings/, (route) => route.fulfill({ json: {
+    ...standingsFixture,
+    rows: standingsFixture.rows.map((row: { team: Record<string, unknown> }, index: number) =>
+      ({ ...row, team: { ...row.team, id: clubs[index] } })),
+  } }));
+  await page.goto("/");
+  const panel = page.getByRole("region", { name: "LALIGA · Fixture 8", exact: true });
+  const first = panel.locator("li.fixture-match").first();
+  await expect(first.locator(".fixture-match-form")).toHaveCount(2);
+  const results = standingsFixture.rows[0].last5Matches.map((match: { result: string }) => match.result);
+  await expect(first.locator(".fixture-match-form").first().locator(".fixture-form-chip")).toHaveText(results);
+  await expect(first.locator(".fixture-match-form").first().locator(".visually-hidden"))
+    .toHaveText(/^Last 5 LaLiga matches: /);
 });

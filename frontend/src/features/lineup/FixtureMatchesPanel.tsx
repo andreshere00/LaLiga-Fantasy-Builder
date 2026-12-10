@@ -1,9 +1,10 @@
 import { durationLabel, numberFormatter, dateFormatter } from "../../i18n/format";
 import { ClubLink } from "../../components/links/EntityLinks";
-import { t, useTranslation, useLanguage } from "../../i18n";
-import { Fragment, useEffect, useId, useRef, useState, type CSSProperties, type ReactElement } from "react";
+import { t, useTranslation, useLanguage, language as currentLanguage } from "../../i18n";
+import { Fragment, useEffect, useId, useMemo, useRef, useState, type CSSProperties, type ReactElement } from "react";
 import type { FixtureWeatherDto } from "../../api/schemas";
 import { useAuth } from "../../auth/AuthProvider";
+import { useCompetitionStandingsQuery } from "../../api/queries";
 import { Badge } from "../../components/ui/Badge";
 import { Button } from "../../components/ui/Button";
 import { Card, CardContent, CardHeader, CardTitle } from "../../components/ui/Card";
@@ -76,9 +77,32 @@ function MatchForecast({ match, row, loading, failed, now, sharedNote }: Forecas
   );
 }
 
-function FixtureMatch({ match, forecast, weatherLoading, weatherFailed, now, isNext, sharedNote }: {
+type FormResult = "W" | "D" | "L";
+const FORM_LABELS: Record<FormResult, string> = { W: "Win", D: "Draw", L: "Loss" };
+const formLetter = (result: FormResult) => currentLanguage() === "es"
+  ? ({ W: "G", D: "E", L: "P" } as const)[result] : result;
+
+/** Last five LaLiga results, oldest to newest, as letter chips (colour repeats the letter). */
+function RecentForm({ results }: { results: readonly FormResult[] | undefined }) {
+  useTranslation();
+  if (!results?.length) return <span className="fixture-match-form" />;
+  return (
+    <span className="fixture-match-form">
+      <span className="visually-hidden">
+        {t("Last 5 LaLiga matches")}: {results.map((result) => t(FORM_LABELS[result])).join(", ")}
+      </span>
+      {results.map((result, index) => (
+        <span key={index} className={`fixture-form-chip fixture-form-chip--${result}`} aria-hidden="true">
+          {formLetter(result)}
+        </span>
+      ))}
+    </span>
+  );
+}
+
+function FixtureMatch({ match, forecast, weatherLoading, weatherFailed, now, isNext, sharedNote, form }: {
   match: PanelMatch; isNext: boolean; forecast: FixtureWeatherDto | undefined; weatherLoading: boolean; weatherFailed: boolean;
-  now: number; sharedNote: boolean;
+  now: number; sharedNote: boolean; form: ReadonlyMap<string, readonly FormResult[]>;
 }) {
   useTranslation();
   const status = match.status === "finished" ? "Finished" : match.status === "unconfirmed"
@@ -94,6 +118,7 @@ function FixtureMatch({ match, forecast, weatherLoading, weatherFailed, now, isN
         <div className="fixture-match-team" key={index}>
           <span className="fixture-match-crest" aria-hidden="true"><BadgeImage media={clubMediaFromFixture(team)} fallback="—" /></span>
           <ClubLink teamId={index === 0 ? match.homeId : match.awayId} badgeUrl={team.badge}>{team.name}</ClubLink>
+          <RecentForm results={form.get(String(index === 0 ? match.homeId : match.awayId))} />
           <span className={`fixture-match-score${(index === 0 ? match.homeScore : match.awayScore) == null ? " is-pending" : ""}`} aria-label={t(index === 0 ? "Home goals: {{0}}" : "Away goals: {{0}}", { 0: (index === 0 ? match.homeScore : match.awayScore) ?? t("no result") })}>
             {((index === 0 ? match.homeScore : match.awayScore) ?? t("—"))}
           </span>
@@ -114,6 +139,13 @@ export function FixtureMatchesPanel() {
 function FixtureMatchesPanelContent() {
   const language = useLanguage();
   const panel = useFixturePanel();
+  // Same cached query as the standings table, so the form chips cost no extra request.
+  const standings = useCompetitionStandingsQuery();
+  const recentForm = useMemo(() => new Map(
+    (standings.data?.rows ?? []).map((row) => [
+      String(row.team.id), row.last5Matches.map((played) => played.result as FormResult),
+    ]),
+  ), [standings.data]);
   const heading = useId();
   const viewport = useRef<HTMLDivElement>(null);
   const [announcement, setAnnouncement] = useState("");
@@ -234,7 +266,7 @@ function FixtureMatchesPanelContent() {
                 isNext={upcoming?.matchKeys.includes(match.key) ?? false}
                 forecast={weatherRows.find((row) => weatherMatchesFixture(row, match))}
                 weatherLoading={panel.weather.isFetching} weatherFailed={panel.weather.isError}
-                sharedNote={sharedForecastNote != null} />;
+                sharedNote={sharedForecastNote != null} form={recentForm} />;
               const last = days[days.length - 1];
               if (last?.day === day) last.items.push(item);
               else days.push({ day, items: [item] });

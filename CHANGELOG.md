@@ -8,6 +8,7 @@ entry, not a claim that every optional provider or deployment gate is complete.
 
 ### Frontend
 
+- Each club in the Lineup fixture panel shows its last five LALIGA results as W/D/L chips.
 - The Teams masthead rank opens the LALIGA standings in a dialog, with the club's row marked.
 - **Build lineup** uses a sparkle icon to signal AI generation.
 - On phones the **Favorites and scouting** sheet spans the full screen width.

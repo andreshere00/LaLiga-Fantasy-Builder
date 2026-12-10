@@ -24,7 +24,7 @@
 .fixture-match.is-updating { background:var(--fb-subtle); box-shadow:inset 0 3px var(--fb-primary); }
 .fixture-match-date { display:flex; justify-content:space-between; align-items:center; gap:8px; margin:0 0 9px; color:var(--fb-muted); font-size:var(--fb-widget-font-meta); }
 .fixture-match-date time { white-space:nowrap; }
-.fixture-match-team { display:grid; grid-template-columns:28px minmax(0,1fr) 28px; gap:9px; align-items:center; min-height:36px; font-size:var(--fb-widget-font-body); }
+.fixture-match-team { display:grid; grid-template-columns:28px minmax(0,1fr) auto 28px; gap:9px; align-items:center; min-height:36px; font-size:var(--fb-widget-font-body); }
 .fixture-match-team > :nth-child(2) { overflow-wrap:anywhere; }
 .fixture-match-crest { display:grid; place-items:center; width:28px; height:28px; min-width:0; overflow:hidden; }
 .fixture-match-crest > img { display:block; width:100%; height:100%; min-width:0; min-height:0; max-width:100%; max-height:100%; object-fit:contain; }
@@ -178,3 +178,10 @@
   .fixture-panel-active::before,
   .fixture-match-date .fixture-match-next { animation:none; }
 }
+
+/* Recent form beside each club: five letter chips, oldest to newest; colour repeats the letter. */
+.fixture-match-form { display:inline-flex; gap:2px; }
+.fixture-form-chip { display:grid; place-items:center; width:16px; height:16px; font:700 10px/1 var(--fb-font-body); color:var(--fb-on-brand); }
+.fixture-form-chip--W { background:var(--fb-success); }
+.fixture-form-chip--D { background:var(--fb-warning); }
+.fixture-form-chip--L { background:var(--fb-failure); }
