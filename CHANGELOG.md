@@ -8,6 +8,7 @@ entry, not a claim that every optional provider or deployment gate is complete.
 
 ### Frontend
 
+- The alerts bell swings briefly on hover; it holds still under reduced motion.
 - The header logo is 44px, the height of the ☰ menu button; up to 1000px the app name sits centred beside it when there is room.
 - The Teams news feed sits in a white bordered panel, like the injury cards.
 - Teams news and injury links keep a gap between their text and the ↗ arrow.

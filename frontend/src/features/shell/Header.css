@@ -83,6 +83,16 @@
 .nav-alerts-btn { position:relative; display:inline-grid; place-items:center; flex:none; width:44px; height:44px; padding:0; border:1px solid var(--fb-control-line); border-radius:0; background:var(--fb-surface); color:var(--fb-secondary); cursor:pointer; }
 .nav-alerts-btn svg { width:22px; height:22px; }
 .nav-alerts-btn:hover { background:var(--fb-coral); color:var(--fb-on-coral); }
+/* The bell swings from its top on hover; reduced motion keeps it still. */
+@keyframes nav-bell-ring {
+  0%, 100% { transform:rotate(0); }
+  15% { transform:rotate(14deg); } 30% { transform:rotate(-12deg); }
+  45% { transform:rotate(9deg); } 60% { transform:rotate(-6deg); } 75% { transform:rotate(3deg); }
+}
+.nav-alerts-btn svg { transform-origin:50% 8%; }
+@media (hover:hover) and (prefers-reduced-motion:no-preference) {
+  .nav-alerts-btn:hover svg { animation:nav-bell-ring calc(var(--fb-motion-slow) * 3) var(--fb-ease-out); }
+}
 .nav-alerts-btn:focus-visible { outline:2px solid var(--ring, var(--fb-primary)); outline-offset:2px; }
 .nav-alerts-badge { position:absolute; top:-6px; right:-6px; min-width:18px; height:18px; padding:0 4px; box-sizing:border-box; display:grid; place-items:center; background:var(--fb-primary); color:var(--fb-on-brand); font:700 11px/1 var(--fb-font-body); font-variant-numeric:tabular-nums; }
 

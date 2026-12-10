@@ -287,7 +287,7 @@ The alerts bell and the **Favorites** button open the scouting dialog through th
 URL parameter (`favorites` or `alerts`, with `scoutingQuery` and `scoutingFilter`). The dialog is
 mounted once in the header for signed-in users and returns focus to the Favorites button when it
 closes. A signed-out visit drops these parameters from the URL so a shared link does not open the
-dialog after the next login.
+dialog after the next login. The bell swings briefly on hover; reduced motion keeps it still.
 Teams reads the current club directory and one dossier; it does not use the manager-squad API.
 
 ### Teams screen
