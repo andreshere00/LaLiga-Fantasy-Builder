@@ -1,8 +1,6 @@
 import { useEffect, useRef, useState } from "react";
 import { useQuery } from "@tanstack/react-query";
-import { getJson, paths } from "../../api/client";
-import { CALENDAR_STALE_MS } from "../../api/queries";
-import type { PlayerProfileDto } from "../../api/schemas";
+import { useReauthOnError } from "../../api/queries";
 import { useAuth } from "../../auth/AuthProvider";
 import { Help } from "../../components/ui/Help";
 import { Skeleton } from "../../components/ui/Skeleton";
@@ -13,6 +11,7 @@ import starterLow from "../../assets/button_starter_low.svg";
 import injuryGreen from "../../assets/button_injury_green.svg";
 import injuryYellow from "../../assets/button_injury_yellow.svg";
 import injuryRed from "../../assets/button_injury_red.svg";
+import { playerProfileQuery } from "../lineup/useSquadStats";
 import { hierarchyPresentation } from "./hierarchy";
 import { playerFormPresentation } from "./playerForm";
 import { starterProbabilityTone } from "./starterProbability";
@@ -41,15 +40,9 @@ function useVisibleProfile(playerId: string) {
     observer.observe(ref.current);
     return () => observer.disconnect();
   }, [visible]);
-  const query = useQuery({
-    queryKey: ["players", "profile", user?.userId, playerId],
-    enabled: visible && accessToken != null && playerId.length > 0,
-    staleTime: CALENDAR_STALE_MS,
-    retry: false,
-    queryFn: ({ signal }) => getJson(paths.playerStatsProfile(playerId), accessToken ?? "", {
-      signal: AbortSignal.any([signal, AbortSignal.timeout(20_000)]),
-    }) as Promise<PlayerProfileDto>,
-  });
+  const options = playerProfileQuery(playerId, accessToken, user?.userId);
+  const query = useQuery({ ...options, enabled: visible && options.enabled });
+  useReauthOnError([query.error]);
   return { ref, query };
 }
 

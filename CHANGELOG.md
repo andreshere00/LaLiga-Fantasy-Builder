@@ -12,6 +12,7 @@ entry, not a claim that every optional provider or deployment gate is complete.
 
 ### Frontend
 
+- When the session expires, Market and Players outlook icons ask you to sign in again instead of disappearing.
 - After choosing a section from the ☰ menu, the menu names the section on screen again once you scroll away, however you scroll.
 - A player whose injury is marked over no longer shows an Injured alert because an old history entry is still open.
 - The favorite button's tooltip lists what saving does as bullet points.
