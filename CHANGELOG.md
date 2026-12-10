@@ -12,6 +12,7 @@ entry, not a claim that every optional provider or deployment gate is complete.
 
 ### Frontend
 
+- A player whose injury is marked over no longer shows an Injured alert because an old history entry is still open.
 - The favorite button's tooltip lists what saving does as bullet points.
 - Header icons move: the language globe turns on hover, the theme button swaps a sun and a moon, and the log-out door fades away on hover.
 - Market and Players cards show a 66 × 88px photo whose top meets the name line and bottom the outlook icons.

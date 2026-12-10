@@ -20,13 +20,17 @@ function sourceVerdict(availabilityText: string | null): { title: string; tone: 
   return null;
 }
 
-/** Fantasy status words become one short headline; unknown words read as "Not available". */
-function headline(status: string | null, active: boolean, verdict: { title: string; tone: Tone } | null): { title: string; tone: Tone } {
-  const value = status?.toLowerCase().replace(/[\s-]+/g, "_") ?? "";
+/** Normalised Fantasy statuses that mean the player can play. */
+const AVAILABLE = new Set(["ok", "available", "fit", "active", ""]);
+
+const normalizeStatus = (status: string | null) => status?.toLowerCase().replace(/[\s-]+/g, "_") ?? "";
+
+/** Normalised Fantasy status becomes one short headline; unknown words read as "Not available". */
+function headline(value: string, active: boolean, verdict: { title: string; tone: Tone } | null): { title: string; tone: Tone } {
   if (value === "injured") return { title: "Injured", tone: "out" };
   if (value === "suspended" || value === "sanctioned") return { title: "Suspended", tone: "out" };
   if (["doubtful", "questionable", "uncertain", "doubt"].includes(value)) return { title: "Doubtful", tone: "doubt" };
-  if (["ok", "available", "fit", "active", ""].includes(value)) {
+  if (AVAILABLE.has(value)) {
     return verdict ?? (active ? { title: "Injured", tone: "doubt" } : { title: "Not available", tone: "out" });
   }
   return { title: "Not available", tone: "out" };
@@ -63,14 +67,15 @@ export function PlayerInjuryAlert({ playerStatus, profile, now, sectionHref = nu
   useTranslation();
   const injury = asRecord(profile?.injury);
   const record = ongoingRecord(profile?.injuryHistory);
-  const status = text(playerStatus) ?? text(injury?.fantasyStatus);
+  const status = normalizeStatus(text(playerStatus) ?? text(injury?.fantasyStatus));
   const diagnosis = text(injury?.diagnosis) ?? text(record?.diagnosis);
-  const active = injury?.active === true || record != null || (injury?.active == null && text(injury?.diagnosis) != null);
+  // An explicit `active: false` wins over a stale open row in the history.
+  const active = injury?.active === true
+    || (injury?.active == null && (record != null || text(injury?.diagnosis) != null));
   const availabilityText = text(injury?.availabilityText);
   const verdict = sourceVerdict(availabilityText);
   const { title, tone } = headline(status, active, verdict);
-  const unavailable = !["ok", "available", "fit", "active", ""].includes(status?.toLowerCase() ?? "");
-  if (!unavailable && !active && !verdict) return null;
+  if (AVAILABLE.has(status) && !active && !verdict) return null;
 
   const since = isoDay(injury?.since) ?? isoDay(record?.start);
   const back = isoDay(injury?.expectedReturn);

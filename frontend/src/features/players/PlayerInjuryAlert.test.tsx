@@ -73,6 +73,18 @@ describe("PlayerInjuryAlert", () => {
     expect(container.innerHTML).toBe("");
   });
 
+  it("renders_explicitlyInactiveInjuryWithStaleOpenHistory_rendersNothing", () => {
+    // Arrange
+    const profile = { injury: { active: false },
+      injuryHistory: [{ diagnosis: "Lesión de rodilla", start: "2026-09-01", ongoing: true }] };
+
+    // Act
+    const { container } = renderAlert("ok", profile);
+
+    // Assert
+    expect(container.innerHTML).toBe("");
+  });
+
   it("renders_ongoingHistoryRecordOnly_usesItsDiagnosisAndStart", () => {
     // Arrange
     const profile = { injuryHistory: [
