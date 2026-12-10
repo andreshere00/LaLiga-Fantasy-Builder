@@ -3,6 +3,8 @@
 import json
 import re
 
+from fantasy_observability import traced
+
 from fantasy_scraping.parser.dom.locators import node_text
 from fantasy_scraping.parser.errors import NormaliseError
 from fantasy_scraping.parser.extractors.base import ExtractionContext, column_values, rows_of
@@ -22,6 +24,7 @@ _EXTREME = re.compile(r"^(?P<value>\d[\d.]*)\s*\((?P<date>\d{1,2}/\d{1,2})\)$")
 _WINDOW = re.compile(r"(\d+)")
 
 
+@traced(level="DEBUG", layer="parser")
 def extract_market(ctx: ExtractionContext) -> MarketBlock | None:
     """Read the market block. A missing widget returns ``None``.
 

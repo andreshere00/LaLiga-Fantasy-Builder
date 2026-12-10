@@ -3,6 +3,7 @@
 import re
 from dataclasses import dataclass
 
+from fantasy_observability import traced
 from lxml.html import HtmlElement
 
 from fantasy_scraping.parser.dom.locators import node_text
@@ -38,6 +39,7 @@ class CalendarDayMeta:
     is_home: bool | None
 
 
+@traced(level="DEBUG", layer="parser")
 def extract_matches(ctx: ExtractionContext, *, club_badge: str | None = None) -> MatchesBlock:
     """Read the last-five and next-five widgets.
 

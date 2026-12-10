@@ -2,6 +2,8 @@
 
 import re
 
+from fantasy_observability import traced
+
 from fantasy_scraping.parser.dom.locators import node_text
 from fantasy_scraping.parser.errors import NormaliseError
 from fantasy_scraping.parser.extractors.base import ExtractionContext
@@ -35,6 +37,7 @@ _FORM_RATINGS = {
 }
 
 
+@traced(level="DEBUG", layer="parser")
 def extract_injury(ctx: ExtractionContext) -> CurrentInjury | None:
     """Read the header medical line. Absence is an empty injury, not a warning."""
     node = ctx.document.first(ctx.selector("medical"))
@@ -48,6 +51,7 @@ def extract_injury(ctx: ExtractionContext) -> CurrentInjury | None:
     return CurrentInjury(diagnosis=text, since=since, ongoing=True)
 
 
+@traced(level="DEBUG", layer="parser")
 def extract_availability(ctx: ExtractionContext) -> Availability | None:
     """Read the availability sentence."""
     node = ctx.document.first(ctx.selector("availability"))
@@ -80,6 +84,7 @@ def extract_availability(ctx: ExtractionContext) -> Availability | None:
     return Availability(status=status, matchday=matchday, label=label)
 
 
+@traced(level="DEBUG", layer="parser")
 def extract_form(ctx: ExtractionContext) -> Form | None:
     """Read a numeric form value or the arrow rating published by the widget."""
     node = ctx.document.first(ctx.selector("form"))
@@ -131,6 +136,7 @@ def _availability_near_lesion(ctx: ExtractionContext) -> str | None:
     return None
 
 
+@traced(level="DEBUG", layer="parser")
 def extract_start_probability(ctx: ExtractionContext) -> StartProbability | None:
     """Read the next-matchday start probability."""
     matchday_node = None
@@ -181,6 +187,7 @@ def extract_start_probability(ctx: ExtractionContext) -> StartProbability | None
     return StartProbability(matchday=matchday, percent=percent)
 
 
+@traced(level="DEBUG", layer="parser")
 def extract_injury_risk(ctx: ExtractionContext) -> InjuryRisk | None:
     """Read the injury-risk label."""
     node = ctx.document.first(ctx.selector("risk_value"))
@@ -220,6 +227,7 @@ def _risk_label(node: object) -> str:
     return node_text(node)  # type: ignore[arg-type]
 
 
+@traced(level="DEBUG", layer="parser")
 def extract_hierarchy(ctx: ExtractionContext) -> Hierarchy | None:
     """Read the hierarchy label and the rank table."""
     node = ctx.document.first(ctx.selector("hierarchy_value"))
@@ -247,6 +255,7 @@ def extract_hierarchy(ctx: ExtractionContext) -> Hierarchy | None:
     return Hierarchy(label=label, rank=rank)
 
 
+@traced(level="DEBUG", layer="parser")
 def extract_bid(ctx: ExtractionContext) -> MaxProfitableBid | None:
     """Read the maximum profitable bid."""
     node = ctx.document.first(ctx.selector("market_bid"))

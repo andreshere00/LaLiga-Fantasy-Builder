@@ -2,6 +2,8 @@
 
 import re
 
+from fantasy_observability import traced
+
 from fantasy_scraping.parser.dom.locators import node_text
 from fantasy_scraping.parser.extractors.base import (
     ExtractionContext,
@@ -17,6 +19,7 @@ _MATCHES = re.compile(r"(\d+)")
 _OFFICIAL = "LaLiga Fantasy Oficial"
 
 
+@traced(level="DEBUG", layer="parser")
 def extract_fantasy_points(ctx: ExtractionContext) -> FantasyPoints:
     """Read the official scoring block.
 
