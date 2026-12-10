@@ -477,8 +477,10 @@ statuses say **Status unconfirmed**, with any reported score, instead of an
 invented live/final state. Incomplete round data cannot trigger advancement.
 Automatic updates preserve scroll and focus; native horizontal scrolling, arrow keys,
 and Home/End make every match reachable. Each club in a match card shows its last five LALIGA
-results as W/D/L chips (G/E/P in Spanish), oldest first, from the shared standings query;
-screen readers hear them as one sentence. Score-change
+results as W/D/L chips (G/E/P in Spanish), oldest first, from the shared standings query,
+under the club name; screen readers hear them as one sentence. Club names wrap only between
+words, and day cards keep at least 250px so names such as Atlético de Madrid stay on one line;
+five cards share a row only once the panel is 1300px wide. Score-change
 announcements are concise rather than repeating all matches on every poll.
 
 Current metadata and fixture/score queries are shared with the lineup board and

@@ -68,7 +68,7 @@ async function mockFixtureMatches(page: Page) {
 }
 
 for (const theme of ["light", "dark"]) {
-  for (const width of [320, 375, 800, 1024, 1440]) {
+  for (const width of [320, 375, 800, 1024, 1280, 1440]) {
     test(`fixture panel layout and scrolling ${theme} ${width}`, async ({ page }, info) => {
       await page.setViewportSize({ width, height: width >= 1440 ? 1000 : 1100 });
       const api = await mockFixtureMatches(page);
@@ -101,6 +101,20 @@ for (const theme of ["light", "dark"]) {
         expect(imageBox!.y).toBeGreaterThanOrEqual(slotBox!.y);
         expect(imageBox!.x + imageBox!.width).toBeLessThanOrEqual(slotBox!.x + slotBox!.width);
         expect(imageBox!.y + imageBox!.height).toBeLessThanOrEqual(slotBox!.y + slotBox!.height);
+      }
+      // Club names wrap only between words, never mid-word, even in the five-per-row Mac grid.
+      const names = panel.locator(".fixture-match-team > :nth-child(2)");
+      expect(await names.evaluateAll((nodes) => nodes.filter((node) => {
+        const range = document.createRange();
+        range.selectNodeContents(node);
+        const lines = new Set([...range.getClientRects()].map((rect) => Math.round(rect.top)));
+        const words = (node.textContent ?? "").trim().split(/\s+/).length;
+        return lines.size > words;
+      }).map((node) => node.textContent))).toEqual([]);
+      if (width >= 1024) {
+        expect(await names.evaluateAll((nodes) => nodes.filter((node) =>
+          node.getBoundingClientRect().height > parseFloat(getComputedStyle(node).fontSize) * 2)
+          .map((node) => node.textContent))).toEqual([]);
       }
       const panelBox = await panel.boundingBox();
       for (const selector of [".board-controls-bar", ".column-pitch", ".column-team", ".column-players"]) {
@@ -261,8 +275,9 @@ test("browse previous and next fixtures without changing the lineup week", async
   expect(api.calls.writes).toEqual([]);
 });
 
-test("each fixture club shows its last five LALIGA results", async ({ page }) => {
-  await page.setViewportSize({ width: 1440, height: 1000 });
+test("each fixture club shows its last five LALIGA results", async ({ page }, info) => {
+  // A common Mac window width, where day cards used to squeeze club names into three lines.
+  await page.setViewportSize({ width: 1280, height: 1000 });
   await mockFixtureMatches(page);
   await page.route(/\/api\/competitions\/\d+\/standings/, (route) => route.fulfill({ json: {
     ...standingsFixture,
@@ -277,4 +292,15 @@ test("each fixture club shows its last five LALIGA results", async ({ page }) =>
   await expect(first.locator(".fixture-match-form").first().locator(".fixture-form-chip")).toHaveText(results);
   await expect(first.locator(".fixture-match-form").first().locator(".visually-hidden"))
     .toHaveText(/^Last 5 LaLiga matches: /);
+  // The chips sit under the club name, which keeps the card width for itself on one line.
+  const team = first.locator(".fixture-match-team").first();
+  const name = await team.locator(":scope > :nth-child(2)").boundingBox();
+  const chips = await team.locator(".fixture-match-form").boundingBox();
+  expect(chips!.y).toBeGreaterThanOrEqual(name!.y + name!.height - 1);
+  expect(Math.abs(chips!.x - name!.x)).toBeLessThan(1);
+  expect(await panel.locator(".fixture-match-team > :nth-child(2)").evaluateAll((nodes) => nodes
+    .filter((node) => node.getBoundingClientRect().height > parseFloat(getComputedStyle(node).fontSize) * 2)
+    .map((node) => node.textContent))).toEqual([]);
+  await page.evaluate(() => document.fonts.ready);
+  await panel.locator(".fixture-day").first().screenshot({ path: info.outputPath("fixture-form-1280.png") });
 });

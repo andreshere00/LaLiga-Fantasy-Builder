@@ -24,8 +24,13 @@
 .fixture-match.is-updating { background:var(--fb-subtle); box-shadow:inset 0 3px var(--fb-primary); }
 .fixture-match-date { display:flex; justify-content:space-between; align-items:center; gap:8px; margin:0 0 9px; color:var(--fb-muted); font-size:var(--fb-widget-font-meta); }
 .fixture-match-date time { white-space:nowrap; }
-.fixture-match-team { display:grid; grid-template-columns:28px minmax(0,1fr) auto 28px; gap:9px; align-items:center; min-height:36px; font-size:var(--fb-widget-font-body); }
-.fixture-match-team > :nth-child(2) { overflow-wrap:anywhere; }
+/* Name on its own line with the form chips under it, so narrow day cards (Mac, five per row)
+   never break a club name mid-word; wrapping only happens between words. */
+.fixture-match-team { display:grid; grid-template-columns:28px minmax(0,1fr) 28px; grid-template-areas:"crest name score" "crest form score"; gap:2px 9px; align-items:center; min-height:36px; padding-block:4px; font-size:var(--fb-widget-font-body); }
+.fixture-match-team > .fixture-match-crest { grid-area:crest; }
+.fixture-match-team > :nth-child(2) { grid-area:name; min-width:0; overflow-wrap:normal; word-break:normal; hyphens:none; }
+.fixture-match-team > .fixture-match-form { grid-area:form; }
+.fixture-match-team > .fixture-match-score { grid-area:score; }
 .fixture-match-crest { display:grid; place-items:center; width:28px; height:28px; min-width:0; overflow:hidden; }
 .fixture-match-crest > img { display:block; width:100%; height:100%; min-width:0; min-height:0; max-width:100%; max-height:100%; object-fit:contain; }
 .fixture-match-score { text-align:right; font-size:inherit; font-weight:500; font-variant-numeric:tabular-nums; }
@@ -85,7 +90,7 @@
 /* Day-grouped wrapping grid: all ten matches visible, no sideways scrolling. */
 .fixture-matches-list { display:grid; grid-template-columns:minmax(0,1fr); width:auto; min-width:0; gap:10px; padding:4px 8px 14px; }
 .fixture-day + .fixture-day { margin-top:8px; }
-.fixture-day-matches { list-style:none; display:grid; grid-template-columns:repeat(auto-fill,minmax(240px,1fr)); min-width:0; gap:10px; margin:0; padding:0; }
+.fixture-day-matches { list-style:none; display:grid; grid-template-columns:repeat(auto-fill,minmax(250px,1fr)); min-width:0; gap:10px; margin:0; padding:0; }
 .fixture-day-heading { margin:0 0 10px; padding-bottom:6px; border-bottom:2px solid var(--fb-line); font-size:var(--fb-widget-font-body); font-weight:700; text-transform:none; }
 .fixture-day-heading::first-letter { text-transform:uppercase; }
 .fixture-match, .fixture-match:first-child { flex:none; width:auto; border:1px solid var(--fb-line); padding:10px 14px 12px; }
@@ -95,7 +100,8 @@
 .fixture-match-date .fixture-match-next { margin-left:auto; padding:2px 8px; background:var(--fb-primary); color:var(--fb-on-brand); }
 .fixture-matches-panel .visually-hidden { position:absolute; width:1px; height:1px; overflow:hidden; clip-path:inset(50%); white-space:nowrap; }
 .fixture-matches-scroll > .fb-scroll-bar[data-orientation="horizontal"] { display:none; }
-@container (min-width:1100px) { .fixture-day-matches { grid-template-columns:repeat(5,minmax(0,1fr)); } .fixture-match { width:auto; } }
+/* Five per row only once each card keeps 250px, the width the longest club name needs on one line. */
+@container (min-width:1300px) { .fixture-day-matches { grid-template-columns:repeat(5,minmax(0,1fr)); } .fixture-match { width:auto; } }
 @media(max-width:600px) {
   .fixture-next-kickoff { display:block; font-size:var(--fb-widget-font-meta); line-height:1.4; padding:8px 10px; }
   .fixture-match, .fixture-match:first-child { padding:8px 12px 10px; }
