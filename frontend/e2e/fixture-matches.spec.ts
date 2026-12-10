@@ -107,6 +107,13 @@ for (const theme of ["light", "dark"]) {
         expect(imageBox!.x + imageBox!.width).toBeLessThanOrEqual(slotBox!.x + slotBox!.width);
         expect(imageBox!.y + imageBox!.height).toBeLessThanOrEqual(slotBox!.y + slotBox!.height);
       }
+      // The next match crests fit their 22px box too, so a tall crest is never cut.
+      for (const image of await panel.locator(".fixture-next-crest > img").all()) {
+        const imageBox = (await image.boundingBox())!;
+        const slotBox = (await image.locator("..").boundingBox())!;
+        expect(imageBox.height).toBeLessThanOrEqual(slotBox.height + 0.5);
+        expect(imageBox.width).toBeLessThanOrEqual(slotBox.width + 0.5);
+      }
       // Club names wrap only between words, never mid-word, even in the five-per-row Mac grid.
       const names = panel.locator(".fixture-match-team > :nth-child(2)");
       expect(await names.evaluateAll((nodes) => nodes.filter((node) => {
