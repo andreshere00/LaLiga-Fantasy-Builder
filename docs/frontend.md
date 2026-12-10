@@ -1266,7 +1266,7 @@ refresh instructions and attribution are documented in
 
 Builder setup opens with a collapsible **Matchweek N favourites** list: one aligned row per
 next-matchweek fixture (kick-off, home and away club with LALIGA position, and the favourite
-as **Home**, **Away** or **Even** within two places; the favourite's name is bold). It remembers whether it is open, and a
+as **Home**, **Away** or **Even** within two places; the favourite club and verdict are highlighted in green). It remembers whether it is open, and a
 calendar or standings failure only affects that list, never the builder.
 
 Builder setup groups player sources into selectable tiles and splits trade options

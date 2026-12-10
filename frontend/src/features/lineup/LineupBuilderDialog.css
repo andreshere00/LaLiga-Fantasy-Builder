@@ -313,6 +313,10 @@
 .next-matchweek-team { display:inline-flex; align-items:center; gap:6px; min-width:0; }
 .next-matchweek-team.is-home { justify-content:flex-end; text-align:right; }
 .next-matchweek-team[data-favourite="true"],.next-matchweek-pick { font-weight:700; }
+.next-matchweek-team { padding:2px 6px; border:0 solid transparent; border-inline-start-width:3px; }
+.next-matchweek-team.is-home { border-inline-start-width:0; border-inline-end-width:3px; }
+.next-matchweek-pick[data-pick] { justify-self:end; padding:2px 8px; border:0 solid var(--fb-line); border-inline-start-width:3px; background:var(--fb-subtle); }
+.next-matchweek-team[data-favourite="true"],.next-matchweek-pick:is([data-pick="home"],[data-pick="away"]) { border-color:var(--fb-success); background:color-mix(in srgb, var(--fb-success) 18%, transparent); color:var(--fb-tertiary); }
 .next-matchweek-badge { width:18px; height:18px; object-fit:contain; }
 .next-matchweek-team small,.next-matchweek-time,.next-matchweek-vs { color:var(--fb-muted); font-weight:400; }
 @media (max-width:560px) {

@@ -70,7 +70,7 @@ export function NextMatchweekSummary() {
             <BadgeImage media={clubMediaFromId(match.awayId)} className="next-matchweek-badge" />
             {awayPos != null && <small>{awayPos}º</small>}{match.away.name}
           </span>
-          <span className="next-matchweek-pick">
+          <span className="next-matchweek-pick" data-pick={pick ?? undefined}>
             {pick && <span className="visually-hidden">{t("Favourite")}: </span>}
             {pick === "even" ? t("Even") : pick === "home" ? t("Home") : pick === "away" ? t("Away") : null}
           </span>
