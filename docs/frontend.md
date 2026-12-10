@@ -498,7 +498,8 @@ remain during play as **Saved kickoff forecast**, with its original timestamp;
 it is not observed current weather. Finished matches omit weather.
 
 The heading shows the next match as a small card (both crests and names, or the number of
-matches when several kick off together) with a compact countdown such as `4d 4h`; the full
+matches when several kick off together) with a compact countdown such as `4d 04h 00m 05s` that ticks every second (only that figure
+re-renders); the full
 sentence stays for screen readers. Its coral square and the in-progress square pulse softly, and
 the **Next** tag on the next match card eases between coral tones; all three hold still under
 reduced motion. When every open match would show the same forecast note

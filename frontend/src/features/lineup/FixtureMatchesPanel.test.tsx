@@ -49,7 +49,7 @@ describe("FixtureMatchesPanel", () => {
     expect(screen.getByText("Rain 0% · Wind 0 km/h")).toBeTruthy();
     expect(screen.getByText("Up next")).toBeTruthy();
     expect(screen.getByText("Next kickoff in 4 days 4 hours")).toBeTruthy();
-    expect(document.querySelector(".fixture-next-countdown")?.textContent).toBe("4d 4h");
+    expect(document.querySelector(".fixture-next-countdown")?.textContent).toBe("4d 04h 00m 00s");
     expect(screen.queryByText(/^Starts in /)).toBeNull();
     expect(screen.getByText(/Europe\/Madrid/)).toBeTruthy();
     expect(requests.some((path) => path.includes("/stats"))).toBe(false);

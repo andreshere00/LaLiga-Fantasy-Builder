@@ -94,11 +94,12 @@ describe("fixture panel round selection", () => {
     expect(next?.matchKeys).toEqual([matches[3]?.key]);
   });
 
-  it("compactCountdown_formats_days_hours_minutes_and_omits_zero_units", () => {
-    expect(compactCountdown(now + ((46 * 60) + 36) * 60_000, now)).toBe("1d 22h 36m");
-    expect(compactCountdown(now + 25 * 3_600_000, now)).toBe("1d 1h");
-    expect(compactCountdown(now + 45 * 60_000, now)).toBe("45m");
-    expect(compactCountdown(now + 30_000, now)).toBe("<1m");
+  it("compactCountdown_formats_down_to_seconds_and_omits_leading_zero_units", () => {
+    expect(compactCountdown(now + (((46 * 60) + 36) * 60 + 5) * 1_000, now)).toBe("1d 22h 36m 05s");
+    expect(compactCountdown(now + 25 * 3_600_000, now)).toBe("1d 01h 00m 00s");
+    expect(compactCountdown(now + 45 * 60_000 + 9_000, now)).toBe("45m 09s");
+    expect(compactCountdown(now + 30_000, now)).toBe("30s");
+    expect(compactCountdown(now - 5_000, now)).toBe("0s");
   });
 
   it("nextKickoff_ignores_finished_rounds_and_missing_kickoffs", () => {

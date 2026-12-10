@@ -21,6 +21,7 @@ import {
 } from "./fixturePanelModel";
 import { useFixturePanel } from "./useFixturePanel";
 import { UpdatedStamp } from "./UpdatedStamp";
+import { useNow } from "../../hooks/useNow";
 import "./FixtureMatchesPanel.css";
 
 const dayFormat = dateFormatter({ timeZone: FIXTURE_TIME_ZONE, weekday: "short", day: "numeric", month: "short" });
@@ -83,6 +84,12 @@ const formLetter = (result: FormResult) => currentLanguage() === "es"
   ? ({ W: "G", D: "E", L: "P" } as const)[result] : result;
 
 /** Last five LaLiga results, oldest to newest, as letter chips (colour repeats the letter). */
+/** Visible countdown, ticking every second on its own so the panel does not re-render. */
+function NextCountdown({ kickoffMs }: { kickoffMs: number }) {
+  const now = useNow(1_000);
+  return <span className="fixture-next-countdown">{compactCountdown(kickoffMs, now)}</span>;
+}
+
 function RecentForm({ results }: { results: readonly FormResult[] | undefined }) {
   useTranslation();
   if (!results?.length) return <span className="fixture-match-form" />;
@@ -226,7 +233,7 @@ function FixtureMatchesPanelContent() {
                       </Fragment>
                     )) : t("{{0}} matches", { 0: upcoming.matchKeys.length })}
                   </span>
-                  <span className="fixture-next-countdown">{compactCountdown(upcoming.kickoffMs, panel.now)}</span>
+                  <NextCountdown kickoffMs={upcoming.kickoffMs} />
                 </span>
               </p>
             ) : null}

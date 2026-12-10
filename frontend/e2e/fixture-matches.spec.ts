@@ -80,7 +80,7 @@ for (const theme of ["light", "dark"]) {
       const countdown = panel.locator(".fixture-next-kickoff");
       // Sentence for assistive tech; the visible card shows the countdown as a compact figure.
       await expect(countdown.locator(".visually-hidden")).toHaveText("Next kickoff in 1 day 1 hour");
-      await expect(countdown.locator(".fixture-next-countdown")).toHaveText("1d 1h");
+      await expect(countdown.locator(".fixture-next-countdown")).toHaveText(/^1d 0[01]h \d{2}m \d{2}s$/);
       const ink = theme === "light" ? "rgb(53, 53, 61)" : "rgb(229, 229, 229)";
       await expect(countdown).toHaveCSS("color", ink);
       await expect(panel.getByText(/^Starts in /)).toHaveCount(0);
