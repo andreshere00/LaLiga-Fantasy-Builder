@@ -17,8 +17,10 @@ from fantasy_api.cli.common import (
     path_segment,
     resolve_jwt,
 )
+from fantasy_api.observability import cli_command
 
 
+@cli_command("fantasy-market")
 def main(argv: list[str] | None = None) -> int:
     """Use an application Bearer JWT and print market summaries.
 

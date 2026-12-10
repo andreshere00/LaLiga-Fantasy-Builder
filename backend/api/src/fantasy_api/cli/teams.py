@@ -18,6 +18,7 @@ from fantasy_api.cli.common import (
     path_segment,
     resolve_jwt,
 )
+from fantasy_api.observability import cli_command
 
 
 def _parse_week(value: str) -> int:
@@ -28,6 +29,7 @@ def _parse_week(value: str) -> int:
     return week
 
 
+@cli_command("fantasy-teams")
 def main(argv: list[str] | None = None) -> int:
     """Use an application Bearer JWT and print team money/lineup.
 

@@ -106,7 +106,14 @@ values. The auth, scouting-grant and scraping clients forward `X-Request-Id` and
 trace context. The exception handlers set `error.type` on the active server span, and
 mark it as an error for 5xx responses; upstream bodies are never recorded. OTLP export is
 off unless `OTEL_ENABLED=true` or `APP_ENV=production`, and the lifespan flushes it on
-shutdown. The CLIs are wired separately.
+shutdown.
+
+Every `fantasy-*` CLI, including `fantasy-radar-sync`, wraps its `main` in
+`fantasy_api.observability.cli_command`. It logs on stderr (stdout stays the command's JSON or
+text output), opens one root span `cli.<command>` with one INFO completion line, and
+flushes before the process exits, also on an error. Its `service.name` defaults to
+`laliga-fantasy-builder-api-cli`. Export stays off locally, so a local run prints only
+stderr lines. The CLIs stay read-only.
 
 `fantasy-auto-market-worker` and `fantasy-scouting-worker` call
 `fantasy_api.observability.configure_worker`. Their `service.name` defaults to

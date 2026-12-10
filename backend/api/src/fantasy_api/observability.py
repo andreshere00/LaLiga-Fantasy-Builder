@@ -4,15 +4,25 @@ from __future__ import annotations
 
 import asyncio
 import contextlib
+import functools
 import signal
+import sys
+from collections.abc import Callable
 from typing import Any
 
-from fantasy_observability import LogFormat, ObservabilitySettings, configure_observability
+from fantasy_observability import (
+    LogFormat,
+    ObservabilitySettings,
+    configure_observability,
+    flush,
+    traced,
+)
 from fantasy_observability.bootstrap import ObservabilityState
 
 from fantasy_api.config import Settings
 
 SERVICE = "api"
+CLI_SERVICE = "api-cli"
 
 
 def observability_settings(
@@ -88,3 +98,48 @@ def cancel_on_sigterm() -> None:
         task = asyncio.current_task()
         if task is not None:
             asyncio.get_running_loop().add_signal_handler(signal.SIGTERM, task.cancel)
+
+
+def configure_cli(settings: Settings | None = None) -> ObservabilityState:
+    """Configure logging on stderr for an API CLI, so stdout carries only its output.
+
+    Args:
+        settings: API settings; read from the environment when omitted.
+
+    Returns:
+        The active observability state.
+    """
+    shared = observability_settings(
+        settings or Settings(), service_name=f"laliga-fantasy-builder-{CLI_SERVICE}"
+    )
+    return configure_observability(CLI_SERVICE, shared, stream=sys.stderr)
+
+
+def cli_command[**P](command: str) -> Callable[[Callable[P, int]], Callable[P, int]]:
+    """Wrap a CLI ``main``: stderr logging, one root span per run, and a flush before exit.
+
+    The span is named ``cli.<command>`` and logs one INFO completion line. Arguments and the
+    exit code are not recorded. Exceptions propagate unchanged.
+
+    Args:
+        command: Command name, such as ``fantasy-teams``.
+
+    Returns:
+        A decorator for the CLI entry point.
+    """
+
+    def decorate(main: Callable[P, int]) -> Callable[P, int]:
+        traced_main = traced(name=f"cli.{command}", level="INFO", layer="cli")(main)
+
+        @functools.wraps(main)
+        def run(*args: P.args, **kwargs: P.kwargs) -> int:
+            configure_cli()
+            try:
+                return traced_main(*args, **kwargs)
+            finally:
+                flush()
+
+        run.__cli_command__ = command  # type: ignore[attr-defined]
+        return run
+
+    return decorate

@@ -7,6 +7,7 @@ import sys
 import httpx
 
 from fantasy_api.cli.common import add_common_cli_args, api_get, path_segment, resolve_jwt
+from fantasy_api.observability import cli_command
 
 
 def _club_id(value: str) -> int:
@@ -17,6 +18,7 @@ def _club_id(value: str) -> int:
     return number
 
 
+@cli_command("fantasy-clubs")
 def main(argv: list[str] | None = None) -> int:
     """Print the club index or one dossier. This command does not write to Fantasy.
 

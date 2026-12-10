@@ -8,10 +8,12 @@ import re
 import sys
 
 from fantasy_api.cli.common import add_common_cli_args, api_get, path_segment, resolve_jwt
+from fantasy_api.observability import cli_command
 
 _PLAYER_ID = re.compile(r"^[0-9]{1,10}$")
 
 
+@cli_command("fantasy-player-stats")
 def main(argv: list[str] | None = None) -> int:
     """Entry point for ``fantasy-player-stats``."""
     parser = argparse.ArgumentParser(description="Read player stats segments from the API")
