@@ -119,7 +119,6 @@ export function Header() {
               <rect className="nav-options-knob is-mid" x="6" y="8.5" width="3" height="7" />
               <rect className="nav-options-knob is-bottom" x="11" y="14.5" width="3" height="7" />
             </svg>
-            <span>{t("Options")}</span>
           </button>
           <div className="nav-actions-panel" id="nav-actions-panel">
             <section className="nav-group" aria-labelledby="nav-group-preferences">

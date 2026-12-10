@@ -11,7 +11,7 @@ directly and keeps the internal JWT in memory only.
 
 ## Spanish and English
 
-The header's Options button opens the league/account panel on mobile and desktop.
+The header's Options button (icon only, at every width) opens the league/account panel on mobile and desktop.
 The panel is grouped under captions instead of separate boxes: **Preferences**
 (language and theme), **League** (selector), and **Account** (a Profile row with
 avatar and chevron, then Log out/Log in), with hairline dividers between groups.
@@ -122,10 +122,9 @@ before the logo, that opens a menu of the sections with their icons. Choosing on
 it and marks it current (`aria-current="location"`); the current item follows the section
 being read. The menu fades and slides in over `--fb-motion-base` and closes faster; reduced
 motion turns that off. While the menu is open the ☰ bars morph into a ✕ (the outer bars swing onto
-the centre and the middle one fades); reduced motion swaps them without the transition. Up to 1000px the header keeps one row. The 44px logo matches the ☰ button's height. On portrait
-screens (narrower than 1:1) the app name sits centred on the screen between the corner controls,
-which keep their places; below 456px it stays for assistive technology only. Landscape phones keep
-the name centred beside the logo. Wider than 1000px the logo keeps the left corner, the section
+the centre and the middle one fades); reduced motion swaps them without the transition. Up to 1000px the header keeps one row. The 44px logo matches the ☰ button's height. The app
+name sits centred on the screen between the corner controls, which keep their places, in portrait
+and landscape alike; below 456px it stays for assistive technology only. Wider than 1000px the logo keeps the left corner, the section
 tabs sit in the centre of the header and the alerts and Options keep the right corner; the name
 shows beside the logo while it fits before the tabs. The account options button uses a settings (tune)
 icon whose dials slide along their tracks on hover and while the panel is open. Select lists mark the chosen option with a ← arrow. Every hover, press and focus change on links, buttons, rows and cards eases colour,
@@ -1263,6 +1262,11 @@ Club and competition badges use the shared candidate loader with published API,
 catalog/scraped, and verified local football-logos.cc fallbacks. Source manifests,
 refresh instructions and attribution are documented in
 [badge sources](frontend-club-crest-sources.md).
+
+Builder setup opens with a collapsible **Matchweek N favourites** list: one aligned row per
+next-matchweek fixture (kick-off, home and away club with LALIGA position, and the favourite
+as **Home**, **Away** or **Even** within two places; the favourite club and verdict are highlighted in green). It remembers whether it is open, and a
+calendar or standings failure only affects that list, never the builder.
 
 Builder setup groups player sources into selectable tiles and splits trade options
 by domain, and keeps Build/Close outside the scrolling content. **Purchases** holds
