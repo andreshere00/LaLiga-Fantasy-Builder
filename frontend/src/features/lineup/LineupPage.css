@@ -1317,8 +1317,11 @@
 
 /* The builder opens a dialog, so it is an outline control; Save stays the page's one filled action. */
 .quiet-control-shell { display:flex; align-items:stretch; width:100%; border:1px solid var(--fb-control-line); background:var(--fb-surface); color:var(--fb-secondary); box-sizing:border-box; transition:background-color var(--fb-color-duration) var(--fb-color-ease); }
+/* The builder is the page's helper, so it stands apart: coral outline over a faint coral tint.
+   Save keeps the solid coral fill, so it stays the one primary action. */
+.quiet-control-shell:has(.recommend-button) { border-color:var(--fb-primary); background:color-mix(in srgb, var(--fb-primary) 8%, var(--fb-surface)); }
 .quiet-control-shell:has(.recommend-button:hover),
-.quiet-control-shell:has(.recommend-button:active) { background:var(--fb-subtle); }
+.quiet-control-shell:has(.recommend-button:active) { background:color-mix(in srgb, var(--fb-primary) 16%, var(--fb-surface)); }
 .recommend-button-icon { filter:brightness(0); }
 :root[data-theme="dark"] .recommend-button-icon { filter:brightness(0) invert(1); }
 /* Loading placeholder: controls beside the pitch with the squad below; stacked on phones. */
@@ -1333,8 +1336,8 @@
 }
 
 /* Compact matchday bar below the three-column layout: the six controls flow as one wrapping
-   group (two rows on tablets, three on phones) instead of one stacked zone per row. Builder and
-   Save name themselves, so they carry no caption and align to the captioned controls' baseline. */
+   group (two rows on tablets, three on phones) instead of one stacked zone per row. The builder
+   carries an Assistant caption like its neighbours; Save names itself and aligns to their baseline. */
 @media (max-width: 1099px), (max-aspect-ratio: 4/3) {
   .board-controls-bar.side-panel { padding: 16px; }
   .board-controls-title { margin-bottom: 12px; font-size: 24px; }

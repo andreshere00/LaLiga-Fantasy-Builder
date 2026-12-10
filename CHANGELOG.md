@@ -8,6 +8,8 @@ entry, not a claim that every optional provider or deployment gate is complete.
 
 ### Frontend
 
+- The Lineup builder carries an **Assistant** caption like the other toolbar controls and stands out
+  with a coral outline and tint, while Save stays the one filled action.
 - On iPad and other stacked layouts the Lineup pitch is now as wide as the squad panel below
   it, so pitch and squad tiles match.
 - A faint coral wash now drifts slowly behind every page, in light and dark; it stays still when

@@ -335,6 +335,7 @@ function LineupPageContent() {
               )}
             </div>
             <div className="control-block recommend">
+              <span className="field-label">{t("Assistant")}</span>
               <div className="quiet-control-shell">
                 <button type="button" className="recommend-button" onClick={() => setBuilderOpen(true)}>
                   <span className="recommend-button-text">{t(RECOMMEND_COPY)}</span>
