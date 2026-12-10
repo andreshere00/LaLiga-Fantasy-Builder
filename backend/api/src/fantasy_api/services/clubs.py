@@ -9,6 +9,7 @@ from datetime import UTC, date, datetime
 from typing import Any
 from zoneinfo import ZoneInfo
 
+from fantasy_observability import TracedService
 from pydantic import BaseModel, ValidationError
 
 from fantasy_api.domain.club_pages import FutbolFantasyClubPages
@@ -71,7 +72,7 @@ _COLUMNS: tuple[tuple[str, StatKey], ...] = (
 )
 
 
-class ClubsService:
+class ClubsService(TracedService):
     """Build the club index and one dossier.
 
     Args:
@@ -81,6 +82,8 @@ class ClubsService:
         scraped: Cached, concurrency-bounded FutbolFantasy player pages.
         today: Calendar date used to pick the season.
     """
+
+    __traced__ = ("get_dossier",)
 
     def __init__(
         self,

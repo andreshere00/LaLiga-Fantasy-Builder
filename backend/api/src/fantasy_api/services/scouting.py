@@ -4,6 +4,8 @@ from __future__ import annotations
 
 from datetime import UTC, datetime, timedelta
 
+from fantasy_observability import TracedService
+
 from fantasy_api.clients.auth_credentials import AuthCredentialsClient
 from fantasy_api.clients.scouting_auth import ScoutingAuthClient
 from fantasy_api.domain.errors import NeedsReauthError, NotFoundError, UpstreamError
@@ -18,8 +20,10 @@ from fantasy_api.schemas.scouting import (
 from fantasy_api.services.scouting_events import detect_events
 
 
-class ScoutingService:
+class ScoutingService(TracedService):
     """Scope every application operation to the verified subject."""
+
+    __traced__ = ("watch", "refresh", "evaluate")
 
     def __init__(
         self,

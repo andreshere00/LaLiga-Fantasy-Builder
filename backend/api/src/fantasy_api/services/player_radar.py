@@ -6,6 +6,8 @@ import hashlib
 import json
 from datetime import UTC, datetime
 
+from fantasy_observability import TracedService
+
 from fantasy_api.domain.errors import UpstreamError
 from fantasy_api.radar.profiles import PROFILES
 from fantasy_api.repositories.player_radar import PlayerRadarRepository
@@ -78,8 +80,10 @@ def build_radar(
     )
 
 
-class PlayerRadarService:
+class PlayerRadarService(TracedService):
     """Read the optional segment independently of Fantasy authentication and points."""
+
+    __traced__ = ("get_radar",)
 
     def __init__(self, repository: PlayerRadarRepository) -> None:
         self._repository = repository

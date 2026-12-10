@@ -4,18 +4,22 @@ from __future__ import annotations
 
 from typing import Any
 
+from fantasy_observability import TracedService
+
 from fantasy_api.clients.auth_credentials import AuthCredentialsClient
 from fantasy_api.repositories.teams import TeamsRepository
 from fantasy_api.services.laliga import with_laliga_bearer
 
 
-class TeamsService:
+class TeamsService(TracedService):
     """Orchestrate LaLiga bearer fetch and team repository calls.
 
     Args:
         credentials: Auth private credentials client.
         repository: Teams repository.
     """
+
+    __traced__ = ("put_lineup",)
 
     def __init__(
         self,

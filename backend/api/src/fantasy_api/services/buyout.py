@@ -4,18 +4,22 @@ from __future__ import annotations
 
 from typing import Any
 
+from fantasy_observability import TracedService
+
 from fantasy_api.clients.auth_credentials import AuthCredentialsClient
 from fantasy_api.repositories.buyout import BuyoutRepository
 from fantasy_api.services.laliga import with_laliga_bearer
 
 
-class BuyoutService:
+class BuyoutService(TracedService):
     """Orchestrate LaLiga bearer fetch and buyout repository calls.
 
     Args:
         credentials: Auth private credentials client.
         repository: Buyout repository.
     """
+
+    __traced__ = ("pay_buyout", "increase_buyout", "activate_shield")
 
     def __init__(
         self,

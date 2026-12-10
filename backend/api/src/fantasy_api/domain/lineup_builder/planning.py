@@ -13,6 +13,8 @@ Financial rules (rules version ``2026-11-12.1``):
 from datetime import datetime
 from typing import Literal
 
+from fantasy_observability import traced
+
 from fantasy_api.schemas.lineup_builder import (
     BuildPreferences,
     ListingSuggestion,
@@ -190,6 +192,7 @@ def _buy_step(
     )
 
 
+@traced(level="DEBUG", layer="domain")
 def plan_trades(
     starters: list[ScoredPlayer],
     owned: list[ScoredPlayer],

@@ -144,6 +144,25 @@ this list.
 | `BuyoutRepository` | `pay_buyout`, `increase_buyout`, `activate_shield` |
 | `TeamsRepository` | `put_lineup` |
 
+Services trace only the use cases that orchestrate several calls or write. The lineup-builder
+solver and the radar pipeline trace their entry points as DEBUG `domain` spans. Spans hold
+counts and outcome only: no lineup contents, player ids or amounts.
+`tests/test_service_tracing.py` pins this list.
+
+| Service or module | Traced |
+|-------------------|--------|
+| `AutoMarketService` | `arm`, `update`, `renew`, `cancel`, `delete_account` |
+| `AutoMarketExecutor` | `evaluate` |
+| `MarketService` | the ten market writes (`create_bid` … `cancel_offer`) |
+| `BuyoutService` | `pay_buyout`, `increase_buyout`, `activate_shield` |
+| `TeamsService` | `put_lineup` |
+| `ScoutingService` | `watch`, `refresh`, `evaluate` |
+| `LineupBuilderService` | `build` |
+| `PlayerStatsService` / `PlayerRadarService` / `ClubsService` | `detail` / `get_radar` / `get_dossier` |
+| `domain/lineup_builder` | `search_candidates`, `plan_trades` |
+| `services/radar_sync` | `plan_tasks`, `fetch_tasks`, `compile_dataset` |
+| `radar/eligibility`, `radar/releases` | `filter_publication`; `load_release`, `publish_release`, `rollback_release` |
+
 ## Tests
 
 ```bash
