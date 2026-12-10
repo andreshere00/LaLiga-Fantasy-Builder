@@ -21,3 +21,14 @@ for (const [route, width] of [["/market", 390], ["/market", 1440], ["/players", 
     await expect(page).toHaveURL(/\/players\/\d+$/);
   });
 }
+
+test("market title shares the page background until the page scrolls under it", async ({ page }) => {
+  await mockApplication(page);
+  await page.setViewportSize({ width: 1024, height: 800 });
+  await page.goto("/market");
+  const toolbar = page.locator(".market-toolbar");
+  await expect(page.locator(".market-data-row").first()).toBeVisible();
+  await expect(toolbar).toHaveCSS("background-color", "rgba(0, 0, 0, 0)");
+  await page.evaluate(() => window.scrollTo(0, 400));
+  await expect(toolbar).toHaveCSS("background-color", "rgb(243, 243, 244)");
+});

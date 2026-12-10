@@ -803,7 +803,10 @@ web client and callback.
 The application navigation stays at the top of the viewport when scrolling.
 Market and Players titles stick immediately beneath it, using the measured header
 height to follow responsive wrapping and auth notices. Menus and dialogs remain
-above the sticky layers. Keyboard/anchor scrolling reserves space for both headers.
+above the sticky layers. Keyboard/anchor scrolling reserves space for both headers The title bar
+is clear at rest, so the ambient page background runs through it; a scroll-linked fill in the
+page colour (`fb-toolbar-pin`, over the first 24px of scroll) makes it opaque once content
+passes under it.
 
 | Area | Location |
 |------|----------|

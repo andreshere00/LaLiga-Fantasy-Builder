@@ -8,6 +8,8 @@ entry, not a claim that every optional provider or deployment gate is complete.
 
 ### Frontend
 
+- The Market and Players titles sit on the page background itself; the page colour fades in
+  behind them only once the list scrolls under the pinned title.
 - Hovering a squad player shows a tidy card: status, then season total, starter chance and form as
   label and value rows, with the data source in small type.
 - The standings refresh arrow and the pitch's previous-lineups clock spin once, fast, on hover.

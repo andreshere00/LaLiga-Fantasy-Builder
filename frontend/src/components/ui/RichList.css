@@ -52,8 +52,9 @@
   top: var(--app-header-height, 0px);
   z-index: 80;
   padding-block: 8px;
-  /* Same fixed gradient as the page so the sticky bar is seamless. */
-  background: var(--fb-bg) linear-gradient(180deg, var(--fb-bg-start), var(--fb-bg) 480px) no-repeat fixed;
+  /* Clear at rest so the page's ambient background shows through unchanged; once the page
+     scrolls under it, the page colour fades in behind the pinned title (see below). */
+  background: transparent;
   margin-bottom: 12px;
   display: flex;
   align-items: center;
@@ -63,6 +64,28 @@
 
 .market-toolbar h1 {
   margin: 0;
+}
+
+@keyframes fb-toolbar-pin {
+  to { background-color: var(--fb-bg); }
+}
+
+@supports (animation-timeline: scroll()) {
+  .market-toolbar {
+    animation: fb-toolbar-pin linear both;
+    animation-timeline: scroll(root block);
+    animation-range: 0 24px;
+  }
+}
+
+/* A scroll-linked fill is not motion: keep it when reduced motion zeroes time-based animations. */
+@media (prefers-reduced-motion: reduce) {
+  .market-toolbar { animation-duration: auto !important; }
+}
+
+/* Without scroll-driven animations the pinned title keeps an opaque page background. */
+@supports not (animation-timeline: scroll()) {
+  .market-toolbar { background: var(--fb-bg) linear-gradient(180deg, var(--fb-bg-start), var(--fb-bg) 480px) no-repeat fixed; }
 }
 
 .market-filter-row {
