@@ -803,8 +803,6 @@
 .player-detail-deltas strong { font-size:24px; font-weight:500; }
 .player-detail-deltas :is(.is-up,.is-mid,.is-down) { color:var(--fb-secondary); }
 
-/* Section tabs use the shared .fb-section-tabs style; this only spaces them from the profile. */
-.player-detail-page > .fb-section-tabs { margin-bottom: 20px; }
 .player-detail-header-text h1 { scroll-margin-top: 80px; }
 .player-detail-context { margin: 0 0 12px; color: var(--fb-muted); font-size: 12px; line-height: 1.6; }
 .player-detail-recovery { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 16px; border-left: 3px solid var(--fb-warning); }

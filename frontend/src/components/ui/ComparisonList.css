@@ -28,7 +28,6 @@
 .market-page.comparison-page .market-value-change { margin-top:2px; font-size:12px; font-weight:500; color:var(--fb-muted); }
 .market-page.comparison-page .market-release-clause { margin-top:2px; }
 .market-page.comparison-page .market-clause-detail { font-size:12px; color:var(--fb-muted); }
-.market-page.comparison-page .market-form-nav-buttons { justify-content:flex-start; gap:0; }
 .market-page.comparison-page .market-form-nav-btn { display:inline-flex; align-items:center; justify-content:center; border:0; background:transparent; width:44px; height:44px; font-size:18px; }
 .market-page.comparison-page .market-form-nav-btn:disabled { opacity:.25; }
 .market-page.comparison-page .market-cell-seller { padding-block:0; }
