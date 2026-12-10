@@ -54,6 +54,15 @@ to the local collector, which prints what it receives with its `debug` exporter
 (`docker compose logs -f otel-collector`). Set `LOG_FORMAT=json` in a service's `.env` to see
 `trace_id` on every line. Nothing leaves the machine.
 
+The Compose collector sits only on the internal network, so only containers reach it. To
+trace services started with `uv run` on the host, run the same image with
+`-p 127.0.0.1:4318:4318` and the same config, and set
+`OTEL_EXPORTER_OTLP_ENDPOINT=http://127.0.0.1:4318`.
+
+To check propagation, send one request through the API and search each service's JSON lines
+for its `trace_id`: the API, auth and scraping lines of that request share it, and the
+collector shows spans from all three `service.name`s with that trace id.
+
 ## In production
 
 The VM runs an OpenTelemetry Collector that writes traces to Cloud Trace and logs, with their
