@@ -83,7 +83,8 @@ import "./PlayerProfileHeader.css";
 
 const DateRangeDialog = lazy(() => import("./DateRangeDialog").then((module) => ({ default: module.DateRangeDialog })));
 
-const FIXTURE_LAST_STEPS = [5, 10, 20, 40, 60] as const;
+// A LaLiga season has 38 matchweeks: 19 is half a season, 38 the whole one.
+const FIXTURE_LAST_STEPS = [5, 10, 19, 38] as const;
 const MARKET_PRESETS = ["season", "30d", "14d", "10d", "5d"] as const;
 const dayFormat = dateFormatter({ day: "numeric", month: "short", year: "numeric", timeZone: "UTC" });
 /** Calendar day in the reader's locale; an unparsable value is shown as received. */

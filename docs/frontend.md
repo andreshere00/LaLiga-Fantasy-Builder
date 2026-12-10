@@ -524,8 +524,8 @@ available temperature, humidity, and wind values; unavailable forecasts leave
 the fixture visible with a reason. A **View match timer** control shows the
 countdown to a confirmed kickoff.
 
-The **Form – fixture stats** section offers Last 5, Last 10, Last 20, Last 40,
-Last 60, and **Show match statistics** views. A chronological bar chart puts
+The **Form – fixture stats** section offers Last 5, Last 10, Last 19 (half a
+LaLiga season) and Last 38 (the whole season), and **Show match statistics** views. A chronological bar chart puts
 Fantasy points on a shared scale with an average reference line, including
 negative scores and explicit zeroes. Total, average, and best scores summarize
 the fixtures actually shown. Select a fixture to see its points and minutes (each value

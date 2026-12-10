@@ -124,7 +124,7 @@ test("longer history preserves previous results while loading and reveals the la
   const pending = new Promise<void>((resolve) => { release = resolve; });
   await page.route("**/api/players/1/stats/detail?*", async (route) => {
     const count = Number(new URL(route.request().url()).searchParams.get("last"));
-    if (count === 60) await pending;
+    if (count === 38) await pending;
     return route.fulfill({ json: { ...detail, fixtures: { ...detail.fixtures,
       fixtures: fixturesWithPoints(Array.from({ length: count }, (_, index) => index % 15)),
     } } });
@@ -132,16 +132,16 @@ test("longer history preserves previous results while loading and reveals the la
   await page.goto("/players/1#player-form-title");
   const form = page.getByRole("region", { name: "Form — fixture stats", exact: true });
   await expect(form.getByRole("radio")).toHaveCount(5);
-  await form.getByRole("button", { name: "Last 60", exact: true }).click();
+  await form.getByRole("button", { name: "Last 38", exact: true }).click();
   await expect(form).toContainText("Updating fixture statistics… Previous results shown below.");
   await expect(form.getByRole("radio")).toHaveCount(5);
   release();
-  await expect(form.getByRole("radio")).toHaveCount(60);
+  await expect(form.getByRole("radio")).toHaveCount(38);
   await expect(form.getByRole("radio").last()).toBeChecked();
   const scroll = form.locator(".player-form-chart-scroll");
-  expect(await scroll.evaluate((element) => element.scrollLeft)).toBeGreaterThan(4000);
+  expect(await scroll.evaluate((element) => element.scrollLeft)).toBeGreaterThan(1000);
   expect(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth)).toBe(true);
   await form.getByRole("radio").last().focus();
   await page.keyboard.press("ArrowLeft");
-  await expect(form.getByRole("radio").nth(58)).toBeChecked();
+  await expect(form.getByRole("radio").nth(36)).toBeChecked();
 });

@@ -13,6 +13,7 @@ entry, not a claim that every optional provider or deployment gate is complete.
 ### Frontend
 
 - The player page's FutbolFantasy source badge links to that player's FutbolFantasy page in a new tab.
+- The player form history offers Last 5, 10, 19 (half season) and 38 (whole season) instead of 5/10/20/40/60.
 - Market and Players cards summarise form, starter likelihood, hierarchy and injury risk as one row of icons, with the words in a tooltip.
 - The options button's dials slide along their tracks on hover and while the panel is open.
 - The ☰ section menu button morphs into a ✕ while its menu is open.
