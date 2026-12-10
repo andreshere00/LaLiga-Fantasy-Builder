@@ -9,6 +9,7 @@ entry, not a claim that every optional provider or deployment gate is complete.
 ### Observability
 
 - New shared package `backend/observability` (`fantasy_observability`): pipe-separated log lines with per-field caps, opt-in `Traced` classes and `@traced` with one span and one latency line per call, request-id middleware, traced FastAPI router, redaction filter and OTLP export that is on by default only in production.
+- `api`, `auth` and `scraping` depend on the package as an editable uv path dependency. Their images need the named build context `observability` (`additional_contexts` in Compose, `--build-context observability=backend/observability` in CI and manual builds). `poe test`, `poe lint`, pre-commit and CI cover the package. The API now requires Python 3.14, like the other services.
 
 ## [0.7.15] - 2026-12-10
 

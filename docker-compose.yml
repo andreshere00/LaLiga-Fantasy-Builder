@@ -82,6 +82,8 @@ services:
     build:
       context: ./backend/auth
       dockerfile: Dockerfile
+      additional_contexts:
+        observability: ./backend/observability
     ports:
       - "127.0.0.1:${AUTH_PUBLISH_PORT}:${AUTH_SERVICE_PORT}"
     env_file: [./backend/auth/.env]
@@ -112,6 +114,8 @@ services:
     build:
       context: ./backend/api
       dockerfile: Dockerfile
+      additional_contexts:
+        observability: ./backend/observability
     ports:
       - "127.0.0.1:${API_PUBLISH_PORT}:${API_SERVICE_PORT}"
     env_file: [./backend/api/.env]
@@ -137,7 +141,11 @@ services:
     networks: [public, internal]
 
   scouting-worker:
-    build: ./backend/api
+    build:
+      context: ./backend/api
+      dockerfile: Dockerfile
+      additional_contexts:
+        observability: ./backend/observability
     env_file: [./backend/api/.env]
     restart: unless-stopped
     command: ["fantasy-scouting-worker"]
@@ -154,7 +162,11 @@ services:
     profiles: [apps, full]
 
   auto-market-worker:
-    build: ./backend/api
+    build:
+      context: ./backend/api
+      dockerfile: Dockerfile
+      additional_contexts:
+        observability: ./backend/observability
     env_file: [./backend/api/.env]
     restart: unless-stopped
     command: ["fantasy-auto-market-worker"]
@@ -174,6 +186,8 @@ services:
     build:
       context: ./backend/api
       dockerfile: Dockerfile
+      additional_contexts:
+        observability: ./backend/observability
     entrypoint: ["fantasy-radar-sync"]
     command: ["--help"]
     restart: "no"
@@ -193,6 +207,8 @@ services:
     build:
       context: ./backend/scraping
       dockerfile: Dockerfile
+      additional_contexts:
+        observability: ./backend/observability
     env_file: [./backend/scraping/.env]
     environment:
       SCRAPING_SERVICE_TOKEN: ${SCRAPING_SERVICE_TOKEN}

@@ -16,6 +16,9 @@ ENV UV_COMPILE_BYTECODE=1 \
 
 WORKDIR /app
 
+# Shared logging and tracing package, passed as the named build context "observability".
+COPY --from=observability . /observability
+
 RUN --mount=type=cache,target=/root/.cache/uv \
     --mount=type=bind,source=uv.lock,target=uv.lock \
     --mount=type=bind,source=pyproject.toml,target=pyproject.toml \
@@ -37,6 +40,7 @@ ENV PYTHONUNBUFFERED=1 \
 RUN groupadd --system --gid 999 nonroot \
     && useradd --system --gid 999 --uid 999 --create-home nonroot
 
+COPY --from=builder --chown=nonroot:nonroot /observability /observability
 COPY --from=builder --chown=nonroot:nonroot /app /app
 
 WORKDIR /app
