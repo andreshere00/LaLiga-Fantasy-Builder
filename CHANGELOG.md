@@ -12,6 +12,7 @@ entry, not a claim that every optional provider or deployment gate is complete.
 
 ### Frontend
 
+- On screens narrower than 9:21, squad cards hide the market mark, starter probability and form icon; the tooltip still lists them.
 - Fixture cards keep club names on one line on Mac screens: the W/D/L chips sit under the name and cards stay at least 250px wide.
 - The player page's FutbolFantasy source badge links to that player's FutbolFantasy page in a new tab.
 - The player form history offers Last 5, 10, 19 (half season) and 38 (whole season) instead of 5/10/20/40/60.

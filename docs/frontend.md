@@ -666,6 +666,8 @@ neutral dash; reported zeroes stay zero.
 On your own squad, a player listed for sale shows a red € mark under the season
 points, in the same colour as the market options. It appears only on squad cards
 (not the pitch) and adds "On the market" to the card's name and tooltip.
+On screens narrower than 9:21, squad cards drop the € mark, the starter probability
+and the form icon so the photo stays visible; all three remain in the card's name and tooltip.
 **Filter squad** (a funnel icon, filled while filters are active) opens a dialog for position, season Fantasy points, club, start
 probability, form, and availability. Every selected condition applies together.
 The layout follows the screen. Phones (up to 700px) get a bottom sheet of

@@ -283,6 +283,12 @@
 .player-starter-probability[data-tone="low"] { background:var(--fb-failure); border-color:var(--fb-failure); }
 .player-starter-probability[data-tone="mid"] { background:var(--fb-warning); border-color:var(--fb-warning); }
 .player-starter-probability[data-tone="high"] { background:var(--fb-success); border-color:var(--fb-success); }
+/* Screens narrower than 9:21 shrink squad tiles until the overlays cover the face: keep photo,
+   points, club and name, and leave form, starter probability and market status to the tile's
+   accessible name and tooltip. */
+@media (max-aspect-ratio: 9/21) {
+  .squad-tile .player-market-badge, .squad-tile .player-starter-probability, .squad-tile .player-form-badge { display:none; }
+}
 /* Squad tiles shrink to the pitch tile size (about 57px at 320px): a tighter chip and a 16px form badge keep "100%" clear of the form badge. */
 @media (max-width:374px) {
   .squad-grid .player-starter-probability { padding:1px 2px; font-size:10px; letter-spacing:-.02em; }

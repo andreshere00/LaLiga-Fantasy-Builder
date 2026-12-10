@@ -5,7 +5,8 @@ for (const theme of ["light", "dark"]) {
   for (const width of [320, 800, 1440]) {
     test(`squad current form icons and optional failures ${theme} ${width}`, async ({ page }, info) => {
       await mockApplication(page);
-      await page.setViewportSize({ width, height: 1000 });
+      // 320 × 568 (iPhone SE) stays wider than 9:21, where the squad overlays are still shown.
+      await page.setViewportSize({ width, height: width === 320 ? 568 : 1000 });
       const animate = theme === "light" && width === 1440;
       if (animate) await page.emulateMedia({ reducedMotion: "no-preference" });
       await page.addInitScript((value) => localStorage.setItem("lfb-theme", value), theme);
