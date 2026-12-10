@@ -83,13 +83,13 @@ const FORM_LABELS: Record<FormResult, string> = { W: "Win", D: "Draw", L: "Loss"
 const formLetter = (result: FormResult) => currentLanguage() === "es"
   ? ({ W: "G", D: "E", L: "P" } as const)[result] : result;
 
-/** Last five LaLiga results, oldest to newest, as letter chips (colour repeats the letter). */
 /** Visible countdown, ticking every second on its own so the panel does not re-render. */
 function NextCountdown({ kickoffMs }: { kickoffMs: number }) {
   const now = useNow(1_000);
   return <span className="fixture-next-countdown">{compactCountdown(kickoffMs, now)}</span>;
 }
 
+/** Last five LaLiga results, oldest to newest, as letter chips (colour repeats the letter). */
 function RecentForm({ results }: { results: readonly FormResult[] | undefined }) {
   useTranslation();
   if (!results?.length) return <span className="fixture-match-form" />;
@@ -178,6 +178,9 @@ function FixtureMatchesPanelContent() {
   const label = mode === "active" ? "In progress" : mode === "season-complete" ? "Season complete"
     : mode === "finished" ? "Finished" : mode === "upcoming" ? "Up next" : "Awaiting updates";
   const weatherRows = panel.weather.data?.matches ?? [];
+  const forecastOf = new Map(matches.map((match) => [
+    match.key, weatherRows.find((row) => weatherMatchesFixture(row, match)),
+  ]));
   const upcoming = nextKickoff(matches, panel.now);
   const nextKickoffText = upcoming == null ? null
     : upcoming.pairing ? t("Next: {{0}} in {{1}}", { 0: upcoming.pairing, 1: durationLabel(Math.floor((upcoming.kickoffMs - panel.now) / 60_000), true) })
@@ -187,7 +190,7 @@ function FixtureMatchesPanelContent() {
   // When every open match would print the same forecast placeholder ("Weather forecast
   // disabled"), say it once in the footer instead of on each card.
   const placeholders = matches.filter((match) => match.status !== "finished").map((match) => forecastPlaceholder({
-    match, row: weatherRows.find((row) => weatherMatchesFixture(row, match)),
+    match, row: forecastOf.get(match.key),
     loading: panel.weather.isFetching, failed: panel.weather.isError, now: panel.now,
   }));
   const sharedForecastNote = placeholders.length > 1 && placeholders.every((note) => note != null && note === placeholders[0])
@@ -253,7 +256,7 @@ function FixtureMatchesPanelContent() {
         {panel.pendingNext ? <p className="fixture-panel-meta" role="status">
           {panel.nextUnavailable ? <>{t("Next fixture unavailable. Retrying automatically. ")}<Button variant="ghost" size="sm" shape="square" onClick={() => void panel.refresh()}>{t("Retry fixture matches")}</Button></> : t("Loading next fixture…")}
         </p> : null}
-        {hasMatches && matches.some((match) => weatherRows.find((row) => weatherMatchesFixture(row, match))?.weather.reason === "beyond_forecast_horizon")
+        {hasMatches && matches.some((match) => forecastOf.get(match.key)?.weather.reason === "beyond_forecast_horizon")
           ? <p className="fixture-panel-meta">{t("Forecast closer to kickoff")}</p> : null}
         {hasMatches && !panel.round?.consistent ? <p className="fixture-panel-meta">{t("Round data incomplete. Awaiting verified final results.")}</p> : null}
       </CardHeader>
@@ -271,7 +274,7 @@ function FixtureMatchesPanelContent() {
               const day = match.kickoffMs == null ? t("Date TBC") : dayHeadingFormat.format(match.kickoffMs);
               const item = <FixtureMatch key={match.key} match={match} now={panel.now}
                 isNext={upcoming?.matchKeys.includes(match.key) ?? false}
-                forecast={weatherRows.find((row) => weatherMatchesFixture(row, match))}
+                forecast={forecastOf.get(match.key)}
                 weatherLoading={panel.weather.isFetching} weatherFailed={panel.weather.isError}
                 sharedNote={sharedForecastNote != null} form={recentForm} />;
               const last = days[days.length - 1];

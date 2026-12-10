@@ -229,10 +229,6 @@ export function TeamsPage({ opponentClubId = null }: { opponentClubId?: number |
 }
 
 /**
- * The section being read: the last one whose top has passed the sticky bars.
- * Returns null above the first section so the route's section stays authoritative.
- */
-/**
  * Before the dossier arrives a section is a skeleton. Once it has loaded, a section the
  * club has no data for keeps its heading and says so, so section links never land on a
  * blank area; without a dossier (failed load) it stays an empty anchor beside the error.

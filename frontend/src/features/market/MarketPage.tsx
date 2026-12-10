@@ -42,6 +42,7 @@ function MarketListContent() {
   useTranslation();
   const scouting = useScouting();
   const board = useMarketBoard();
+  const names = board.rows.map((row) => row.name);
   const favorites = scouting.favorites;
   const [filters, setFilters] = useState(createEmptyMarketFilters);
   const deferredFilters = useDeferredValue(filters);
@@ -96,9 +97,9 @@ function MarketListContent() {
         onFiltersChange={setFilters}
         activeFilterCount={filterCount}
         onClearFilters={clearFilters}
-        suggestions={board.rows.map((row) => row.name)}
+        suggestions={names}
         filtersControl={<MarketAllFilters headings={columnHeadings} filters={filters} sellers={sellers}
-          names={board.rows.map((row) => row.name)} onFiltersChange={setFilters} />}
+          names={names} onFiltersChange={setFilters} />}
         notifications={<><MarketOptions board={board} actions={marketActions} now={now}
           squad={board.ownSquadCards} /><MarketOffers cards={board.ownSquadCards}
           squadAvailable={board.ownSquadAvailable} /></>}
@@ -141,7 +142,7 @@ function MarketListContent() {
             headings={columnHeadings}
             filters={filters}
             sellers={sellers}
-            names={board.rows.map((row) => row.name)}
+            names={names}
             onFiltersChange={setFilters}
           />
           {visibleRows.map((row) => (

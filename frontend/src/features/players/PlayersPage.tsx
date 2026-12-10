@@ -255,6 +255,7 @@ function PlayersList() {
 function PlayersListContent() {
   useTranslation();
   const board = usePlayersBoard();
+  const names = board.rows.map((row) => row.name);
   const marketBoard = useMarketBoard();
   const actions = useMarketActions();
   const sales = useSquadSales();
@@ -383,9 +384,9 @@ function PlayersListContent() {
           label={t("Search players")}
           placeholder={t("Name, team or owner")}
           inputId="players-search"
-          suggestions={board.rows.map((row) => row.name)}
+          suggestions={names}
           filters={<PlayersAllFilters headings={columnHeadings} filters={urlState.filters} owners={owners}
-            teams={teams} names={board.rows.map((row) => row.name)} onFiltersChange={(patch) => setFilters(patch)} />}
+            teams={teams} names={names} onFiltersChange={setFilters} />}
         />
       </div>
       <div className="market-results-summary">
@@ -411,8 +412,8 @@ function PlayersListContent() {
               filters={urlState.filters}
               owners={owners}
               teams={teams}
-              names={board.rows.map((row) => row.name)}
-              onFiltersChange={(patch) => setFilters(patch)}
+              names={names}
+              onFiltersChange={setFilters}
             />
             {visibleRows.map((row) => (
               <PlayersListRow
