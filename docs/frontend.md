@@ -24,6 +24,9 @@ outside the panel closes it. The language selector’s
 accessible name and hover title follow the current language (Idioma/Language). The popup lists Español and English with the selected
 option marked; keyboard selection restores focus to the globe. The controls
 share the existing league/account panel without adding a second header row.
+The globe turns while hovered. The theme button shows a sun in light and a moon in dark; a click
+turns one away as the other turns in. On **Log out** the door fades away on hover and the arrow
+steps out. All three stay still when the system asks for reduced motion.
 The explicit choice is saved under
 `lfb-language`; otherwise a supported browser language is used, then English.
 Switching updates labels without recreating feature providers or clearing drafts.

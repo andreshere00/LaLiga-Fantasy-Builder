@@ -17,7 +17,8 @@ import { materialIconPaths } from "../../assets/material-icons/paths";
 import { SECTION_MENU_SLOT_ID } from "../../components/ui/SectionMenu";
 import "./Header.css";
 
-const LOGOUT_ICON = "M17 7l-1.41 1.41L18.17 11H8v2h10.17l-2.58 2.58L17 17l5-5zM4 5h8V3H4c-1.1 0-2 .9-2 2v14c0 1.1.9 2 2 2h8v-2H4V5z";
+const LOGOUT_ARROW = "M17 7l-1.41 1.41L18.17 11H8v2h10.17l-2.58 2.58L17 17l5-5z";
+const LOGOUT_DOOR = "M4 5h8V3H4c-1.1 0-2 .9-2 2v14c0 1.1.9 2 2 2h8v-2H4V5z";
 
 export function Header() {
   useTranslation();
@@ -169,7 +170,10 @@ export function Header() {
             <button type="button" className="logout-btn" disabled={status === "loading"}
               onClick={signedIn ? () => void logout() : login}>
               <span className="nav-row-icon" aria-hidden="true">
-                <svg viewBox="0 0 24 24" focusable="false"><path d={LOGOUT_ICON} /></svg>
+                <svg viewBox="0 0 24 24" focusable="false">
+                  <path className="logout-icon-door" d={LOGOUT_DOOR} />
+                  <path className="logout-icon-arrow" d={LOGOUT_ARROW} />
+                </svg>
               </span>
               <span className="nav-row-label">{signedIn ? t("Log out") : t("Log in")}</span>
             </button>

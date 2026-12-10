@@ -60,3 +60,22 @@ test("market card photos span the name line and the outlook icons", async ({ pag
   expect(Math.abs(photo.y - name.y)).toBeLessThanOrEqual(1);
   expect(Math.abs(photo.y + photo.height - (strip.y + strip.height))).toBeLessThanOrEqual(1);
 });
+
+test.describe("header preference icons", () => {
+  test.use({ reducedMotion: "no-preference" });
+  test("the globe turns, the theme swaps sun and moon and the door leaves on log out", async ({ page }) => {
+    await mockApplication(page);
+    await page.setViewportSize({ width: 390, height: 844 });
+    await page.goto("/market");
+    await page.locator("[aria-controls='nav-actions-panel']").first().click();
+    await page.locator(".language-select").hover();
+    await expect(page.locator(".language-globe-meridian").first()).not.toHaveCSS("animation-name", "none");
+    const theme = page.locator(".theme-btn");
+    await expect(theme.locator(".theme-icon--sun")).toHaveCSS("opacity", "1");
+    await theme.click();
+    await expect(theme.locator(".theme-icon--moon")).toHaveCSS("opacity", "1");
+    await expect(theme.locator(".theme-icon--sun")).toHaveCSS("opacity", "0");
+    await page.locator(".logout-btn").hover();
+    await expect(page.locator(".logout-icon-door")).toHaveCSS("opacity", "0");
+  });
+});
