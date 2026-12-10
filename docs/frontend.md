@@ -1264,6 +1264,11 @@ catalog/scraped, and verified local football-logos.cc fallbacks. Source manifest
 refresh instructions and attribution are documented in
 [badge sources](frontend-club-crest-sources.md).
 
+Builder setup opens with a collapsible **Matchweek N favourites** list: the next
+matchweek's fixtures with kick-off time, each club's LALIGA position, and the better-placed
+club as favourite (**Even** within two places). It remembers whether it is open, and a
+calendar or standings failure only affects that list, never the builder.
+
 Builder setup groups player sources into selectable tiles and splits trade options
 by domain, and keeps Build/Close outside the scrolling content. **Purchases** holds
 its switch, trading-only purchases and the bid amount (market value or maximum

@@ -29,6 +29,7 @@ import { useLeague } from "./LeagueProvider";
 import { catalogById, marketItems, masterIdOf, masterOf } from "../market/model/listing";
 import { ProfilePhoto } from "../shell/ProfilePhoto";
 import { PersonIcon } from "../shell/icons";
+import { NextMatchweekSummary } from "./NextMatchweekSummary";
 import "./LineupBuilderDialog.css";
 
 type PlayerOption = {
@@ -278,6 +279,7 @@ function BuilderDialogSession({
           }}>{t("Build")}</Button>}
       </>}>
       <div className="lineup-builder">
+        <NextMatchweekSummary />
         <section className="lineup-builder-section lineup-builder-pool" aria-labelledby="builder-scope-title">
           <div className="lineup-builder-section-heading">
             <h3 id="builder-scope-title">{t("Player pool")}</h3>

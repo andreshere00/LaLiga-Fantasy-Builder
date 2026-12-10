@@ -2275,5 +2275,10 @@
   "In line with typical": "En línea con lo habitual",
   "Season total": "Total de la temporada",
   "Starter": "Titularidad",
-  "Open LALIGA standings": "Abrir la clasificación de LALIGA"
+  "Open LALIGA standings": "Abrir la clasificación de LALIGA",
+  "Next matchweek unavailable": "Próxima jornada no disponible",
+  "No upcoming matchweek": "No hay próxima jornada",
+  "Even": "Igualado",
+  "Favourite: {{0}}": "Favorito: {{0}}",
+  "Matchweek {{0}} favourites": "Favoritos de la jornada {{0}}"
 }

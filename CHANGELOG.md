@@ -8,6 +8,7 @@ entry, not a claim that every optional provider or deployment gate is complete.
 
 ### Frontend
 
+- The lineup builder lists the next matchweek's fixtures with each club's LALIGA position and the favourite.
 - Light mode uses a softer purple, and the builder's yellow and orange tones are slightly darker for contrast.
 
 ## [0.7.14] - 2026-12-10
