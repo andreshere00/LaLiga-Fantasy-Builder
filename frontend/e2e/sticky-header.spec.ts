@@ -105,3 +105,22 @@ for (const theme of ["light", "dark"]) {
     await page.screenshot({ path: info.outputPath(`bottom-navigation-${theme}.png`) });
   });
 }
+
+for (const width of [390, 800, 1440]) {
+  test(`the logo matches the section menu height and the app name shows when it fits: ${width}`, async ({ page }) => {
+    await mockApplication(page);
+    await page.setViewportSize({ width, height: 900 });
+    await page.goto("/");
+    const logo = page.locator(".brand-logo");
+    await expect(logo).toBeVisible();
+    const logoHeight = (await logo.boundingBox())!.height;
+    expect(logoHeight).toBe(44);
+    const menu = page.locator(".fb-section-menu-trigger");
+    if (await menu.isVisible()) expect((await menu.boundingBox())!.height).toBe(logoHeight);
+    if (width >= 800) {
+      const name = page.locator(".brand-bar span");
+      await expect(name).toHaveText(/^LaLiga Fantasy Builder$/i);
+      expect((await name.boundingBox())!.width).toBeGreaterThan(100);
+    }
+  });
+}

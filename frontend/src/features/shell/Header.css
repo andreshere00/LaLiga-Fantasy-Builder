@@ -1,7 +1,7 @@
 .app-header { position:sticky; top:0; flex:none; z-index:90; background:var(--fb-surface); border-bottom:1px solid var(--fb-line); color:var(--fb-secondary); }
 .header-content { display:flex; flex-wrap:wrap; align-items:center; gap:0 24px; max-width:1440px; margin:auto; padding:0 24px; }
-.brand-bar { display:flex; align-items:center; gap:10px; font:400 20px/1.3 Anton,sans-serif; letter-spacing:.03em; text-transform:uppercase; color:var(--fb-tertiary); text-decoration:none; padding:16px 0; }
-.brand-logo { display:block; width:32px; height:32px; flex:none; object-fit:contain; }
+.brand-bar { display:flex; align-items:center; gap:10px; font:400 20px/1.3 Anton,sans-serif; letter-spacing:.03em; text-transform:uppercase; color:var(--fb-tertiary); text-decoration:none; padding:8px 0; }
+.brand-logo { display:block; width:44px; height:44px; flex:none; object-fit:contain; }
 .nav-tabs { display:flex; align-self:stretch; flex-wrap:wrap; }
 .nav-tab { display:flex; align-items:center; min-height:56px; padding:0 16px; color:var(--fb-secondary); text-decoration:none; border-bottom:3px solid transparent; font-size:14px; font-weight:500; text-transform:uppercase; transition:background-color .16s; }
 .nav-tab[aria-current="page"] { border-bottom-color:var(--fb-primary); color:var(--fb-tertiary); }
@@ -99,6 +99,14 @@
   .app-header-sections { grid-row:1; grid-column:1; }
 }
 @media(max-width:600px) {
-  /* Phones keep one header row: the logo alone, its name kept for assistive technology. */
-  .brand-bar span { position:absolute; width:1px; height:1px; overflow:hidden; clip-path:inset(50%); white-space:nowrap; }
+}
+/* Phones and tablets: the logo matches the 44px header buttons and the app name sits centred in
+   the space left between them. When that space is too narrow the logo shows alone and the name
+   stays for assistive technology. */
+@media(max-width:1000px) {
+  .brand-bar { min-width:0; container:brand / inline-size; }
+  .brand-bar span { flex:1; min-width:0; padding-inline-end:54px; overflow:hidden; text-align:center; text-overflow:ellipsis; white-space:nowrap; }
+}
+@container brand (max-width:300px) {
+  .brand-bar span { position:absolute; width:1px; height:1px; padding:0; overflow:hidden; clip-path:inset(50%); }
 }

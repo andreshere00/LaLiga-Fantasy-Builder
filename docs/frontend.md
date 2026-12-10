@@ -118,8 +118,9 @@ Pages with three or more sections (Lineup, Teams, player details) list them in o
 before the logo, that opens a menu of the sections with their icons. Choosing one scrolls to
 it and marks it current (`aria-current="location"`); the current item follows the section
 being read. The menu fades and slides in over `--fb-motion-base` and closes faster; reduced
-motion turns that off. On phones (600px or less) the header keeps one row: the logo alone,
-its name kept for assistive technology. The account options button uses a settings (tune)
+motion turns that off. Up to 1000px the header keeps one row. The 44px logo matches the ☰ button's height, and the app
+name sits centred beside it whenever the bar leaves it more than 300px; otherwise the name stays
+for assistive technology only. The account options button uses a settings (tune)
 icon. Every hover, press and focus change on links, buttons, rows and cards eases colour,
 border, outline and opacity over the shared colour duration (`global.css`, zero specificity,
 so a component's own transition wins); transforms are never animated on containers.
