@@ -85,7 +85,7 @@
 
 /* Without scroll-driven animations the pinned title keeps an opaque page background. */
 @supports not (animation-timeline: scroll()) {
-  .market-toolbar { background: var(--fb-bg) linear-gradient(180deg, var(--fb-bg-start), var(--fb-bg) 480px) no-repeat fixed; }
+  .market-toolbar { background: var(--fb-bg) linear-gradient(180deg, var(--fb-bg-glow), var(--fb-bg) 480px) no-repeat fixed; }
 }
 
 .market-filter-row {

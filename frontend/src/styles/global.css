@@ -1,13 +1,14 @@
 *,*::before,*::after { box-sizing:border-box; }
 html { scroll-padding-top:calc(var(--app-header-height,0px) + 56px); }
-body { margin:0; min-height:100vh; background:var(--fb-bg) linear-gradient(180deg,var(--fb-bg-start),var(--fb-bg) 480px) no-repeat fixed; color:var(--fb-secondary); isolation:isolate; }
-/* Ambient background: two soft washes (a faint coral tint and a surface glow) drift slowly behind
-   the page. An empty fixed layer, so only its transform animates; content never moves. */
+body { margin:0; min-height:100vh; background:var(--fb-bg) linear-gradient(180deg,var(--fb-bg-glow),var(--fb-bg) 480px) no-repeat fixed; color:var(--fb-secondary); isolation:isolate; }
+/* Ambient background: two soft washes (a faint coral tint and a glow lighter than the page) drift
+   slowly behind the page, in both themes: dark uses a raised grey glow, not black. An empty fixed
+   layer, so only its transform animates; content never moves. */
 body::before {
   content:""; position:fixed; inset:-25%; z-index:-1; pointer-events:none;
   background:
-    radial-gradient(40% 35% at 22% 28%, color-mix(in srgb, var(--fb-primary) 7%, transparent), transparent 70%),
-    radial-gradient(45% 40% at 78% 72%, color-mix(in srgb, var(--fb-bg-start) 80%, transparent), transparent 70%);
+    radial-gradient(40% 35% at 22% 28%, color-mix(in srgb, var(--fb-primary) var(--fb-bg-tint), transparent), transparent 70%),
+    radial-gradient(45% 40% at 78% 72%, color-mix(in srgb, var(--fb-bg-glow) 80%, transparent), transparent 70%);
   animation:fb-ambient-drift 48s ease-in-out infinite alternate;
   will-change:transform;
 }

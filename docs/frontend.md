@@ -129,8 +129,9 @@ icon whose dials slide along their tracks on hover and while the panel is open. 
 border, outline and opacity over the shared colour duration (`global.css`, zero specificity,
 so a component's own transition wins); transforms are never animated on containers.
 Behind every page, two soft washes drift slowly on a fixed `body::before` layer: a faint
-coral tint (7% of `--fb-primary`) and a glow of `--fb-bg-start`, both from theme tokens, so
-light and dark keep their own contrast. They move over 48 seconds and back (`fb-ambient-drift`).
+coral tint (`--fb-bg-tint` of `--fb-primary`: 7% in light, 12% in dark) and a glow of
+`--fb-bg-glow`, which also lightens the top of the page. The glow is white in light and a raised
+grey in dark, so both themes get the same soft depth instead of black on near-black. They move over 48 seconds and back (`fb-ambient-drift`).
 The layer is empty, ignores the pointer and sits under the content, so text and cards never
 move; reduced motion stops it.
 Help tooltips on information-only triggers also open with a tap on touch screens
