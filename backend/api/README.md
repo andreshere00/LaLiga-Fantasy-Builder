@@ -106,7 +106,15 @@ values. The auth, scouting-grant and scraping clients forward `X-Request-Id` and
 trace context. The exception handlers set `error.type` on the active server span, and
 mark it as an error for 5xx responses; upstream bodies are never recorded. OTLP export is
 off unless `OTEL_ENABLED=true` or `APP_ENV=production`, and the lifespan flushes it on
-shutdown. The workers and CLIs are wired separately.
+shutdown. The CLIs are wired separately.
+
+`fantasy-auto-market-worker` and `fantasy-scouting-worker` call
+`fantasy_api.observability.configure_worker`. Their `service.name` defaults to
+`laliga-fantasy-builder-auto-market-worker` and `laliga-fantasy-builder-scouting-worker`. Each
+tick is a root span with one INFO line. Pass failures are logged by type only, never with the
+exception. SIGTERM cancels the loop, then the worker flushes spans and logs. Auto-market
+writes add one audit line and span each; see the
+[auto-market audit trail](../../docs/api/auto-market/README.md#audit-trail).
 
 Outbound clients are `TracedClient`s: each listed method logs one INFO completion line
 and opens a CLIENT span. Their httpx clients use `http_event_hooks()`, so the span carries
