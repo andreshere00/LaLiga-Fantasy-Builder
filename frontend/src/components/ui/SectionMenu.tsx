@@ -29,8 +29,6 @@ export const SECTION_MENU_SLOT_ID = "app-header-sections";
 /** Fewer sections than this leave nothing worth a menu. */
 const MIN_SECTIONS = 3;
 
-const SCROLL_KEYS = new Set(["ArrowUp", "ArrowDown", "PageUp", "PageDown", "Home", "End", " "]);
-
 /** Nearest section whose top has passed the sticky bars; the last one once the page bottom is reached. */
 function sectionInView(ids: readonly string[], bar: HTMLElement | null): string | null {
   const root = document.documentElement;
@@ -57,8 +55,9 @@ export function SectionMenu({ label, sections, onSelect, hashHistory = false, cl
   useTranslation();
   const bar = useRef<HTMLElement>(null);
   const target = useRef<HTMLElement | null>(null);
-  // A chosen section stays current until the reader scrolls: a short last section may never reach the top.
-  const pinned = useRef<string | null>(null);
+  // A chosen section stays current until the reader scrolls it out of view: a short last section
+  // may never reach the top. `arrived` turns true once the jump has brought it on screen.
+  const pinned = useRef<{ id: string; arrived: boolean } | null>(null);
   const [current, setCurrent] = useState<string | null>(sections[0]?.id ?? null);
   const [slot, setSlot] = useState<HTMLElement | null>(null);
   const key = sections.map(({ id }) => id).join(" ");
@@ -70,29 +69,24 @@ export function SectionMenu({ label, sections, onSelect, hashHistory = false, cl
     let frame: number | null = null;
     const update = () => {
       frame = null;
-      setCurrent(pinned.current ?? sectionInView(ids, bar.current));
+      const pin = pinned.current;
+      const box = pin ? document.getElementById(pin.id)?.getBoundingClientRect() : undefined;
+      const visible = box != null && box.bottom > 0 && box.top < window.innerHeight;
+      if (pin && visible) pin.arrived = true;
+      else if (pin?.arrived || (pin && !box)) pinned.current = null;
+      setCurrent(pinned.current?.id ?? sectionInView(ids, bar.current));
     };
     const schedule = () => { if (frame == null) frame = requestAnimationFrame(update); };
-    const release = () => { pinned.current = null; };
-    const releaseKey = (event: KeyboardEvent) => {
-      if (SCROLL_KEYS.has(event.key) && !bar.current?.contains(event.target as Node)) release();
-    };
     const resize = typeof ResizeObserver === "function" ? new ResizeObserver(schedule) : null;
     resize?.observe(document.body);
     window.addEventListener("scroll", schedule, { passive: true });
     window.addEventListener("resize", schedule);
-    window.addEventListener("wheel", release, { passive: true });
-    window.addEventListener("touchmove", release, { passive: true });
-    window.addEventListener("keydown", releaseKey);
-    const travel = () => { release(); schedule(); };
+    const travel = () => { pinned.current = null; schedule(); };
     window.addEventListener("popstate", travel);
     window.addEventListener("hashchange", travel);
     schedule();
     return () => {
       resize?.disconnect();
-      window.removeEventListener("wheel", release);
-      window.removeEventListener("touchmove", release);
-      window.removeEventListener("keydown", releaseKey);
       window.removeEventListener("popstate", travel);
       window.removeEventListener("hashchange", travel);
       window.removeEventListener("scroll", schedule);
@@ -107,7 +101,7 @@ export function SectionMenu({ label, sections, onSelect, hashHistory = false, cl
   const choose = (id: string) => {
     const element = document.getElementById(id);
     target.current = element;
-    pinned.current = id;
+    pinned.current = element ? { id, arrived: false } : null;
     setCurrent(id);
     if (element) {
       if (!element.hasAttribute("tabindex")) element.setAttribute("tabindex", "-1");

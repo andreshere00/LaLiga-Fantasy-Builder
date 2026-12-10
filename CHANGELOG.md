@@ -12,6 +12,7 @@ entry, not a claim that every optional provider or deployment gate is complete.
 
 ### Frontend
 
+- After choosing a section from the ☰ menu, the menu names the section on screen again once you scroll away, however you scroll.
 - A player whose injury is marked over no longer shows an Injured alert because an old history entry is still open.
 - The favorite button's tooltip lists what saving does as bullet points.
 - Header icons move: the language globe turns on hover, the theme button swaps a sun and a moon, and the log-out door fades away on hover.
