@@ -1,4 +1,3 @@
-import { useEffect, useState } from "react";
 import { materialIconPaths } from "../../assets/material-icons/paths";
 import { SectionMenu } from "../../components/ui/SectionMenu";
 
@@ -13,24 +12,13 @@ const SECTIONS: readonly SectionLink[] = [
   { id: "player-fantasy-title", label: "News & injuries", icon: materialIconPaths.assignment, needs: "detail" },
 ];
 
-/** The player's sections behind the shared three-line menu; the radar link follows its heading. */
+/**
+ * The player's sections behind the shared three-line menu. `radar` is true only while the radar
+ * section is on the page: it hides itself when nothing is published.
+ */
 export function PlayerSectionNavigation({ detailReady, radar = false }: { detailReady: boolean; radar?: boolean }) {
-  // The radar hides itself when nothing is published, so its link waits for the heading.
-  const [radarShown, setRadarShown] = useState(false);
-  useEffect(() => {
-    if (!radar) {
-      setRadarShown(false);
-      return undefined;
-    }
-    const check = () => setRadarShown(document.getElementById("player-radar-title") != null);
-    check();
-    const page = document.querySelector(".player-detail-page") ?? document.body;
-    const observer = new MutationObserver(check);
-    observer.observe(page, { childList: true, subtree: true });
-    return () => observer.disconnect();
-  }, [radar]);
   const sections = SECTIONS
-    .filter(({ needs }) => needs == null || (needs === "detail" ? detailReady : radar && radarShown))
+    .filter(({ needs }) => needs == null || (needs === "detail" ? detailReady : radar))
     .map(({ id, label, icon }) => ({
       id,
       label,

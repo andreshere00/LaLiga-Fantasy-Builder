@@ -149,6 +149,7 @@ function PlayerDetailBody({ masterId }: PlayerDetailBodyProps) {
   const { accessToken } = useAuth();
 
   const [last, setLast] = useState(5);
+  const [radarShown, setRadarShown] = useState(false);
   const [marketPreset, setMarketPreset] = useState<(typeof MARKET_PRESETS)[number]>("season");
   const [marketCustomFrom, setMarketCustomFrom] = useState("");
   const [marketCustomTo, setMarketCustomTo] = useState("");
@@ -344,7 +345,8 @@ function PlayerDetailBody({ masterId }: PlayerDetailBodyProps) {
   const showMarketMenu = marketRow != null && ownSquadCard == null;
 
   const radarSection = positionId !== 5 && (catalogMaster || detailReady)
-    ? <PlayerRadarSection key={`radar-${masterId}`} playerId={masterId} embedded={detailReady} /> : null;
+    ? <PlayerRadarSection key={`radar-${masterId}`} playerId={masterId} embedded={detailReady}
+      onShownChange={setRadarShown} /> : null;
   if (detailQuery.error instanceof ApiError && detailQuery.error.status === 404) {
     return <PlayerDetailUnavailable notFound />;
   }
@@ -364,7 +366,7 @@ function PlayerDetailBody({ masterId }: PlayerDetailBodyProps) {
         <Link to={returnTo}>{t(returnPlace(returnTo))}</Link>
         <span aria-hidden="true">/</span><span aria-current="page">{name}</span>
       </nav>
-      <PlayerSectionNavigation detailReady={detailReady} radar={radarSection != null} />
+      <PlayerSectionNavigation detailReady={detailReady} radar={radarSection != null && radarShown} />
       {detailQuery.isError && pageNotices ? (
         <div className="player-detail-panel player-detail-recovery">
           <p role="alert">{t("Player data could not be updated. Previous results are still shown.")}</p>
