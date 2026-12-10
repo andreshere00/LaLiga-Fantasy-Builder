@@ -56,7 +56,12 @@ async function mockFixtureMatches(page: Page) {
       })),
     } });
   });
-  page.on("request", (request) => { if (new URL(request.url()).pathname.startsWith("/api/") && request.method() !== "GET") calls.writes.push(request.url()); });
+  // The one-time copy of device favourites into the app's own scouting store is not a Fantasy write.
+  const appSync = new Set(["/api/scouting/favorites/import"]);
+  page.on("request", (request) => {
+    const path = new URL(request.url()).pathname;
+    if (path.startsWith("/api/") && request.method() !== "GET" && !appSync.has(path)) calls.writes.push(request.url());
+  });
   return { calls,
     phase: (value: typeof phase) => { phase = value; },
     weatherFailure: (value: boolean) => { weatherFails = value; },
@@ -126,7 +131,11 @@ for (const theme of ["light", "dark"]) {
       await expect(panel.getByRole("button", { name: "Current fixture" })).toHaveCount(0);
       await expect(panel.getByRole("group", { name: "Match scrolling" })).toHaveCount(0);
       const pager = await panel.getByRole("navigation", { name: "Fixture navigation" }).boundingBox();
-      expect(Math.abs(pager!.x + pager!.width / 2 - (panelBox!.x + panelBox!.width / 2))).toBeLessThan(2);
+      // The matchweek pager ends the heading row; on phones it takes its own full-width row.
+      const heading = await panel.locator(".fixture-panel-heading").boundingBox();
+      expect(Math.abs(pager!.x + pager!.width - (heading!.x + heading!.width))).toBeLessThan(2);
+      if (width <= 600) expect(Math.abs(pager!.x - heading!.x)).toBeLessThan(2);
+      else expect(pager!.y).toBeLessThan(heading!.y + 2);
       const summary = panel.locator("summary.fixture-weather-summary").first();
       const details = panel.locator("details.fixture-match-weather").first();
       await summary.focus();
