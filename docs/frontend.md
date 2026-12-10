@@ -317,7 +317,8 @@ four header destinations move to the bottom bar and keep their labels inside the
 Sections are separated by a rule and share one heading style.
 
 On a wide screen the three MVP cards share a row, the competition filter sits
-beside the match window, previous matches beside upcoming ones, and the coach
+beside the match window, previous matches beside upcoming ones (the next match's coral **Next match** label blinks
+softly, and holds still under reduced motion), and the coach
 report beside the XI summary. Predicted starters stand on the same pitch markings
 as Lineup, in the published position lines, with the bench beside the pitch. The
 squad table stays full width once event columns are published; with only FSYP it

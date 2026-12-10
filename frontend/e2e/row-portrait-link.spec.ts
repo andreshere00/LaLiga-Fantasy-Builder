@@ -122,3 +122,23 @@ test("team masthead badge shares the page background", async ({ page }) => {
   });
   expect(background).toBe("rgba(0, 0, 0, 0)");
 });
+
+for (const motion of ["no-preference", "reduce"] as const) {
+  test(`team next-match label blinks unless motion is reduced: ${motion}`, async ({ page }) => {
+    await page.emulateMedia({ reducedMotion: motion });
+    await mockApplication(page);
+    await page.goto("/teams/4");
+    await expect(page.locator(".team-masthead")).toBeVisible();
+    // The mocked fixtures may hold no upcoming match, so measure the rule on a stand-in label.
+    const name = await page.locator("body").evaluate((body) => {
+      const when = body.appendChild(document.createElement("div"));
+      when.className = "team-fixture-when";
+      const label = when.appendChild(document.createElement("span"));
+      label.className = "team-next-label";
+      const value = getComputedStyle(label).animationName;
+      when.remove();
+      return value;
+    });
+    expect(name).toBe(motion === "reduce" ? "none" : "fb-pulse");
+  });
+}

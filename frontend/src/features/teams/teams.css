@@ -627,6 +627,7 @@
   font-weight: 700;
   letter-spacing: .06em;
   text-transform: uppercase;
+  animation: fb-pulse 1.6s ease-in-out infinite;
 }
 .team-fixture-teams {
   display: grid;
@@ -1129,6 +1130,7 @@
   .team-fixture-score { min-width: 3.5rem; }
 }
 @media (prefers-reduced-motion: reduce) {
+  .team-fixture-when .team-next-label { animation: none; }
   .team-picker a { transition: none; }
   .team-picker a:hover { transform: none; }
 }

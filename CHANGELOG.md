@@ -8,6 +8,7 @@ entry, not a claim that every optional provider or deployment gate is complete.
 
 ### Frontend
 
+- The Teams **Next match** label blinks softly; it holds still under reduced motion.
 - Players cards end in a tinted footer band (owner, bids, Options) behind a hairline.
 - The form arrows centre their glyph, and the value change is centred on the market value.
 - The Teams masthead crest drops its grey tile and sits on the page background.
