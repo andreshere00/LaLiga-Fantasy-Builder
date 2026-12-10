@@ -61,6 +61,7 @@ import {
   MISSING_STAT,
   playerAge,
   deltaRelPercent,
+  futbolFantasySourceHref,
 } from "./playerDetailFormat";
 import { PlayerBookmarkButton } from "./PlayerBookmarkButton";
 import { usePlayerMarketListing } from "./usePlayerMarketListing";
@@ -272,6 +273,7 @@ function PlayerDetailBody({ masterId }: PlayerDetailBodyProps) {
   const upcomingBlock = asRecord(detail?.upcoming);
   const profileBlock = asRecord(detail?.profile);
   const age = playerAge(profileBlock?.birthDate, now);
+  const sourceHref = futbolFantasySourceHref(profileBlock?.sourceUrl);
 
   const name =
     text(catalogMaster?.nickname) ??
@@ -461,7 +463,14 @@ function PlayerDetailBody({ masterId }: PlayerDetailBodyProps) {
               <h2 className="player-section-title" id="player-summary-fantasy-title">{t("Fantasy outlook")}</h2>
               <p className="player-detail-context">{t("Team role, starting estimates and recent form.")}</p>
             </div>
-            <span className="player-outlook-source">{t("FutbolFantasy")}</span>
+            {sourceHref ? (
+              <a className="player-outlook-source" href={sourceHref} target="_blank" rel="noopener noreferrer">
+                {t("FutbolFantasy")}<span className="player-outlook-source-arrow" aria-hidden="true">↗</span>
+                <span className="visually-hidden"> {t("Opens in a new tab.")}</span>
+              </a>
+            ) : (
+              <span className="player-outlook-source">{t("FutbolFantasy")}</span>
+            )}
           </div>
           <PlayerFantasySummary profile={profileBlock} clubId={clubId} />
         </section>

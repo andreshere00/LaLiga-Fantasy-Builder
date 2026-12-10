@@ -14005,6 +14005,17 @@
             },
             "type": "array",
             "title": "Averages"
+          },
+          "source_url": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Source Url"
           }
         },
         "additionalProperties": true,

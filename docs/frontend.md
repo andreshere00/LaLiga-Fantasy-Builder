@@ -544,7 +544,9 @@ proportional meter, followed by the squad hierarchy, form, and injury risk.
 One panel groups the four signals with thin dividers, neutral icon tiles and
 compact labels; two columns on tablets and phones become one column on the
 narrowest screens, keeping long labels readable.
-The FutbolFantasy source is separate from the data. Explanations remain
+The FutbolFantasy source is separate from the data; when the profile carries
+the player's FutbolFantasy page (`sourceUrl`, accepted only as an https link on
+www.futbolfantasy.com), the source badge links to it in a new tab. Explanations remain
 available on hover and keyboard focus. Missing estimates show **Unavailable**
 without a meter, while a reported zero remains **0%**.
 **News & injuries** gives the news feed more space beside a compact injury

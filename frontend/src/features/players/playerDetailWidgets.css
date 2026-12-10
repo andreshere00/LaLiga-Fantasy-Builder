@@ -437,6 +437,9 @@
 .player-outlook-heading .player-detail-context { margin:0; }
 .player-outlook-source { display:inline-flex; align-items:center; gap:8px; padding:6px 10px; border:1px solid var(--fb-line); color:var(--fb-muted); font-size:11px; font-weight:600; letter-spacing:.06em; text-transform:uppercase; }
 .player-outlook-source::before { content:""; width:6px; height:6px; background:var(--fb-primary); }
+a.player-outlook-source { min-height:44px; color:var(--fb-tertiary); text-decoration:none; transition:border-color var(--fb-motion-fast) var(--fb-ease-out), background-color var(--fb-motion-fast) var(--fb-ease-out); }
+a.player-outlook-source:hover { border-color:var(--fb-tertiary); background:var(--fb-subtle); }
+.player-outlook-source-arrow { font-size:13px; line-height:1; }
 .player-detail-fantasy-summary { align-self:start; grid-template-columns:minmax(0,1.2fr) repeat(3,minmax(0,1fr)); gap:0; border:1px solid var(--fb-line); background:var(--fb-surface); }
 .player-detail-fantasy-summary > .player-fantasy-summary-block { position:relative; display:flex; flex-direction:column; align-items:stretch; min-width:0; gap:20px; padding:22px 24px; border:0; border-inline-end:1px solid var(--fb-line); text-align:left; cursor:help; transition:background-color .16s ease; }
 .player-detail-fantasy-summary > .player-fantasy-summary-block:last-child { border-inline-end:0; }

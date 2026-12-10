@@ -8,6 +8,7 @@ from collections.abc import Callable, Mapping
 from dataclasses import replace
 from datetime import UTC, date, datetime
 from typing import Any
+from urllib.parse import urlsplit
 from zoneinfo import ZoneInfo
 
 from fantasy_api.api.payload import as_model_list
@@ -958,6 +959,7 @@ class PlayerStatsService:
             hierarchy=hierarchy,
             news=news,
             averages=averages_from_season(wire.season_stats),
+            source_url=_futbolfantasy_player_url(wire.meta),
         )
 
     def _player_ref(
@@ -1286,3 +1288,16 @@ def _season_points(wire: FutbolFantasyWire) -> tuple[float | None, int | None]:
     if not isinstance(total, dict) or not isinstance(matches, int) or matches <= 0:
         return None, None
     return (_as_float(total.get("net")), matches)
+
+
+def _futbolfantasy_player_url(meta: Mapping[str, Any] | None) -> str | None:
+    """Return the scraped FutbolFantasy player page URL, or ``None`` if it is not one."""
+    url = meta.get("url") if isinstance(meta, Mapping) else None
+    if not isinstance(url, str):
+        return None
+    parts = urlsplit(url)
+    if parts.scheme != "https" or parts.netloc != "www.futbolfantasy.com":
+        return None
+    if not parts.path.startswith("/jugadores/") or parts.query or parts.fragment:
+        return None
+    return url

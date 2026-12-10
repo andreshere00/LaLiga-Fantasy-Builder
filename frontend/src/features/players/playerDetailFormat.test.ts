@@ -12,6 +12,7 @@ import {
   mapDetailSegmentBlocks,
   marketChartDomain,
   newsItemHref,
+  futbolFantasySourceHref,
   MISSING_STAT,
   NO_DATA_YET,
   statCount,
@@ -157,5 +158,17 @@ describe("newsItemHref_urlPresent_returnsHttps", () => {
         url: "https://www.futbolfantasy.com/laliga/noticias/1",
       }),
     ).toBe("https://www.futbolfantasy.com/laliga/noticias/1");
+  });
+});
+
+describe("futbolFantasySourceHref", () => {
+  it("futbolFantasySourceHref_playerPage_returnsUrl", () => {
+    expect(futbolFantasySourceHref("https://www.futbolfantasy.com/jugadores/raphinha/laliga-26-27"))
+      .toBe("https://www.futbolfantasy.com/jugadores/raphinha/laliga-26-27");
+  });
+
+  it.each([null, "", "not a url", "http://www.futbolfantasy.com/jugadores/x", "https://evil.example/jugadores/x",
+    "javascript:alert(1)"])("futbolFantasySourceHref_untrusted_%s_returnsNull", (raw) => {
+    expect(futbolFantasySourceHref(raw)).toBeNull();
   });
 });

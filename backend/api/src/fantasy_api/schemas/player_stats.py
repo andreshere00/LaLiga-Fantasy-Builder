@@ -408,6 +408,7 @@ class PlayerProfileResponse(SegmentEnvelope):
     hierarchy: Hierarchy
     news: list[NewsItem] = Field(default_factory=list)
     averages: list[AveragePerMatch] = Field(default_factory=list)
+    source_url: str | None = None
 
 
 class SegmentDescriptor(StatsModel):

@@ -9,6 +9,10 @@ for (const { theme, width } of [{ theme: "light", width: 1440 }, { theme: "dark"
     await page.goto("/players/1");
     await expect(page.getByRole("heading", { name: "Fantasy outlook", exact: true })).toBeVisible();
     await expect(page.locator(".player-detail-header-facts")).toContainText("29 years old");
+    const source = page.getByRole("link", { name: /FutbolFantasy/ });
+    await expect(source).toHaveAttribute("href", "https://www.futbolfantasy.com/jugadores/demo/laliga-26-27");
+    await expect(source).toHaveAttribute("target", "_blank");
+    expect((await source.boundingBox())?.height).toBeGreaterThanOrEqual(44);
     await page.evaluate(() => document.fonts.ready);
     // The unavailable radar may disappear after its lazy query resolves.
     // Every persistent peer section shares the same visual hierarchy.

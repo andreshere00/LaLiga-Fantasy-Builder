@@ -42,6 +42,7 @@ export const detail = {
     kickoff: "2026-10-15T18:00:00Z", weather: { reason: "beyond_forecast_horizon" }, travel: {} }] },
   profile: { ...envelope, birthDate: "1996-12-14", injury: { availabilityText: "Available" }, form: { rating: "good", value: 6 },
     startProbability: { percent: 85, matchweek: 8 }, injuryRisk: { level: "low" }, maxProfitableBid: {},
+    sourceUrl: "https://www.futbolfantasy.com/jugadores/demo/laliga-26-27",
     hierarchy: { label: "Key" }, averages: ["DE", "PI", "BR", "-Pos", "S", "GC"].map((code, index) => ({ code, label: ["Effective clearances", "Interceptions", "Balls recovered", "Possessions lost", "Saves", "Goals conceded"][index], value: index + 0.5 })),
     news: Array.from({ length: 21 }, (_, index) => ({ title: "Training report " + (index + 1) + ": a longer headline to check wrapping and source attribution",
       publishedAt: "2026-10-" + String(index + 1).padStart(2, "0") + "T12:00:00Z", source: "Demo source", url: "https://example.com/news/" + index })),
