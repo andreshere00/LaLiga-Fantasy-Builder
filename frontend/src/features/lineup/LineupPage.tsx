@@ -614,6 +614,9 @@ function LineupPageContent() {
                 className={filterCount > 0 ? "squad-filter-open is-active" : "squad-filter-open"}
                 aria-haspopup="dialog" aria-expanded={filterOpen}
                 onClick={() => setFilterOpen(true)}>
+                <svg className="squad-filter-icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false">
+                  <path d="M3 5h18l-7 8.5V19l-4 2v-7.5L3 5z" />
+                </svg>
                 {filterCount > 0 ? t("Filter squad, {{0}} active", { 0: filterCount }) : t("Filter squad")}
               </button>
               {filterCount > 0 ? (
