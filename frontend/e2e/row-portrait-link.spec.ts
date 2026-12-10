@@ -109,3 +109,16 @@ test("players card centres the form arrows and the value change", async ({ page 
   const change = (await row.locator(".market-value-change").boundingBox())!;
   expect(Math.abs((value.y + value.height / 2) - (change.y + change.height / 2))).toBeLessThanOrEqual(1);
 });
+
+test("team masthead badge shares the page background", async ({ page }) => {
+  await mockApplication(page);
+  await page.goto("/teams/4");
+  // The mocked clubs carry no badge URL, so measure the masthead rule on a stand-in image.
+  const background = await page.locator(".team-masthead").evaluate((masthead) => {
+    const img = masthead.insertBefore(document.createElement("img"), masthead.firstChild);
+    const value = getComputedStyle(img).backgroundColor;
+    img.remove();
+    return value;
+  });
+  expect(background).toBe("rgba(0, 0, 0, 0)");
+});

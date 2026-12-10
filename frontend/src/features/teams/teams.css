@@ -19,7 +19,6 @@
   width: 72px;
   height: 72px;
   object-fit: contain;
-  background: var(--fb-subtle);
   padding: 8px;
 }
 .team-masthead h1 { min-width: 0; overflow-wrap: anywhere; }

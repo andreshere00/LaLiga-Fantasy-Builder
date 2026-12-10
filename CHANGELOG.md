@@ -10,6 +10,7 @@ entry, not a claim that every optional provider or deployment gate is complete.
 
 - Players cards end in a tinted footer band (owner, bids, Options) behind a hairline.
 - The form arrows centre their glyph, and the value change is centred on the market value.
+- The Teams masthead crest drops its grey tile and sits on the page background.
 - Player names lead Market and Players rows and cards: 16px, bold, in the strongest ink.
 - Hovering a player's portrait on Market and Players shows a **Details** strip along its foot,
   so it is clear the photo opens the player's details.

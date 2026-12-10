@@ -292,7 +292,7 @@ Teams reads the current club directory and one dossier; it does not use the mana
 ### Teams screen
 
 `/teams` opens the first current club in the selected language. `/teams/:clubId`
-keeps the club. The page heading is that club, with its crest and, when the LaLiga
+keeps the club. The page heading is that club, with its crest (on the page background, no tile) and, when the LaLiga
 standings load, its league position and points. The crest
 strip chooses another club. Each club is a tile with its crest and the three-letter
 short name under it, so clubs stay recognisable by two cues; the current club's tile is
