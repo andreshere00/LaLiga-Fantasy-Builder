@@ -47,3 +47,16 @@ test("the options dials slide on hover", async ({ page }) => {
   await trigger.hover();
   await expect(knob).not.toHaveCSS("transform", "none");
 });
+
+test("market card photos span the name line and the outlook icons", async ({ page }) => {
+  await mockApplication(page);
+  await page.setViewportSize({ width: 390, height: 844 });
+  await page.goto("/market");
+  const row = page.locator(".market-data-row").first();
+  await expect(row.getByTestId("player-outlook-strip")).toBeVisible();
+  const photo = (await row.locator(".market-card .player-tile").boundingBox())!;
+  const name = (await row.locator(".player-identity-layout").boundingBox())!;
+  const strip = (await row.getByTestId("player-outlook-strip").boundingBox())!;
+  expect(Math.abs(photo.y - name.y)).toBeLessThanOrEqual(1);
+  expect(Math.abs(photo.y + photo.height - (strip.y + strip.height))).toBeLessThanOrEqual(1);
+});

@@ -954,7 +954,8 @@ coral figure. Up to 1000px rows become caption-free cards: photo | save · name 
 position · availability · ⏱ offer ends; value · trend · clause; the form chips; and a footer
 with seller and bids on the left and Options on the right. The save bookmark's icon sits on
 the column edge above the position badge, and its 44px target extends toward the name, never
-over the portrait. Under the name, Market and Players cards show the player's outlook as one
+over the portrait. On cards the portrait grows to 66 × 88px so its top meets the name line and its
+bottom the outlook icons. Under the name, Market and Players cards show the player's outlook as one
 row of icons (`PlayerOutlookStrip`): form, starter likelihood with its percentage, squad role
 (hierarchy) and injury risk. The words sit in the tooltip and the accessible name ("Form: Good.
 Starter likelihood: 85%. …"), and the profile loads only when the card scrolls near the screen,
