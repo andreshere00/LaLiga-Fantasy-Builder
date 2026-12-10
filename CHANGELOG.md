@@ -8,6 +8,9 @@ entry, not a claim that every optional provider or deployment gate is complete.
 
 ### Frontend
 
+- Market options, Offers and the balance share one tidy row up to tablet width, with the balance
+  captioned at the right edge; narrow phones put the balance on its own line above two equal
+  buttons.
 - The next match's coral square and **Next** tag pulse softly in the fixture panel (still under
   reduced motion).
 - The Lineup builder carries an **Assistant** caption like the other toolbar controls and stands out

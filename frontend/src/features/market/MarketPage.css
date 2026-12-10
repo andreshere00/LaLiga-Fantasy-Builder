@@ -63,28 +63,38 @@
    so nothing overlaps at tablet widths. */
 @media(max-width:1000px) {
   .market-page.comparison-page:not(.players-page) .market-filter-row .market-search { flex-basis:100%; max-width:none; }
+  /* One row of three boxes: Options and Offers share the space equally and the captioned balance
+     closes the row at the right edge, as on desktop, all on the same bottom edge. */
   .market-page.comparison-page:not(.players-page) .market-balance-actions { width:100%; margin-left:0; }
-  .market-page.comparison-page:not(.players-page) .market-money-summary { margin-left:auto; }
+  .market-page.comparison-page:not(.players-page) .market-money-summary { flex:0 0 auto; }
+  .market-money-summary .market-balance-amount { border:1px solid var(--fb-line); }
+  .market-page.comparison-page:not(.players-page) .market-section-actions { flex:1 1 auto; align-self:flex-end; align-items:flex-end; }
+  .market-page.comparison-page:not(.players-page) .market-section-actions > .fb-button { flex:1 1 0; }
+  .market-section-actions > .fb-button { position:relative; overflow:visible; }
+  .market-page.comparison-page .market-section-actions .market-options-new { position:absolute; top:-9px; right:4px; margin:0; }
 }
 
-/* Phones: the balance reads as one labelled line, then two equal tools with icon and label side by
-   side; counts and the New flag sit on the corner so they never push a label off its line. */
+/* Phones: counts and the New flag sit on the corner so they never push a label off its line. */
 @media(max-width:700px) {
   .market-page.comparison-page:not(.players-page) { padding-inline:16px; }
-  .market-page.comparison-page:not(.players-page) .market-balance-actions { flex-direction:column; align-items:stretch; gap:8px; }
-  .market-page.comparison-page:not(.players-page) .market-money-summary {
-    order:-1; display:flex; align-items:center; gap:12px; width:100%; max-width:none; margin-left:0;
-  }
-  .market-money-summary .market-money-heading { flex:0 0 auto; min-height:0; margin:0; }
-  .market-money-summary .market-balance-amount { flex:0 1 auto; min-width:0; border:1px solid var(--fb-line); }
-  .market-section-actions { display:flex; gap:8px; width:100%; }
+  .market-page.comparison-page:not(.players-page) .market-balance-actions { gap:8px; }
+  .market-section-actions { display:flex; gap:8px; }
   .market-section-actions > .fb-button { position:relative; overflow:visible; padding-inline:8px; font-size:12px; }
-  .market-section-actions > .market-options-trigger { flex:1 1 auto; }
   .market-section-actions > .fb-button > span { min-width:0; }
   .market-section-actions :is(.market-bids-count, .scouting-unread) {
     position:absolute; top:-9px; right:4px; min-width:18px; height:18px; font-size:11px;
   }
-  .market-page.comparison-page .market-section-actions .market-options-new { position:absolute; top:-9px; right:4px; margin:0; }
+}
+/* Narrow phones: the balance takes a full line (caption, then the amount filling the rest), and
+   Options and Offers split the next line in two equal halves. */
+@media(max-width:520px) {
+  .market-page.comparison-page:not(.players-page) .market-balance-actions { flex-direction:column; align-items:stretch; }
+  .market-page.comparison-page:not(.players-page) .market-money-summary {
+    order:-1; display:flex; align-items:center; gap:12px; width:100%; max-width:none;
+  }
+  .market-money-summary .market-money-heading { flex:0 0 auto; min-height:0; margin:0; }
+  .market-money-summary .market-balance-amount { flex:1 1 auto; justify-content:center; min-width:0; }
+  .market-page.comparison-page:not(.players-page) .market-section-actions { width:100%; }
 }
 /* Long labels (es "Opciones de mercado") keep one line: the menu glyph gives way first. */
 @media(max-width:400px) {

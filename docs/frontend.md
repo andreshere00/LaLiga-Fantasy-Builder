@@ -948,8 +948,10 @@ inside **Offers**. The Players catalog uses the same rows, cards, FSYP scale and
   cash has its own explanation, separate from the reported-balance warning.
 - **Market options** is one menu button beside Offers that groups **Favorites**, **Auto market**
   and **My bids**, each with its count; choosing an entry opens its sheet, and focus returns to the
-  menu button when the sheet closes. From 701px up the menu button, Offers and the balance share one
-  line, bottom-aligned; on phones the two buttons split the row and the balance sits above them.
+  menu button when the sheet closes. Up to 1000px Market options, Offers and the balance (captioned
+  **Amount available**, at the right edge as on desktop) share one bottom-aligned row of bordered
+  boxes, the two buttons splitting the space left equally; below 521px the balance takes its own line and the two buttons split the
+  next one in halves.
   The menu button shows the unread alert count. The Players page keeps its own Favorites and Auto
   market buttons. Auto market carries a **New!** flag (on the menu button, the menu entry and the
   Players-page button) until it is opened once in this browser.
