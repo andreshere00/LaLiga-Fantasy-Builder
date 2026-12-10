@@ -259,3 +259,12 @@ test("two cards remain usable at a 200 percent zoom equivalent viewport", async 
   expect(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth)).toBe(true);
   await context.close();
 });
+
+test("abbreviated standings headers explain themselves on hover", async ({ page }) => {
+  await mockApplication(page);
+  await page.setViewportSize({ width: 1440, height: 1000 });
+  await page.goto("/");
+  const table = page.getByRole("region", { name: "LALIGA standings table", exact: true });
+  await table.getByRole("columnheader", { name: "Matches won" }).locator(".standings-head-help").hover();
+  await expect(page.getByRole("tooltip")).toHaveText("Matches won");
+});

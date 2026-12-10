@@ -892,7 +892,8 @@ pitch card (a fifth of the panel, `20cqw` like the pitch); wide layouts keep 2 Ã
   ranking, and fixture schedule. Both standings cards have bounded scrollable
   bodies and fixed headings; long manager and club names stay on one line.
 - The LALIGA table includes rank, team, points, wins, draws, losses, goals for,
-  goals against, signed goal difference, and last-five results. Horizontal
+  goals against, signed goal difference, and last-five results. Abbreviated headers show
+  their full name in a tooltip on hover, focus or tap. Horizontal
   scrolling reveals every statistic while rank/team and the table header stay
   visible. W/D/L badges run oldest to newest; click, tap, or activate a badge by
   keyboard for opponent, venue, score, and date. Club rows do not select managers.

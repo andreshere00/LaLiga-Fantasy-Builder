@@ -163,7 +163,10 @@ export function LaligaStandingsPanel({ highlightTeamId = null, embedded = false 
               <TableHeader><TableRow>
                 {columns.map(([short, label]) => (
                   <TableHead key={label} aria-label={t(label)}>
-                    {short === "Last 5" ? <FormLegend /> : short === "Team" ? t(short) : shortLabel(short)}
+                    {short === "Last 5" ? <FormLegend /> : short === "Team" ? t(short) : (
+                      // Abbreviated headers explain themselves on hover, focus or tap.
+                      <Help className="standings-head-help" content={t(label)}>{shortLabel(short)}</Help>
+                    )}
                   </TableHead>
                 ))}
               </TableRow></TableHeader>
