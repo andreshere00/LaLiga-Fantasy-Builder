@@ -95,3 +95,17 @@ for (const theme of ["light", "dark"]) {
     await row.screenshot({ path: info.outputPath(`players-footer-${theme}.png`) });
   });
 }
+
+test("players card centres the form arrows and the value change", async ({ page }) => {
+  await mockApplication(page);
+  await page.setViewportSize({ width: 390, height: 900 });
+  await page.goto("/players");
+  const row = page.locator(".players-row.market-data-row").first();
+  await expect(row).toBeVisible();
+  const arrow = row.locator(".market-form-nav-btn").first();
+  await expect(arrow).toHaveCSS("justify-content", "center");
+  await expect(arrow).toHaveCSS("align-items", "center");
+  const value = (await row.locator(".market-value-primary").boundingBox())!;
+  const change = (await row.locator(".market-value-change").boundingBox())!;
+  expect(Math.abs((value.y + value.height / 2) - (change.y + change.height / 2))).toBeLessThanOrEqual(1);
+});

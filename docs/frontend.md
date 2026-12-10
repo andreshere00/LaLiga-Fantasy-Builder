@@ -720,7 +720,8 @@ The Players list keeps its card-friendly markup but is exposed to assistive tech
 table named "Players": one column header per column (including a hidden "Photo" header),
 one cell per column in each row, and the player name as the row header.
 On phones and tablets each Players card ends in a footer band (owner, bids and Options) on a
-tinted surface behind a hairline, edge to edge, so it reads apart from the player's data.
+tinted surface behind a hairline, edge to edge, so it reads apart from the player's data. The
+value change is centred on the value, and the form arrows centre their glyph in the 44px target.
 The Players table includes player photo, name, team, FSYP, form, market value,
 owner, availability, position, and context-sensitive actions. Search and
 column filters include a team list. Names are bold; known shields or future clause

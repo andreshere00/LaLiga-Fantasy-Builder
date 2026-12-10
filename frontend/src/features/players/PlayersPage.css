@@ -98,12 +98,10 @@
   .players-page .players-row .players-team-cell { overflow:hidden; white-space:nowrap; text-overflow:ellipsis; overflow-wrap:normal; }
   .players-page .players-row .market-fsyp { display:flex; flex-direction:column; align-items:flex-end; }
 
-  /* The previous-weeks arrow sits on the content edge, its 44px target extending right. */
-  .players-page .players-row .market-form-nav > .market-form-nav-btn:first-child { text-align:left; padding:0; }
-
   /* Value and change on the left; the clause (icon, amount, countdown) as one group on the right. */
   .players-page .players-row .players-value-cell { display:flex; flex-wrap:wrap; justify-content:space-between; align-items:baseline; gap:4px 12px; }
-  .players-page .players-row .players-value-cell .market-value-line { flex-direction:row; align-items:baseline; gap:8px; }
+  .players-page .players-row .players-value-cell .market-value-line { flex-direction:row; align-items:center; gap:8px; }
+  .players-page .players-row .players-value-cell .market-value-change { margin-top:0; }
   .players-page .players-row .players-value-details { display:flex; flex-wrap:wrap; align-items:baseline; gap:4px 12px; }
   .players-page .players-row .players-value-details :is(.market-release-clause,.market-bid-value) { margin-top:0; }
   .players-page .players-row .players-value-details .market-release-clause { flex-direction:row; align-items:center; gap:8px; }
