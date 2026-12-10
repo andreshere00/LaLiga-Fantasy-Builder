@@ -922,7 +922,8 @@ Code: `frontend/src/features/market/` (`model/`, `cells/`, `actions/`,
 `marketRows.ts`.
 
 The list is built to be scanned. On wide screens a row is about 80px: a 48 × 64 portrait, then
-bookmark · name · status flags on one line, value with its trend icon (rising green, falling
+bookmark · name · status flags on one line (the name in 16px bold, the strongest ink, so it reads
+first), value with its trend icon (rising green, falling
 red) and the clause with its timer on one line, and seller · bids · Options together. FSYP
 carries a 3px colour bar on its left edge (`fsypTone`: 7 or more strong, 5–7 good, 3–5 neutral,
 below 3 weak) while the number stays in the text colour. A current bid shows its amount under

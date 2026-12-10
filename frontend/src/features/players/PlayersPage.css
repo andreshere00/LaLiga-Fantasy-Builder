@@ -4,7 +4,7 @@
 .players-page .fb-pagination { margin-top:20px; justify-content:center; }
 .players-page .market-cell { min-width:0; overflow-wrap:anywhere; font-size:14px; }
 .players-page .market-name { white-space:normal; overflow-wrap:anywhere; }
-.players-name-link { color:var(--fb-secondary); text-decoration:none; }
+.players-name-link { color:var(--fb-tertiary); text-decoration:none; }
 .players-owner-link { display:inline-flex; align-items:center; min-height:44px; max-width:100%; color:var(--fb-secondary); text-decoration:none; }
 .players-owner-link:is(:hover,:focus-visible) { color:var(--fb-primary); }
 .players-free-agent { display:inline-flex; align-items:center; gap:6px; }

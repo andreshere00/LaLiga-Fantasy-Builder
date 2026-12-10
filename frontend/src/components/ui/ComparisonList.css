@@ -21,7 +21,7 @@
 /* Portraits identify the row; at 48x64 they no longer set its height. */
 .market-page.comparison-page .market-card .player-tile { width:48px; height:64px; }
 .market-page.comparison-page .market-card .player-team-badge { max-width:18px; max-height:20px; }
-.market-page.comparison-page .market-name { font-size:14px; line-height:1.4; }
+.market-page.comparison-page .market-name { font-size:16px; line-height:1.3; }
 .market-page.comparison-page .market-fsyp-primary { font-size:18px; }
 .market-page.comparison-page .market-fsyp-average { color:var(--fb-muted); font-size:12px; font-weight:400; }
 .market-page.comparison-page .market-value-primary { font-size:15px; font-weight:700; }

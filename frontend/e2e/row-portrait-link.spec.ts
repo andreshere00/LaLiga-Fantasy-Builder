@@ -65,3 +65,14 @@ for (const theme of ["light", "dark"]) {
     });
   }
 }
+
+for (const [route, width] of [["/market", 390], ["/market", 1440], ["/players", 390], ["/players", 1440]] as const) {
+  test(`${route} player name leads the card at ${width}px`, async ({ page }) => {
+    await mockApplication(page);
+    await page.setViewportSize({ width, height: 900 });
+    await page.goto(route);
+    const name = page.locator(".market-data-row").first().locator(".market-name").first();
+    await expect(name).toHaveCSS("font-size", "16px");
+    await expect(name).toHaveCSS("font-weight", "700");
+  });
+}

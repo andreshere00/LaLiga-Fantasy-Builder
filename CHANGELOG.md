@@ -8,6 +8,7 @@ entry, not a claim that every optional provider or deployment gate is complete.
 
 ### Frontend
 
+- Player names lead Market and Players rows and cards: 16px, bold, in the strongest ink.
 - Hovering a player's portrait on Market and Players shows a **Details** strip along its foot,
   so it is clear the photo opens the player's details.
 - On Market and Players cards the save bookmark no longer reaches over the portrait; its icon
