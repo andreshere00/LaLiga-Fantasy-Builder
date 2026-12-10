@@ -1713,6 +1713,7 @@ Global player profile from FutbolFantasy
 | `hierarchy` | Hierarchy | yes |  |  |
 | `news` | array[fantasy_api__schemas__player_stats__NewsItem] | no |  |  |
 | `averages` | array[AveragePerMatch] | no |  |  |
+| `source_url` | string | no |  |  |
 
 Full nested fields: [`PlayerProfileResponse`](#playerprofileresponse).
 
@@ -3261,6 +3262,7 @@ Type: `string`
 | `hierarchy` | Hierarchy | yes |  |  |
 | `news` | array[fantasy_api__schemas__player_stats__NewsItem] | no |  |  |
 | `averages` | array[AveragePerMatch] | no |  |  |
+| `source_url` | string | no |  |  |
 
 ### `PlayerRadar`
 

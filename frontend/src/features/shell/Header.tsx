@@ -14,9 +14,11 @@ import { ScoutingDialog } from "../scouting/ScoutingPanel";
 import { NotificationsButton } from "./NotificationsButton";
 import { ProfilePhoto } from "./ProfilePhoto";
 import { materialIconPaths } from "../../assets/material-icons/paths";
+import { SECTION_MENU_SLOT_ID } from "../../components/ui/SectionMenu";
 import "./Header.css";
 
-const LOGOUT_ICON = "M17 7l-1.41 1.41L18.17 11H8v2h10.17l-2.58 2.58L17 17l5-5zM4 5h8V3H4c-1.1 0-2 .9-2 2v14c0 1.1.9 2 2 2h8v-2H4V5z";
+const LOGOUT_ARROW = "M17 7l-1.41 1.41L18.17 11H8v2h10.17l-2.58 2.58L17 17l5-5z";
+const LOGOUT_DOOR = "M4 5h8V3H4c-1.1 0-2 .9-2 2v14c0 1.1.9 2 2 2h8v-2H4V5z";
 
 export function Header() {
   useTranslation();
@@ -88,6 +90,8 @@ export function Header() {
   return (
     <header className="app-header" ref={headerRef}>
       <div className="header-content">
+        {/* Pages put their section menu here (SectionMenu): a ☰ at the header's left corner. */}
+        <div id={SECTION_MENU_SLOT_ID} className="app-header-sections" />
         <Link to="/" className="brand-bar">
           <img src="/favicon.png" className="brand-logo" alt="" />
           <span>{t("LALIGA Fantasy Builder")}</span>
@@ -109,8 +113,11 @@ export function Header() {
             aria-controls="nav-actions-panel"
             onClick={() => setOptionsOpen((open) => !open)}
           >
-            <svg viewBox="0 0 24 24" aria-hidden="true">
-              <path d="M4 6h16M4 12h16M4 18h16" fill="none" stroke="currentColor" strokeWidth="2" />
+            <svg className="nav-options-dials" viewBox="0 0 24 24" aria-hidden="true">
+              <path className="nav-options-track" d="M3 6h18M3 12h18M3 18h18" />
+              <rect className="nav-options-knob is-top" x="13" y="2.5" width="3" height="7" />
+              <rect className="nav-options-knob is-mid" x="6" y="8.5" width="3" height="7" />
+              <rect className="nav-options-knob is-bottom" x="11" y="14.5" width="3" height="7" />
             </svg>
             <span>{t("Options")}</span>
           </button>
@@ -139,7 +146,7 @@ export function Header() {
                       {items.map((item) => (
                         <Select.Item key={item.value} value={item.value} className="fb-item">
                           <Select.ItemText>{item.label}</Select.ItemText>
-                          <Select.ItemIndicator aria-hidden="true">✓</Select.ItemIndicator>
+                          <Select.ItemIndicator aria-hidden="true">←</Select.ItemIndicator>
                         </Select.Item>
                       ))}
                     </Select.List>
@@ -163,7 +170,10 @@ export function Header() {
             <button type="button" className="logout-btn" disabled={status === "loading"}
               onClick={signedIn ? () => void logout() : login}>
               <span className="nav-row-icon" aria-hidden="true">
-                <svg viewBox="0 0 24 24" focusable="false"><path d={LOGOUT_ICON} /></svg>
+                <svg viewBox="0 0 24 24" focusable="false">
+                  <path className="logout-icon-door" d={LOGOUT_DOOR} />
+                  <path className="logout-icon-arrow" d={LOGOUT_ARROW} />
+                </svg>
               </span>
               <span className="nav-row-label">{signedIn ? t("Log out") : t("Log in")}</span>
             </button>

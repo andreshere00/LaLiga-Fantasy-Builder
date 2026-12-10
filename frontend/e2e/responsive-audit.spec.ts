@@ -8,7 +8,7 @@ for (const route of ["/market", "/players"]) {
     await mockApplication(page);
     await page.setViewportSize({ width: 740, height: 360 });
     await page.goto(route);
-    await expect(page.locator(".market-row").first()).toBeVisible();
+    await expect(page.locator(".market-data-row").first()).toBeVisible();
     await page.evaluate(() => window.scrollTo(0, 300));
     // Sticky and fixed chrome must not cover more than 40% of the viewport.
     const pinned = await page.evaluate(() => {
@@ -56,12 +56,22 @@ for (const route of ["/market", "/players"]) {
   });
 }
 
-test("the stacked lineup pitch fits between header and bottom navigation", async ({ page }) => {
-  await mockApplication(page);
-  await page.setViewportSize({ width: 1024, height: 768 });
-  await page.goto("/");
-  const pitch = page.locator(".pitch");
-  await expect(pitch).toBeVisible();
-  const box = (await pitch.boundingBox())!;
-  expect(box.height).toBeLessThanOrEqual(768 - 65 - 16);
-});
+for (const [width, height] of [
+  [1024, 768],
+  [820, 1180],
+] as const) {
+  test(`the stacked lineup pitch is as wide as the squad panel at ${width}x${height}`, async ({
+    page,
+  }) => {
+    await mockApplication(page);
+    await page.setViewportSize({ width, height });
+    await page.goto("/");
+    await expect(page.locator(".squad-grid--ready")).toBeVisible();
+    const widths = await page.evaluate(() => {
+      const width = (selector: string) =>
+        document.querySelector(selector)!.getBoundingClientRect().width;
+      return { pitch: width(".pitch"), squad: width(".squad-panel") };
+    });
+    expect(Math.abs(widths.pitch - widths.squad)).toBeLessThanOrEqual(1);
+  });
+}

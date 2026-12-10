@@ -1,3 +1,4 @@
+import { useEffect } from "react";
 import { t, useTranslation } from "../../../i18n";
 import { usePlayerRadar } from "./usePlayerRadar";
 import { useAuth } from "../../../auth/AuthProvider";
@@ -30,17 +31,30 @@ function seasonLabel(season: string | undefined): string {
 }
 
 /** Keep identity and account changes as deliberate selection boundaries. */
-export function PlayerRadarSection({ playerId, embedded = false }: { playerId: string; embedded?: boolean }) {
+export function PlayerRadarSection({ playerId, embedded = false, onShownChange }: {
+  playerId: string;
+  embedded?: boolean;
+  /** Reports whether the section is on the page; it hides itself when nothing is published. */
+  onShownChange?: (shown: boolean) => void;
+}) {
   const { user } = useAuth();
-  return <RadarContent key={`${user?.userId}:${playerId}`} playerId={playerId} embedded={embedded} />;
+  return <RadarContent key={`${user?.userId}:${playerId}`} playerId={playerId} embedded={embedded}
+    onShownChange={onShownChange} />;
 }
 
 /** Read a local publication on arrival, independently of other player segments. */
-function RadarContent({ playerId, embedded }: { playerId: string; embedded: boolean }) {
+function RadarContent({ playerId, embedded, onShownChange }: {
+  playerId: string; embedded: boolean; onShownChange?: (shown: boolean) => void;
+}) {
   useTranslation();
   const state = usePlayerRadar(playerId);
   const { section, active, setActive, profile, setProfile, notice, query, selected, displayed, paired, resetComparison, refresh, reason, radars } = state;
-  if (query.data && !displayed) return null;
+  const shown = !(query.data && !displayed);
+  useEffect(() => {
+    onShownChange?.(shown);
+    return () => onShownChange?.(false);
+  }, [shown, onShownChange]);
+  if (!shown) return null;
   return <section ref={section} className="player-detail-panel player-detail-section player-radar-section" aria-labelledby="player-radar-title" onFocusCapture={() => setActive(true)}>
     <div className="player-radar-section-header"><h2 className="player-section-title" id="player-radar-title" tabIndex={-1}>{t("Performance profile")}</h2>
     <div className="player-radar-controls">

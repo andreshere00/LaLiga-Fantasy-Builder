@@ -41,7 +41,10 @@ test("filtering preserves all commitments; modifying and cancelling reconcile ev
   await expect(await summaryValue(page, "Projected spending")).toHaveText("13,000,000 €");
   await expect(page.getByText(/Refreshing balance and bids/).first()).toBeVisible();
   await page.getByRole("combobox", { name: "Search market" }).fill("");
-  await expect(page.locator(".market-data-row .market-value").getByText("Your bid: 6,000,000 €", { exact: true })).toBeVisible();
+  // The amount bid sits under "Bid placed" and is that button's description.
+  await expect(page.locator(".market-data-row").getByRole("button", { name: "Bid placed", exact: true }).first())
+    .toHaveAccessibleDescription("Your bid: 6,000,000 €");
+  await expect(page.locator(".market-cell-seller .market-actions-bid-amount").first()).toHaveText("6,000,000 €");
   await openBids(page);
   await expect(panel.getByRole("button", { name: "Cancel bid for Player 14", exact: true })).toBeEnabled();
   await panel.getByRole("button", { name: "Cancel bid for Player 14", exact: true }).click();
@@ -64,7 +67,7 @@ test("filtering preserves all commitments; modifying and cancelling reconcile ev
   await page.getByRole("combobox", { name: "Search market" }).press("Tab");
   const row = page.locator(".market-data-row").filter({ has: page.getByRole("link", { name: "Player 14", exact: true }) });
   await expect(row.getByText("Bids: 1", { exact: true })).toBeVisible();
-  await expect(row.locator(".market-bid-value")).toHaveCount(0);
+  await expect(row.locator(".market-actions-bid-amount")).toHaveCount(0);
   await expect(row.getByRole("button", { name: "Options", exact: true })).toBeVisible();
   expect(fixture.writes.map(({ method }) => method)).toEqual(["PUT", "DELETE"]);
 });
@@ -302,9 +305,11 @@ for (const theme of ["light", "dark"]) {
         await expect(form.getByRole("button", { name: "Later matchweeks" })).toBeDisabled();
       }
       await expect(protectedRow.getByText("Bids: 2", { exact: true })).toBeVisible();
-      await expect(protectedRow.locator(".market-value .market-bid-value")).toHaveText("Your bid: 4,000,000 €");
+      await expect(protectedRow.getByRole("button", { name: "Bid placed", exact: true }))
+        .toHaveAccessibleDescription("Your bid: 4,000,000 €");
+      await expect(protectedRow.locator(".market-cell-seller .market-actions-bid-amount")).toHaveText("4,000,000 €");
       const unbidRow = page.locator(".market-data-row").filter({ has: page.getByRole("link", { name: "Player 16", exact: true }) });
-      await expect(unbidRow.locator(".market-bid-value")).toHaveCount(0);
+      await expect(unbidRow.locator(".market-actions-bid-amount")).toHaveCount(0);
       const clause = protectedRow.locator(".market-value").getByText("Release clause: 12,000,000 €", { exact: true });
       await clause.scrollIntoViewIfNeeded();
       await expect(clause).toBeInViewport();
@@ -386,7 +391,7 @@ test("on phones the loading placeholder takes the card shape of the listings", a
   const table = loading.locator(".market-loading-table");
   // No sideways scroll: the placeholder fits the phone like the cards that replace it.
   expect(await table.evaluate((element) => element.scrollWidth <= element.clientWidth)).toBe(true);
-  await expect(loading.locator(".market-loading-block.is-player").first()).toHaveCSS("width", "64px");
+  await expect(loading.locator(".market-loading-block.is-player").first()).toHaveCSS("width", "48px");
   await page.screenshot({ path: test.info().outputPath("market-loading-375.png") });
   release();
   await expect(page.locator(".market-data-row").first()).toBeVisible();

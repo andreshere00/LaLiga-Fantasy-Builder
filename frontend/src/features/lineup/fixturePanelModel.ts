@@ -124,6 +124,20 @@ function conciseFixtureCountdown(targetMs: number, nowMs: number): string {
   return kept.join(" ") || "0 minutes";
 }
 
+/** Compact countdown such as ``1d 22h 36m 05s`` or ``45m 09s``; leading zero units are omitted. */
+export function compactCountdown(targetMs: number, nowMs: number): string {
+  const seconds = Math.max(0, Math.floor((targetMs - nowMs) / 1_000));
+  const parts: [number, string][] = [
+    [Math.floor(seconds / 86_400), "d"], [Math.floor((seconds % 86_400) / 3_600), "h"],
+    [Math.floor((seconds % 3_600) / 60), "m"], [seconds % 60, "s"],
+  ];
+  const first = parts.findIndex(([count]) => count > 0);
+  // Units after the first stay, zero-padded, so the ticking figure keeps its width.
+  return parts.slice(first < 0 ? 3 : first)
+    .map(([count, unit], index) => `${index > 0 ? String(count).padStart(2, "0") : count}${unit}`)
+    .join(" ");
+}
+
 /** Competition round selection is independent of the lineup editing week. */
 export function selectFixtureRound(
   current: CurrentWeekDto | undefined,

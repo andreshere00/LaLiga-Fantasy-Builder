@@ -34,8 +34,18 @@ export function FormCell({ row, windowSize = FORM_DISPLAY_MATCHES }: { row: Form
   const goPast = () => setStartIndex(view.offset + 1);
   const goFuture = () => setStartIndex(Math.max(0, view.offset - 1));
 
+  const older = (
+    <button type="button" className="market-form-nav-btn" aria-label={t("Earlier matchweeks")}
+      disabled={!view.canGoOlder} onClick={goPast}>‹</button>
+  );
+  const newer = (
+    <button type="button" className="market-form-nav-btn" aria-label={t("Later matchweeks")}
+      disabled={!view.canGoNewer} onClick={goFuture}>›</button>
+  );
+  // Oldest on the left, latest on the right, with the arrows on the side they page towards.
   return (
     <span className="market-form-nav" role="group" aria-label={t("Last performances: {{0}} points", { 0: ariaParts.join(", ") })}>
+      {older}
       <span className="market-form-badges">
         {view.points.map((points, index) => {
           const week = view.weeks[index];
@@ -50,26 +60,7 @@ export function FormCell({ row, windowSize = FORM_DISPLAY_MATCHES }: { row: Form
           );
         })}
       </span>
-      <span className="market-form-nav-buttons">
-        <button
-          type="button"
-          className="market-form-nav-btn"
-          aria-label={t("Earlier matchweeks")}
-          disabled={!view.canGoOlder}
-          onClick={goPast}
-        >
-          ‹
-        </button>
-        <button
-          type="button"
-          className="market-form-nav-btn"
-          aria-label={t("Later matchweeks")}
-          disabled={!view.canGoNewer}
-          onClick={goFuture}
-        >
-          ›
-        </button>
-      </span>
+      {newer}
     </span>
   );
 }

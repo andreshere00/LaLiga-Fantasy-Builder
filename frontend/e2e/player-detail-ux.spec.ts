@@ -9,6 +9,10 @@ for (const { theme, width } of [{ theme: "light", width: 1440 }, { theme: "dark"
     await page.goto("/players/1");
     await expect(page.getByRole("heading", { name: "Fantasy outlook", exact: true })).toBeVisible();
     await expect(page.locator(".player-detail-header-facts")).toContainText("29 years old");
+    const source = page.getByRole("link", { name: /FutbolFantasy/ });
+    await expect(source).toHaveAttribute("href", "https://www.futbolfantasy.com/jugadores/demo/laliga-26-27");
+    await expect(source).toHaveAttribute("target", "_blank");
+    expect((await source.boundingBox())?.height).toBeGreaterThanOrEqual(44);
     await page.evaluate(() => document.fonts.ready);
     // The unavailable radar may disappear after its lazy query resolves.
     // Every persistent peer section shares the same visual hierarchy.
@@ -29,7 +33,8 @@ for (const { theme, width } of [{ theme: "light", width: 1440 }, { theme: "dark"
     const arrow = await moreAverages.locator("[aria-hidden='true']").boundingBox();
     expect(label).not.toBeNull();
     expect(arrow).not.toBeNull();
-    expect(arrow!.x - (label!.x + label!.width)).toBeGreaterThanOrEqual(15);
+    // The bar-chart icon follows the label after a 12px gap.
+    expect(arrow!.x - (label!.x + label!.width)).toBeGreaterThanOrEqual(12);
     await moreAverages.click();
     const performance = page.getByRole("dialog", { name: "Per-match performance", exact: true });
     await expect(performance).toBeVisible();
@@ -39,14 +44,15 @@ for (const { theme, width } of [{ theme: "light", width: 1440 }, { theme: "dark"
     await expect(moreAverages).toBeFocused();
 
     const sections = page.getByRole("navigation", { name: "Player sections" });
-    await expect(sections.getByRole("link", { name: "Overview", exact: true }))
-      .toHaveAttribute("aria-current", "location");
-    await sections.getByRole("link", { name: "Market value", exact: true }).focus();
+    const sectionMenu = sections.getByRole("button", { name: /^Player sections/ });
+    await expect(sectionMenu).toHaveAccessibleName("Player sections: Overview");
+    await sectionMenu.focus();
+    await page.keyboard.press("Enter");
+    await page.getByRole("menuitem", { name: "Market value", exact: true }).focus();
     await page.keyboard.press("Enter");
     const marketHeading = page.getByRole("heading", { name: "Market value", exact: true });
     await expect(marketHeading).toBeFocused();
-    await expect(sections.getByRole("link", { name: "Market value", exact: true }))
-      .toHaveAttribute("aria-current", "location");
+    await expect(sectionMenu).toHaveAccessibleName("Player sections: Market value");
     const headingTop = await marketHeading.evaluate((element) => element.getBoundingClientRect().top);
     const headerBottom = await page.locator(".app-header").evaluate((element) => element.getBoundingClientRect().bottom);
     const shortcutsBottom = await sections.evaluate((element) => getComputedStyle(element).position === "sticky"
@@ -62,10 +68,10 @@ for (const { theme, width } of [{ theme: "light", width: 1440 }, { theme: "dark"
     await expect(page.getByRole("region", { name: "Daily market values" }).getByRole("row")).toHaveCount(13);
     await page.screenshot({ path: info.outputPath(`player-market-${theme}-${width}.png`) });
 
-    await sections.getByRole("link", { name: "Form", exact: true }).click();
+    await sectionMenu.click();
+    await page.getByRole("menuitem", { name: "Form", exact: true }).click();
     await expect(page.getByRole("heading", { name: "Form — fixture stats", exact: true })).toBeFocused();
-    await expect(sections.getByRole("link", { name: "Form", exact: true }))
-      .toHaveAttribute("aria-current", "location");
+    await expect(sectionMenu).toHaveAccessibleName("Player sections: Form");
     const showStatistics = page.getByRole("button", { name: "Show match statistics", exact: true });
     await showStatistics.click();
     await expect(page.locator(".player-form-details")).toHaveCount(1);
@@ -79,18 +85,20 @@ test("section selection follows browser history and manual scrolling without cha
   await mockApplication(page);
   await page.goto("/players/1");
   const navigation = page.getByRole("navigation", { name: "Player sections" });
-  const market = navigation.getByRole("link", { name: "Market value", exact: true });
-  const form = navigation.getByRole("link", { name: "Form", exact: true });
-  await market.click();
-  await expect(market).toHaveAttribute("aria-current", "location");
-  await form.click();
-  await expect(form).toHaveAttribute("aria-current", "location");
+  const menu = navigation.getByRole("button", { name: /^Player sections/ });
+  const choose = async (name: string) => {
+    await menu.click();
+    await page.getByRole("menuitem", { name, exact: true }).click();
+  };
+  await choose("Market value");
+  await expect(menu).toHaveAccessibleName("Player sections: Market value");
+  await choose("Form");
+  await expect(menu).toHaveAccessibleName("Player sections: Form");
   await page.goBack();
   await expect(page).toHaveURL(/#player-market-title$/);
-  await expect(market).toHaveAttribute("aria-current", "location");
+  await expect(menu).toHaveAccessibleName("Player sections: Market value");
   await page.locator("#player-fantasy-title").evaluate((heading) => heading.scrollIntoView());
-  await expect(navigation.getByRole("link", { name: "News & injuries", exact: true }))
-    .toHaveAttribute("aria-current", "location");
+  await expect(menu).toHaveAccessibleName("Player sections: News & injuries");
   await expect(page).toHaveURL(/#player-market-title$/);
 });
 

@@ -24,6 +24,9 @@ outside the panel closes it. The language selector’s
 accessible name and hover title follow the current language (Idioma/Language). The popup lists Español and English with the selected
 option marked; keyboard selection restores focus to the globe. The controls
 share the existing league/account panel without adding a second header row.
+The globe turns while hovered. The theme button shows a sun in light and a moon in dark; a click
+turns one away as the other turns in. On **Log out** the door fades away on hover and the arrow
+steps out. All three stay still when the system asks for reduced motion.
 The explicit choice is saved under
 `lfb-language`; otherwise a supported browser language is used, then English.
 Switching updates labels without recreating feature providers or clearing drafts.
@@ -94,8 +97,9 @@ fixed to the bottom of the viewport. It accounts for device safe areas, keeps
 the active destination visible, and reserves space below the footer so content
 is not covered. Branding and account options stay in the top header; desktop
 navigation remains in the header.
-When Lineup stacks (narrow or portrait-ish windows), the pitch is capped so its full height fits
-between the header and the bottom navigation, with a 320px minimum width on very short screens.
+When Lineup stacks (narrow or portrait-ish windows, such as iPad in either orientation), the
+pitch spans the board and is exactly as wide as the squad panel below it, so pitch and squad tiles
+share one size; on landscape tablets the page scrolls to show the whole pitch.
 Links never use text underlines, including on hover, focus, and visited states;
 keyboard focus indicators remain visible.
 Market **Sell options** and catalog **Owned by** group each manager's avatar
@@ -112,6 +116,27 @@ are synthesized by the browser. Width adaptation comes from responsive layout,
 wrapping, and the existing type scale, rather than variable-font width axes.
 The app uses Base UI for dialogs, selection, menus, tooltips, collapsibles and
 toasts, with local CSS and native buttons/fields where appropriate.
+Pages with three or more sections (Lineup, Teams, player details) list them in one
+`SectionMenu` (`components/ui/SectionMenu.tsx`): a ☰ button at the header's left corner,
+before the logo, that opens a menu of the sections with their icons. Choosing one scrolls to
+it and marks it current (`aria-current="location"`); the current item follows the section
+being read. The menu fades and slides in over `--fb-motion-base` and closes faster; reduced
+motion turns that off. While the menu is open the ☰ bars morph into a ✕ (the outer bars swing onto
+the centre and the middle one fades); reduced motion swaps them without the transition. Up to 1000px the header keeps one row. The 44px logo matches the ☰ button's height. On portrait
+screens (narrower than 1:1) the app name sits centred on the screen between the corner controls,
+which keep their places; below 456px it stays for assistive technology only. Landscape phones keep
+the name centred beside the logo. Wider than 1000px the logo keeps the left corner, the section
+tabs sit in the centre of the header and the alerts and Options keep the right corner; the name
+shows beside the logo while it fits before the tabs. The account options button uses a settings (tune)
+icon whose dials slide along their tracks on hover and while the panel is open. Select lists mark the chosen option with a ← arrow. Every hover, press and focus change on links, buttons, rows and cards eases colour,
+border, outline and opacity over the shared colour duration (`global.css`, zero specificity,
+so a component's own transition wins); transforms are never animated on containers.
+Behind every page, two soft washes drift slowly on a fixed `body::before` layer: a faint
+coral tint (`--fb-bg-tint` of `--fb-primary`: 7% in light, 12% in dark) and a glow of
+`--fb-bg-glow`, which also lightens the top of the page. The glow is white in light and a raised
+grey in dark, so both themes get the same soft depth instead of black on near-black. They move over 48 seconds and back (`fb-ambient-drift`).
+The layer is empty, ignores the pointer and sits under the content, so text and cards never
+move; reduced motion stops it.
 Help tooltips on information-only triggers also open with a tap on touch screens
 (tap again or outside to close); triggers that act on press, such as position filters,
 keep their action. Lineup tiles do both: a tap selects the player and shows the
@@ -136,8 +161,8 @@ Button guidelines apply throughout the application, including portaled dialogs:
   clickable area; dense performance controls retain full-size targets.
 - Primary actions use coral with black text; secondary and cancellation actions
   use neutral surfaces or outlines. Dialog footers preserve these variants.
-  Each view has one filled action: **Save** on the lineup toolbar (**Lineup builder** is an
-  outline control), **Use as draft** on the top-ranked builder result only, **Place bid** in
+  Each view has one filled action: **Save** on the lineup toolbar (**Lineup builder**, captioned
+  **Assistant** like the other controls, is a coral outline over a faint coral tint), **Use as draft** on the top-ranked builder result only, **Place bid** in
   a Teams player dialog (the release clause is outline), and the confirm step of a received
   offer (**Accept** is secondary, **Reject** outline). Retry, copy, cancel and load-more
   buttons are outline.
@@ -270,13 +295,13 @@ The alerts bell and the **Favorites** button open the scouting dialog through th
 URL parameter (`favorites` or `alerts`, with `scoutingQuery` and `scoutingFilter`). The dialog is
 mounted once in the header for signed-in users and returns focus to the Favorites button when it
 closes. A signed-out visit drops these parameters from the URL so a shared link does not open the
-dialog after the next login.
+dialog after the next login. The bell swings briefly on hover; reduced motion keeps it still.
 Teams reads the current club directory and one dossier; it does not use the manager-squad API.
 
 ### Teams screen
 
 `/teams` opens the first current club in the selected language. `/teams/:clubId`
-keeps the club. The page heading is that club, with its crest and, when the LaLiga
+keeps the club. The page heading is that club, with its crest (on the page background, no tile) and, when the LaLiga
 standings load, its league position and points. The crest
 strip chooses another club. Each club is a tile with its crest and the three-letter
 short name under it, so clubs stay recognisable by two cues; the current club's tile is
@@ -292,39 +317,43 @@ directory arrives. A section with no data after the dossier loads keeps its head
 "No information is available for this club yet."; if the dossier itself fails, sections stay
 plain anchors beside the error. Season
 statistics that are still loading show a small `PulseRing` above the squad table.
-The club strip and the Performance, Players, Lineup, and News & Injuries links (each with a
-decorative icon, in that order and in the same order down the page) stay available from the
-keyboard. That bar is named **Club sections**, separate
-from the header's Sections navigation. On a phone the four header destinations move to
-the bottom bar and keep their labels inside the safe area.
-
-The Club sections bar (the shared `.fb-section-tabs` style, also used by player details) is sticky and follows the section being read as the page
-scrolls (measured below the sticky header and bar, not a fixed offset); selecting a link, or opening a `?section=` URL, jumps to that section and
-keeps the jump in place while images and radar chips finish loading, until the
-reader scrolls. Sections are separated by a rule and share one heading style.
+The Performance, Players, Lineup, and News & Injuries sections (each with a decorative icon,
+in the same order as down the page) are listed in the header's ☰ section menu, named **Club
+sections** (`SectionMenu`). The current item follows the section being read as the page
+scrolls; choosing one, or opening a `?section=` URL, jumps to that section and keeps the jump
+in place while images and radar chips finish loading, until the reader scrolls. On a phone the
+four header destinations move to the bottom bar and keep their labels inside the safe area.
+Sections are separated by a rule and share one heading style.
+The masthead's LaLiga rank is a 44px button that opens the LALIGA standings in a dialog
+(`LaligaStandingsPanel` with `embedded`), marking the club's row with a coral bar and a faint
+tint (`aria-current`).
 
 On a wide screen the three MVP cards share a row, the competition filter sits
-beside the match window, previous matches beside upcoming ones, and the coach
+beside the match window, previous matches beside upcoming ones (the next match's coral **Next match** label blinks
+softly, and holds still under reduced motion), and the coach
 report beside the XI summary. Predicted starters stand on the same pitch markings
 as Lineup, in the published position lines, with the bench beside the pitch. The
 squad table stays full width once event columns are published; with only FSYP it
 is capped so position and points stay beside the name. A phone stacks each pair.
 News & Injuries puts the injured players beside the news feed; a phone stacks them, injuries first.
-On a phone the four section links become equal-width tabs with the icon above the label.
+Outbound links (**Read article**, **Medical report**) keep a small gap before their ↗ arrow.
+The news feed sits in a bordered surface panel, like the injury cards beside it.
 Performance shows the match window at the right end of the filter row on wide screens, and on
 a narrow screen the competition buttons keep only their logo (the name stays as the accessible
 name and tooltip).
 
-Every widget opens with an **About** line: one visible sentence under its heading that says
-what the widget is, not what it currently shows. The fixed, translated texts live in
+Every widget has an **About** sentence that says what the widget is, not what it currently
+shows. It is not drawn: an (i) beside the widget heading opens it, and the page keeps it for
+screen readers right after the heading. The fixed, translated texts live in
 `teamSummaries.ts` (`widgetDescription`) and are shown by `TeamSummary` for Overview, Previous
 and Upcoming matches, MVPs, Squad, Hierarchy levels, Starters, Coach, Alternatives, Injured
 players, and News. They carry no numbers, so they stay true whatever the data says. The widget's
 own list, table, or group points back to its description with `aria-describedby`, so a screen
-reader announces it again when that element is entered. In Performance the three lines (Overview,
-Previous matches, Upcoming matches) share one **About** block under the section title (`TeamAbout`): a single line naming the
-widgets that opens to show each description, instead of repeating inside every card.
+reader announces it again when that element is entered (`TeamWidgetHead`).
 
+Squad table rows lead with the player's photo (a person icon when there is none) and alternate a
+subtle fill, so each row reads as one line. The "Compare all players of … in Players" link wraps
+on narrow screens instead of widening the page.
 The squad table folds players with a published zero in the Minutes column, or a published zero
 FSYP, behind a full-width "Show players without minutes" toggle (`splitIdle`); a blank is not a
 zero, and when every row would be folded they all stay visible. The Hierarchy levels dialog leaves
@@ -398,7 +427,8 @@ the dialog first. Alternatives sit in a narrower column as one collapsible group
 attack), each header showing the translated line, a count and, when collapsed, the two
 likeliest names; the line holding the likeliest alternative starts open and Expand all
 opens the rest. Rows show form, FSYP, last five points, a probability bar coloured like the Lineup tile (red below 50%, amber below 75%, green from 75%)
-and a quiet bookmark toggle. Every resolved name links to the player page and Back returns to this club. Published names
+and a quiet bookmark toggle. Groups share one neutral border; only an open group gets a dark
+accent on its left edge, so position lines are not told apart by four colours. Every resolved name links to the player page and Back returns to this club. Published names
 ("I. Williams") are matched first inside the club squad (initial plus surname), then in the
 catalog; an unmatched name stays plain text marked "Details unavailable". Form loads for the XI and for open alternative lines; last-five points follow the same ids. Market actions use the
 existing menu and dialogs only when the selected league has a listing, bid, clause, or
@@ -410,12 +440,13 @@ unavailable.
 **News & Injuries** (`section=news`) has two blocks with a heading and a one-line subtitle each.
 
 Injured players are cards ordered by squad role (the player profile's hierarchy, the same
-value and icon as the player details page), then FSYP. Each card shows the photo, name
-(linked to the player when the name matches the club squad), FSYP, hierarchy, injury type,
-recovery phase, expected return, and start date with elapsed days, plus the medical-report
-link when the source publishes one. Names are matched against the club squad
-(`matchRosterPlayer`); an unmatched player keeps the card with dashes for FSYP and
-hierarchy. The phase badge is neutral because severity is not published. An unpublished
+value and icon as the player details page), then FSYP. Each card reads as a short summary: the
+photo, then name (linked to the player when the name matches the club squad), FSYP and squad
+role on one line; the injury in bold; the expected return (bold) and start date with elapsed
+days, each on its own line; and a footer with the recovery-phase chip beside the medical-report
+link when the source publishes one. Facts that are not published are left out rather than shown
+as dashes. Names are matched against the club squad (`matchRosterPlayer`); an unmatched player
+keeps the card without FSYP or role. The phase badge is neutral because severity is not published. An unpublished
 injury block stays distinct from a published empty list.
 
 News is the club's `ultimos-cambios` feed: about the last week of events, grouped by Madrid
@@ -452,7 +483,11 @@ a countdown. Unrecognized provider match
 statuses say **Status unconfirmed**, with any reported score, instead of an
 invented live/final state. Incomplete round data cannot trigger advancement.
 Automatic updates preserve scroll and focus; native horizontal scrolling, arrow keys,
-and Home/End make every match reachable. Score-change
+and Home/End make every match reachable. Each club in a match card shows its last five LALIGA
+results as W/D/L chips (G/E/P in Spanish), oldest first, from the shared standings query,
+under the club name; screen readers hear them as one sentence. Club names wrap only between
+words, and day cards keep at least 250px so names such as Atlético de Madrid stay on one line;
+five cards share a row only once the panel is 1300px wide. Score-change
 announcements are concise rather than repeating all matches on every poll.
 
 Current metadata and fixture/score queries are shared with the lineup board and
@@ -472,6 +507,17 @@ scores, or lineup editing. A forecast already received before kickoff may
 remain during play as **Saved kickoff forecast**, with its original timestamp;
 it is not observed current weather. Finished matches omit weather.
 
+The heading shows the next match as a small card (both crests, fitted whole in 22px boxes, and names, or the number of
+matches when several kick off together) with a compact countdown such as `4d 04h 00m 05s` that ticks every second (only that figure
+re-renders); the full
+sentence stays for screen readers. Its coral square and the in-progress square pulse softly, and
+the **Next** tag on the next match card eases between coral tones; all three hold still under
+reduced motion. When every open match would show the same forecast note
+(for example, weather disabled), the footer says it once instead of on each card. "Last
+updated" times in the fixture footer and the standings header use one quiet clock stamp
+(`UpdatedStamp`): the time today, or the short date and time otherwise, with the full sentence
+as its tooltip. The standings header shows the season as a chip (its tooltip says completed
+matches) and the **Last 5** heading explains the result chips in its tooltip.
 The [product gallery above](#product-captures) includes the fixture panel.
 See the [calendar API guide](api/calendar/README.md) for provider behavior.
 
@@ -487,11 +533,12 @@ available temperature, humidity, and wind values; unavailable forecasts leave
 the fixture visible with a reason. A **View match timer** control shows the
 countdown to a confirmed kickoff.
 
-The **Form – fixture stats** section offers Last 5, Last 10, Last 20, Last 40,
-Last 60, and **Show match statistics** views. A chronological bar chart puts
+The **Form – fixture stats** section offers Last 5, Last 10, Last 19 (half a
+LaLiga season) and Last 38 (the whole season), and **Show match statistics** views. A chronological bar chart puts
 Fantasy points on a shared scale with an average reference line, including
 negative scores and explicit zeroes. Total, average, and best scores summarize
-the fixtures actually shown. Select a fixture to see its points, minutes, and
+the fixtures actually shown. Select a fixture to see its points and minutes (each value
+carries its unit, "14 pts" and "34 min", instead of a separate label) and
 expandable event statistics, including DAZN points. The latest fixture is selected
 initially; native radio controls support arrow keys, and the chart scrolls
 horizontally for longer histories. The last five scores fit together on phones.
@@ -506,7 +553,9 @@ proportional meter, followed by the squad hierarchy, form, and injury risk.
 One panel groups the four signals with thin dividers, neutral icon tiles and
 compact labels; two columns on tablets and phones become one column on the
 narrowest screens, keeping long labels readable.
-The FutbolFantasy source is separate from the data. Explanations remain
+The FutbolFantasy source is separate from the data; when the profile carries
+the player's FutbolFantasy page (`sourceUrl`, accepted only as an https link on
+www.futbolfantasy.com), the source badge links to it in a new tab. Explanations remain
 available on hover and keyboard focus. Missing estimates show **Unavailable**
 without a meter, while a reported zero remains **0%**.
 **News & injuries** gives the news feed more space beside a compact injury
@@ -521,11 +570,25 @@ records per page with independent sliding three-number navigation and result
 counts. Panels use their natural height and stack on phones and tablets.
 
 The player header groups a compact portrait, club and position, player name,
-availability and a separate Fantasy-points reading. Labeled player options and
+availability and a separate Fantasy-points reading. An injured, suspended or doubtful player
+gets one alert under the header (`PlayerInjuryAlert`): a short headline with the injury icon,
+the diagnosis and the expected return when published, instead of the availability reason in
+small type. The **Favorite** button explains on hover and focus, as three bullet points, what saving does: the player is
+followed in Favorites and highlighted in Market and Players, alerts can be turned on for a
+listing or an open clause, and automatic market rules buy or sell favorites only through rules
+the user arms; screen readers hear the same text. Labeled player options and
 favorite actions stay beside the identity on desktop and below it on phones.
 Six equal metric cells occupy a full-width row below the identity, adapting to
 three columns on tablets and two on phones. The **More averages** action sits
-beside the section heading. The cells highlight position-specific averages; all
+beside the section heading, with a bar-chart icon. The cells highlight position-specific
+averages chosen from metrics LaLiga Fantasy also publishes per matchweek, so each can be read
+against a baseline: under the value, a verdict (**Better than typical**, **In line with
+typical** or **Worse than typical**, with a rising, level or falling icon and colour) and the
+typical figure. Typical is the median per-match value of every catalog player in the same
+position with at least three played matchweeks (`positionBaselines`, at least five players);
+for possessions lost, goals conceded and fouls committed lower is better, and a gap within 10%
+(or 0.05) reads as in line. A note under the grid names the sample. The player's own value can
+come from FutbolFantasy while the baseline comes from LaLiga Fantasy matchweeks. All
 statistics open in a **More averages** performance dialog, keeping the profile
 header compact. FutbolFantasy season averages take priority.
 When a supported scraped metric is missing, the UI averages that metric across
@@ -546,7 +609,8 @@ prediction. Shot and crossing breakdowns show approximate subset shares only
 when both inputs come from the same FutbolFantasy season; mixed-source fallback
 means, missing inputs, zero denominators, and inconsistent counts produce no share.
 Other shot attempts include blocked attempts, so the remainder is not labeled
-off-target. There are no invented player rankings or quality thresholds.
+off-target. Metrics with a position baseline show the same verdict as the header cells; the
+others show none. There are no invented quality thresholds.
 
 Definitions were researched on 22 October 2026 against
 [Opta's event guide](https://www.statsperform.com/opta-event-definitions/) and
@@ -558,15 +622,11 @@ mapping uses season `ballSteals` and fallback `ball_recovery`, while LaLiga's
 assists without a goal remain separate from key passes. Source definitions and
 calculation details remain available inside the dialog. No API contracts changed.
 
-Section shortcuts link directly to keyboard-focusable headings for Overview,
-Form, Market value, Matches, and News & injuries. They use the shared
-`.fb-section-tabs` bar from the design system, the same one as the Teams club
-sections: a sticky bar beneath the app header whose current tab has a coral
-underline and `aria-current="location"`. On phones the tabs become equal-width
-cells with the icon above the label; on screens 500px tall or less (landscape
-phones) the bar scrolls with the page.
-The current section updates when scrolling, using links, or navigating history.
-If the bar overflows, the active link scrolls into view without moving page focus. Links retain native heading focus and URL hashes.
+Section shortcuts for Overview, Form, Market value, Matches, and News & injuries (plus the
+performance profile once its radar is published) live in the header's ☰ section menu, named
+**Player sections**, the same `SectionMenu` as the Teams club sections. Each item jumps to a
+keyboard-focusable heading and records the URL hash; the current item (`aria-current="location"`)
+updates when scrolling, choosing an item, or navigating history.
 Phone profiles place the portrait beside the player's identity. This grouping
 applies [proximity](https://lawsofux.com/law-of-proximity/) and
 [chunking](https://lawsofux.com/chunking/) to the existing data and design system.
@@ -578,7 +638,8 @@ a separate retryable state. A failed update retains previous results unless
 the server confirms the player no longer exists.
 
 Market value labels the current price, change, and actual date range returned by
-the server. Previous results remain visible and explicitly labeled during a
+the server. The change in euros and percent carries a rising or falling icon and a colour
+scale: green for a rise of 5% or more, neutral for a smaller rise, red for a fall. Previous results remain visible and explicitly labeled during a
 period update or after a failed update; Retry uses the selected period. Changing
 **Last N** or the market period reports progress and failure only in that section,
 with a single Retry, instead of repeating it in a page banner and other sections. A
@@ -603,14 +664,18 @@ symbol with its own accessible label). Hovering or focusing the card explains
 the rating and its FutbolFantasy source. This is current form even while viewing
 an older fixture. Season total Fantasy points occupy the photo's upper-left
 corner; the pitch retains fixture points. Starter probability appears above the
-name on the left, with form on the right. The tooltip includes the probability's
-matchweek when supplied. Starter badges use the profile icon colors: red below
+name on the left, with form on the right. The tile tooltip reads as a short card: any status
+(such as **On the market**) in bold, then **Season total**, **Starter** (with its matchday when
+supplied) and **Form** as label and value rows, the fixture score table when there is one, and the
+FutbolFantasy source in small type under a hairline. Starter badges use the profile icon colors: red below
 50%, yellow from 50% to below 75%, and green from 75%. Missing values show a
 neutral dash; reported zeroes stay zero.
 On your own squad, a player listed for sale shows a red € mark under the season
 points, in the same colour as the market options. It appears only on squad cards
 (not the pitch) and adds "On the market" to the card's name and tooltip.
-**Filter squad** opens a dialog for position, season Fantasy points, club, start
+On screens narrower than 9:21, squad cards drop the € mark, the starter probability
+and the form icon so the photo stays visible; all three remain in the card's name and tooltip.
+**Filter squad** (a funnel icon, filled while filters are active) opens a dialog for position, season Fantasy points, club, start
 probability, form, and availability. Every selected condition applies together.
 The layout follows the screen. Phones (up to 700px) get a bottom sheet of
 expandable rows with a current-value summary; position opens first, club comes
@@ -678,6 +743,9 @@ positions are left to fill; with no edits it says no changes were detected.
 The Players list keeps its card-friendly markup but is exposed to assistive technology as a
 table named "Players": one column header per column (including a hidden "Photo" header),
 one cell per column in each row, and the player name as the row header.
+On phones and tablets each Players card ends in a footer band (owner, bids and Options) on a
+tinted surface behind a hairline, edge to edge, so it reads apart from the player's data. The
+value change is centred on the value, and the form arrows centre their glyph in the 44px target.
 The Players table includes player photo, name, team, FSYP, form, market value,
 owner, availability, position, and context-sensitive actions. Search and
 column filters include a team list. Names are bold; known shields or future clause
@@ -699,14 +767,15 @@ previous/next arrows, plus first/last buttons once there are more than three pag
 Above **1280px**, the catalog shows every comparison column side by side. From
 **1001px to 1280px** (tablet landscape), Team sits under the player name and Owned
 by under Availability, so the table fits without horizontal scrolling. At
-**1000px or less**, labeled player cards retain points, form, market value, clause,
-availability, ownership, and actions, two per row above 700px and one per row
-below. Up to 1000px wide the column labels give way to one **Filters** button (with a count of active
-columns) that opens a single sheet with every column's filter; above that, column filters wrap onto as many
-lines as needed instead of scrolling. Loading placeholders follow the row layout.
+**1000px or less**, compact caption-free player cards (about 250px tall) retain points,
+form, market value, clause, availability, ownership, and actions, two per row above 700px and
+one per row below; on phones the toolbar keeps the title, Favorites and Auto market on one row,
+each button showing its icon and count. Up to 1000px wide the column headings are hidden and a 44px funnel button beside the search (with a
+count of active columns, named **Filters** for assistive tech) opens a single sheet with every column's
+filter; above that, each column heading is itself the filter button, with its funnel right after the word. Loading placeholders follow the row layout.
 
-Market value also groups **Your bid** (red, only for a current bid) and **Release
-clause**, including its shield and lock countdown. Phone cards keep these facts
+Market value also groups the **Release clause**, including its shield and lock countdown; a
+current bid's amount is shown under **Bid placed** in the actions. Phone cards keep these facts
 in the value section. Only listed players have a bid count in Actions: known zero stays zero; missing or invalid counts show Unavailable.
 Owned, unlisted players retain their roster clause; free agents show Not applicable,
 while unknown clause/ownership data shows Unavailable. Known roster fields take
@@ -761,7 +830,10 @@ web client and callback.
 The application navigation stays at the top of the viewport when scrolling.
 Market and Players titles stick immediately beneath it, using the measured header
 height to follow responsive wrapping and auth notices. Menus and dialogs remain
-above the sticky layers. Keyboard/anchor scrolling reserves space for both headers.
+above the sticky layers. Keyboard/anchor scrolling reserves space for both headers The title bar
+is clear at rest, so the ambient page background runs through it; a scroll-linked fill in the
+page colour (`fb-toolbar-pin`, over the first 24px of scroll) makes it opaque once content
+passes under it.
 
 | Area | Location |
 |------|----------|
@@ -787,6 +859,14 @@ Save, which must be used explicitly to replace the saved lineup. When the draft 
 edits, either action first asks **Discard unsaved changes?**, starting on **Keep editing**.
 
 Code: `frontend/src/features/lineup/`.
+
+The controls bar keeps one size for its labels: matchweek, score, formation, **Build lineup**,
+**Save** and the team value read at the shared lineup size, with the mixed-case labels 2px
+larger so they match the uppercase Save label. Team value names itself with the € glyph (its
+caption is visually hidden). **Build lineup** carries a sparkle icon, the usual sign for AI
+generation. The section menu lists the board, ranking, fixtures and standings.
+On stacked layouts the squad panel shows 4 × 4 players a page, each card exactly as wide as a
+pitch card (a fifth of the panel, `20cqw` like the pitch); wide layouts keep 2 × 4.
 
 - **Lineup builder** requests up to seven recommendations total. The filters
   **Only current squad** and **Squad with external players** narrow that same list.
@@ -826,7 +906,8 @@ Code: `frontend/src/features/lineup/`.
   ranking, and fixture schedule. Both standings cards have bounded scrollable
   bodies and fixed headings; long manager and club names stay on one line.
 - The LALIGA table includes rank, team, points, wins, draws, losses, goals for,
-  goals against, signed goal difference, and last-five results. Horizontal
+  goals against, signed goal difference, and last-five results. Abbreviated headers show
+  their full name in a tooltip on hover, focus or tap. Horizontal
   scrolling reveals every statistic while rank/team and the table header stay
   visible. W/D/L badges run oldest to newest; click, tap, or activate a badge by
   keyboard for opponent, venue, score, and date. Club rows do not select managers.
@@ -834,7 +915,9 @@ Code: `frontend/src/features/lineup/`.
   `useCompetitionStandingsQuery`, resolving the current season on the server.
   Its in-memory query is fresh for one hour and retained for one hour after
   unmounting; logout/session expiration clears the user-scoped cache. The
-  refresh button can request data earlier. Source-update and retrieval times
+  refresh button can request data earlier; its arrow turns once on hover or focus and keeps
+  turning while the table reloads, as does the pitch's previous-lineups clock on hover (both
+  still under reduced motion). Source-update and retrieval times
   are labeled separately. Provider failures offer retry inside the widget,
   preserve any previous table, and do not block the lineup. See the
   [standings API guide](api/standings/README.md).
@@ -867,6 +950,30 @@ Code: `frontend/src/features/market/` (`model/`, `cells/`, `actions/`,
 `MarketPage.tsx`, `useMarketBoard.ts`). Row helpers are re-exported from
 `marketRows.ts`.
 
+The list is built to be scanned. On wide screens a row is about 80px: a 48 × 64 portrait, then
+bookmark · name · status flags on one line (the name in 16px bold, the strongest ink, so it reads
+first), value with its trend icon (rising green, falling
+red) and the clause with its timer on one line, and seller · bids · Options together. FSYP
+carries a 3px colour bar on its left edge (`fsypTone`: 7 or more strong, 5–7 good, 3–5 neutral,
+below 3 weak) while the number stays in the text colour. A current bid shows its amount under
+**Bid placed** inside the action button (its description, "Your bid: X €"), not as a separate
+coral figure. Up to 1000px rows become caption-free cards: photo | save · name · flags … FSYP;
+position · availability · ⏱ offer ends; value · trend · clause; the form chips; and a footer
+with seller and bids on the left and Options on the right. The save bookmark's icon sits on
+the column edge above the position badge, and its 44px target extends toward the name, never
+over the portrait. On cards the portrait grows to 66 × 88px so its top meets the name line and its
+bottom the outlook icons. Under the name, Market and Players cards show the player's outlook as one
+row of icons (`PlayerOutlookStrip`): form, starter likelihood with its percentage, squad role
+(hierarchy) and injury risk. The words sit in the tooltip and the accessible name ("Form: Good.
+Starter likelihood: 85%. …"), and the profile loads only when the card scrolls near the screen,
+sharing the player page's cache. A missing value drops its icon; with none, the row is hidden. The column names stay as hidden
+text for assistive technology. Tapping a portrait opens the player's details; with a pointer, hovering it shows a
+**Details** strip along its foot and a "Player details" tooltip (pointer only;
+the name link is the keyboard path), and the club crest keeps its own link. On tablets and
+phones the toolbar puts search and the filters funnel on the first line and the tools and
+balance on the second; the balance box fits its amount, and the pending-offers count is a chip
+inside **Offers**. The Players catalog uses the same rows, cards, FSYP scale and filters.
+
 ### Toolbar
 
 - **Amount available** groups the reported balance from
@@ -886,8 +993,10 @@ Code: `frontend/src/features/market/` (`model/`, `cells/`, `actions/`,
   cash has its own explanation, separate from the reported-balance warning.
 - **Market options** is one menu button beside Offers that groups **Favorites**, **Auto market**
   and **My bids**, each with its count; choosing an entry opens its sheet, and focus returns to the
-  menu button when the sheet closes. From 701px up the menu button, Offers and the balance share one
-  line, bottom-aligned; on phones the two buttons split the row and the balance sits above them.
+  menu button when the sheet closes. Up to 1000px Market options, Offers and the balance (captioned
+  **Amount available**, at the right edge as on desktop) share one bottom-aligned row of bordered
+  boxes, the two buttons splitting the space left equally; below 521px the balance takes its own line and the two buttons split the
+  next one in halves.
   The menu button shows the unread alert count. The Players page keeps its own Favorites and Auto
   market buttons. Auto market carries a **New!** flag (on the menu button, the menu entry and the
   Players-page button) until it is opened once in this browser.
@@ -934,8 +1043,8 @@ Code: `frontend/src/features/market/` (`model/`, `cells/`, `actions/`,
   one minute show `<1m`; absent or invalid dates show an unavailable indicator.
 - **Search and filters** (`marketFilters.ts`, column header filter icons): toolbar
   `query` matches player, seller and team; column editors use separate `player`
-  and `seller` strings (AND with `query`). Each filterable table column has a funnel
-  icon that opens min/max or text controls (market value 1.000–1.000.000 €,
+  and `seller` strings (AND with `query`). Each filterable table heading is a button
+  (its word plus a funnel) that opens min/max or text controls (market value 1.000–1.000.000 €,
   whole-number points/form). **Clear filters** in the toolbar resets everything;
   **Clear column filter** resets only that column. Filter state stays on the page
   across refetches; values use `useDeferredValue`. Column filters open a
@@ -1179,10 +1288,10 @@ schedule as a full-width section. Desktop can show all table columns together;
 mobile retains horizontal scrolling with pinned team identities. The bounded
 vertical table area keeps its heading, refresh action and column headers nearby.
 
-The market uses comparison rows with a 144px minimum height on desktop and
-labeled player cards at 1000px and below (two per row above 700px). From 1001px to 1100px
+The market uses comparison rows of about 80px on desktop and compact caption-free player
+cards at 1000px and below (two per row above 700px). From 1001px to 1100px
 Availability sits above Offer ends in one column. Cards keep points, form history, market value, availability,
-expiry and seller actions visible; column filters wrap instead of scrolling. The loading placeholder
+expiry and seller actions visible. The loading placeholder
 takes the same card shape at those widths, so the page does not jump from a table to cards. The result count reflects the active filters. Season averages
 are labeled explicitly, and LaLiga listings omit the inapplicable release-clause
 line. Transaction dialogs and confirmations retain their existing behavior.
@@ -1210,6 +1319,10 @@ The shared Recharts view renders the seven fixed role axes on a 0–100 scale,
 accompanied by an accessible table and source/population details. Minutes are raw
 sample context. Missing spokes retain their table row and hide the polygon;
 zero is valid. Source failure does not block the rest of the player profile.
+Readings use plain words: the table's column is **Better than** and a value reads "99 %"
+(the percentile, rounded down, never up), and axis labels spell the metric out ("Completed
+passes" rather than "Passes cmp"). Match results on player details read **Victory**, **Draw**
+or **Defeat**.
 
 The six supplied role examples live in `frontend/test/fixtures/player-radars.json`
 for shared Python/frontend contract tests and mocked browser tests of real player
@@ -1283,7 +1396,8 @@ form scores run oldest to newest. Alert settings start collapsed with their save
 market/clause and lead-time summary visible; keyboard and touch can expand them.
 Advance warning is shown only when clause alerts are enabled. Failed saves keep the
 confirmed values and show an inline correction message. The sheet keeps a neutral
-Close action and a separate Player details action on each card.
+Close action and a separate Player details action on each card. On phones (600px or less) the
+sheet spans the full screen width.
 Grouping uses [proximity](https://lawsofux.com/law-of-proximity/) to keep labels and
 values together; disclosing alert controls keeps comparison data prominent, at the
 cost of one extra action to edit preferences. These are heuristic choices, checked

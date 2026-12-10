@@ -19,17 +19,26 @@
   width: 72px;
   height: 72px;
   object-fit: contain;
-  background: var(--fb-subtle);
   padding: 8px;
 }
 .team-masthead h1 { min-width: 0; overflow-wrap: anywhere; }
 /* League position beside the name: the number is the glanceable cue, the line under it the context. */
+/* It opens the full LALIGA standings, so it is a button: a chevron and a hover tint say so. */
 .team-rank {
   display: grid;
-  grid-template-columns: auto auto;
+  grid-template-columns: auto auto auto;
   align-items: center;
   gap: 10px;
+  min-height: 44px;
   margin: 0 0 0 8px;
+  padding: 0 8px 0 0;
+  border: 0;
+  border-radius: 0;
+  background: transparent;
+  font-family: var(--fb-font-body);
+  text-align: start;
+  cursor: pointer;
+  transition: background-color var(--fb-color-duration) var(--fb-color-ease);
   color: var(--fb-muted);
   font-size: 13px;
   font-weight: 500;
@@ -46,6 +55,21 @@
   background: var(--fb-primary);
   font: 400 28px/1 Anton, "Arial Narrow", sans-serif;
 }
+.team-rank:hover { background: var(--fb-subtle); color: var(--fb-secondary); }
+.team-rank:focus-visible { outline: 2px solid var(--fb-focus); outline-offset: 3px; }
+.team-rank-icon {
+  width: 18px;
+  height: 18px;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 2;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+/* The wide table scrolls inside the dialog instead of stretching it past a phone screen. */
+.fb-dialog-viewport:has(> .team-standings-dialog) { grid-template-columns: minmax(0, 1fr); justify-items: center; }
+.fb-dialog.team-standings-dialog { width: min(960px, 100%); min-width: 0; }
+.team-standings-dialog .fb-dialog-body { min-width: 0; }
 .team-picker {
   display: flex;
   gap: 6px;
@@ -103,6 +127,11 @@
 }
 .team-note { margin: 0; color: var(--fb-muted); font-size: 14px; }
 .team-loading { display: flex; align-items: center; gap: 8px; }
+/* Squad coverage and the link to Players share one quiet line on wide screens. */
+.team-squad-meta { display: flex; flex-wrap: wrap; align-items: baseline; justify-content: space-between; gap: 4px 24px; }
+.team-squad-meta .team-note { flex: 1 1 18rem; font-size: 13px; }
+/* Long club names wrap the link instead of widening the page past the bottom navigation. */
+.team-squad-compare { flex: 0 1 auto; min-width: 0; font-size: 14px; }
 
 /* Sections read as separate chapters; the global scroll-padding keeps jumps below the sticky bars. */
 .team-page > section {
@@ -134,49 +163,46 @@
   letter-spacing: .03em;
   text-transform: uppercase;
 }
-/* A one-sentence reading of the widget under its heading; read in order and re-announced via aria-describedby. */
-.team-summary {
+/* Widget heading and its (i) on one line. The description itself is visually hidden (still read in
+   order and via aria-describedby); the (i) shows it on hover, focus or tap. */
+.team-widget-head { display: flex; align-items: center; gap: 0; min-width: 0; }
+.team-widget-head > h3 {
   display: flex;
-  flex-wrap: wrap;
-  align-items: flex-start;
-  gap: 2px 10px;
+  align-items: center;
+  gap: 10px;
+  min-width: 0;
   margin: 0;
-  padding: 8px 12px;
-  background: var(--fb-subtle);
-  border-inline-start: 3px solid var(--fb-primary);
-  color: var(--fb-secondary);
-  font-size: 14px;
-  line-height: 1.45;
-}
-.team-summary-tag { display: inline-flex; align-items: center; gap: 6px; flex: none; height: 1.45em; }
-.team-summary-icon { width: 14px; height: 14px; flex: none; fill: var(--fb-primary); }
-.team-summary-label {
-  color: var(--fb-muted);
-  font-size: 11px;
-  font-weight: 700;
-  letter-spacing: .08em;
+  color: var(--fb-tertiary);
+  font: 400 18px/1.3 Anton, "Arial Narrow", sans-serif;
+  letter-spacing: .03em;
   text-transform: uppercase;
 }
-/* One "About" block for the three Performance widgets: a toggle that opens the descriptions. */
-.team-about {
-  margin-bottom: 12px; background: var(--fb-subtle); border-inline-start: 3px solid var(--fb-primary);
-  color: var(--fb-secondary); font-size: 14px; line-height: 1.45;
+/* 44px target, drawn as a small square glyph; negative block margins keep the heading line compact. */
+.team-help {
+  display: inline-grid;
+  place-items: center;
+  flex: none;
+  width: 44px;
+  height: 44px;
+  margin-block: -10px;
+  padding: 0;
+  border: 0;
+  background: transparent;
+  color: var(--fb-muted);
+  cursor: help;
 }
-.team-about-title { margin: 0; font: inherit; }
-.team-about-toggle {
-  display: flex; align-items: center; gap: 10px; width: 100%; min-height: 44px; padding: 8px 12px;
-  border: 0; background: transparent; color: inherit; font: inherit; text-align: left; cursor: pointer;
+.team-help-icon {
+  display: grid;
+  place-items: center;
+  width: 18px;
+  height: 18px;
+  border: 1px solid var(--fb-line);
+  font: 600 11px/1 var(--fb-font-body);
+  text-transform: none;
 }
-.team-about-toggle:hover .team-about-names { color: var(--fb-text); }
-/* The section list wraps instead of being cut with an ellipsis on narrow screens. */
-.team-about-names { flex: 1; min-width: 0; overflow-wrap: anywhere; }
-.team-about-toggle[aria-expanded="true"] .team-idle-chevron { transform: rotate(-135deg); }
-.team-about-list { display: grid; gap: 4px; margin: 0; padding: 0 12px 10px; }
-.team-about-list[hidden] { display: none; }
-.team-about-list > div { display: flex; flex-wrap: wrap; gap: 0 10px; }
-.team-about-list dt { flex: none; min-width: 10.5rem; color: var(--fb-text); font-weight: 600; }
-.team-about-list dd { flex: 1 1 12rem; min-width: 0; margin: 0; overflow-wrap: anywhere; }
-.team-summary-text { flex: 1 1 12rem; min-width: 0; overflow-wrap: anywhere; }
+.team-help:hover .team-help-icon,
+.team-help:focus-visible .team-help-icon { border-color: var(--fb-control-line); color: var(--fb-tertiary); }
+.team-help:focus-visible { outline: 2px solid var(--fb-focus); outline-offset: -4px; }
 .team-count {
   display: inline-grid;
   place-items: center;
@@ -549,6 +575,12 @@
 }
 .team-record-group { grid-template-rows: auto 1fr; min-width: 0; }
 .team-record-group:first-child { border-left: 0; }
+/* Tablets: the record wraps onto a second row; shifting each group under the clipped left edge
+   hides the separator of whichever group starts a row, so no stray line hangs at the left. */
+@media (min-width: 801px) and (max-width: 1180px) {
+  .team-record { overflow: hidden; }
+  .team-record-group { margin-left: -1px; border-left: 1px solid var(--fb-line); }
+}
 .team-record-title {
   margin: 0;
   color: var(--fb-muted);
@@ -620,6 +652,7 @@
   font-weight: 700;
   letter-spacing: .06em;
   text-transform: uppercase;
+  animation: fb-pulse 1.6s ease-in-out infinite;
 }
 .team-fixture-teams {
   display: grid;
@@ -873,11 +906,9 @@
 .team-alternatives { grid-template-columns: minmax(0, 1fr); gap: 8px; }
 .team-alternatives > * { min-width: 0; }
 .team-coach-block { display: grid; gap: 16px; margin-bottom: 16px; }
-.team-coach-block > h3 { margin: 0; }
 .team-coach-block .team-coach { margin-bottom: 0; }
 .team-alternatives-head { display: flex; align-items: center; justify-content: space-between; gap: 12px; margin-bottom: 12px; }
 .team-alternatives-head h3 { margin: 0; min-width: 0; }
-.team-alternatives-intro { display: grid; gap: 12px; margin-bottom: 16px; }
 .team-alternatives-toggle { flex: none; width: auto; justify-content: center; gap: 8px; white-space: nowrap; padding: 4px 12px; font-size: 12px; letter-spacing: .04em; text-transform: uppercase; }
 .team-toggle-chevrons { display: block; position: relative; width: 10px; height: 14px; }
 .team-toggle-chevrons::before,
@@ -888,10 +919,8 @@
 .team-toggle-chevrons[data-open]::after { top: 1px; transform: rotate(-135deg); }
 .team-alt-trigger:focus-visible { outline: 2px solid var(--fb-focus); outline-offset: 2px; }
 .team-alt-group { border: 1px solid var(--fb-line); background: var(--fb-surface); }
-.team-alt-group[data-line="portero"] { border-left: 4px solid var(--fb-warning); }
-.team-alt-group[data-line="defensa"] { border-left: 4px solid var(--fb-secondary); }
-.team-alt-group[data-line="mediocampista"] { border-left: 4px solid var(--fb-success); }
-.team-alt-group[data-line="delantero"] { border-left: 4px solid var(--fb-failure); }
+/* One quiet accent for every line: the title names the position, colour would only add noise. */
+.team-alt-group[data-open] { border-left: 4px solid var(--fb-tertiary); }
 .team-alt-trigger {
   display: flex;
   align-items: center;
@@ -949,13 +978,13 @@
   background: var(--fb-surface);
 }
 .team-injury-photo { width: 56px; height: 56px; flex: none; font: 700 16px/1 var(--fb-font-body); }
-.team-injury-body { display: grid; gap: 8px; min-width: 0; }
+.team-injury-body { display: grid; gap: 6px; min-width: 0; }
 .team-injury-head { display: flex; flex-wrap: wrap; align-items: center; gap: 6px 10px; font-weight: 700; color: var(--fb-tertiary); }
 .team-injury-head strong { font-weight: 700; }
-.team-injury-facts { display: grid; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); gap: 8px 16px; margin: 0; }
-.team-injury-facts > div { display: grid; gap: 2px; min-width: 0; align-content: start; }
-.team-injury-facts dt { color: var(--fb-muted); font-size: 12px; font-weight: 600; letter-spacing: .04em; text-transform: uppercase; }
-.team-injury-facts dd { margin: 0; font-size: 14px; overflow-wrap: anywhere; }
+.team-injury-facts { display: grid; gap: 2px; margin: 0; color: var(--fb-secondary); font-size: 13px; }
+.team-injury-facts > div { min-width: 0; }
+.team-injury-facts .is-return { color: var(--fb-tertiary); font-weight: 600; }
+.team-injury-facts dd { display: inline; margin: 0; overflow-wrap: anywhere; }
 .team-injury-facts .fb-badge { white-space: normal; }
 .team-hierarchy { display: inline-flex; align-items: center; gap: 6px; }
 .team-hierarchy img { width: 20px; height: 20px; }
@@ -1029,7 +1058,7 @@
 .team-hier-skeleton-name { flex: 1 1 auto; max-width: 9rem; height: 14px; }
 .team-hier-skeleton-tag { width: 2.5rem; height: 20px; flex: none; margin-inline-start: auto; }
 
-.team-feed { display: grid; gap: 16px; }
+.team-feed { display: grid; gap: 16px; padding: 14px 16px; border: 1px solid var(--fb-line); background: var(--fb-surface); }
 .team-feed .team-control { gap: 8px; }
 .team-feed-day { display: grid; gap: 4px; }
 .team-feed-day-title {
@@ -1077,6 +1106,7 @@
 .team-news-read {
   display: inline-flex;
   align-items: center;
+  gap: 4px;
   min-height: 44px;
   color: var(--fb-secondary);
   font-size: 13px;
@@ -1097,25 +1127,36 @@
   .team-mvp-list,
   .team-pair,
   .team-performance-board,
-  .team-news-board,
-  .team-lineup-board { grid-template-columns: 1fr; }
+  .team-news-board { grid-template-columns: 1fr; }
   .team-record { padding: 16px; gap: 16px; }
   .team-record-group { flex: 1 1 100%; padding: 0 0 16px; border-left: 0; border-bottom: 1px solid var(--fb-line); }
   .team-record-group:last-child { padding-bottom: 0; border-bottom: 0; }
-  .team-fixture { grid-template-columns: minmax(0, 1fr) 28px; padding-block: 10px; }
-  .team-fixture-when { grid-column: 1 / -1; grid-template-columns: auto 1fr auto; align-items: baseline; gap: 4px 10px; }
-  .team-fixture-when .team-next-label { grid-column: 3; }
-  .team-fixture-teams { grid-template-columns: minmax(0, 1fr) auto minmax(0, 1fr); gap: 6px; }
-  .team-fixture-side,
-  .team-fixture-side:first-child { flex-direction: column; justify-content: flex-start; text-align: center; gap: 4px; }
-  .team-fixture-score { min-width: 3.5rem; }
   .team-xi-player { grid-template-columns: 44px minmax(0, 1fr) 4rem auto; }
 
   .team-injury { grid-template-columns: 44px minmax(0, 1fr); padding: 12px; }
   .team-injury-photo { width: 44px; height: 44px; }
   .team-feed-item { grid-template-columns: auto minmax(0, 1fr); grid-template-areas: "time kind" "title title" "link link"; }
 }
+/* Below about 820px the coach and alternatives column beside the pitch is too narrow for its figures
+   (it overflowed the page on tablets), so the board stacks; the pitch keeps its desktop width. */
+@media (max-width: 1000px) {
+  .team-lineup-board { grid-template-columns: minmax(0, 1fr); }
+  .team-lineup-board .team-pitch { max-width: 620px; }
+}
+/* A match list narrower than about 30rem (phones, tablets, the three-column board on smaller
+   laptops) stacks date over teams, so club names never break letter by letter. */
+.team-fixtures { container-type: inline-size; }
+@container (max-width: 30rem) {
+  .team-performance-board .team-fixture { grid-template-columns: minmax(0, 1fr) 28px; padding-block: 10px; }
+  .team-fixture-when { grid-column: 1 / -1; grid-template-columns: auto 1fr auto; align-items: baseline; gap: 4px 10px; }
+  .team-fixture-when .team-next-label { grid-column: 3; }
+  .team-fixture-teams { grid-template-columns: minmax(0, 1fr) auto minmax(0, 1fr); gap: 6px; }
+  .team-fixture-side,
+  .team-fixture-side:first-child { flex-direction: column; justify-content: flex-start; text-align: center; gap: 4px; }
+  .team-fixture-score { min-width: 3.5rem; }
+}
 @media (prefers-reduced-motion: reduce) {
+  .team-fixture-when .team-next-label { animation: none; }
   .team-picker a { transition: none; }
   .team-picker a:hover { transform: none; }
 }
@@ -1162,3 +1203,23 @@
 
 .team-mvp-skeleton-value { width: 4rem; height: 14px; }
 .team-mvp-skeleton-radar { width: 100%; height: 140px; }
+
+/* Squad table: photo beside each name and alternate row shading keep rows distinct. */
+.team-squad-table tbody tr:nth-child(even) > * { background: var(--fb-subtle); }
+.team-squad-table tbody tr:hover > * { background: var(--fb-line); }
+.team-table-player { display: inline-flex; align-items: center; gap: 10px; }
+.team-table-photo {
+  width: 36px;
+  height: 36px;
+  flex: none;
+  overflow: hidden;
+  background: var(--fb-subtle);
+}
+.team-table-photo .fb-avatar-image { width: 100%; height: 100%; object-fit: cover; object-position: top center; }
+.team-table-photo .fb-avatar-fallback { display: grid; place-items: center; width: 100%; height: 100%; color: var(--fb-muted); }
+.team-table-photo svg { width: 60%; height: 60%; }
+
+/* Injury card summary: role beside the name, diagnosis as the headline, status beside the report link. */
+.team-injury-role { color: var(--fb-secondary); font-size: 13px; font-weight: 500; }
+.team-injury-diagnosis { margin: 0; color: var(--fb-tertiary); font-weight: 600; overflow-wrap: anywhere; }
+.team-injury-foot { display: flex; flex-wrap: wrap; align-items: center; gap: 4px 12px; }

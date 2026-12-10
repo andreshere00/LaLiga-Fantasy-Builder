@@ -24,8 +24,13 @@
 .fixture-match.is-updating { background:var(--fb-subtle); box-shadow:inset 0 3px var(--fb-primary); }
 .fixture-match-date { display:flex; justify-content:space-between; align-items:center; gap:8px; margin:0 0 9px; color:var(--fb-muted); font-size:var(--fb-widget-font-meta); }
 .fixture-match-date time { white-space:nowrap; }
-.fixture-match-team { display:grid; grid-template-columns:28px minmax(0,1fr) 28px; gap:9px; align-items:center; min-height:36px; font-size:var(--fb-widget-font-body); }
-.fixture-match-team > :nth-child(2) { overflow-wrap:anywhere; }
+/* Name on its own line with the form chips under it, so narrow day cards (Mac, five per row)
+   never break a club name mid-word; wrapping only happens between words. */
+.fixture-match-team { display:grid; grid-template-columns:28px minmax(0,1fr) 28px; grid-template-areas:"crest name score" "crest form score"; gap:2px 9px; align-items:center; min-height:36px; padding-block:4px; font-size:var(--fb-widget-font-body); }
+.fixture-match-team > .fixture-match-crest { grid-area:crest; }
+.fixture-match-team > :nth-child(2) { grid-area:name; min-width:0; overflow-wrap:normal; word-break:normal; hyphens:none; }
+.fixture-match-team > .fixture-match-form { grid-area:form; }
+.fixture-match-team > .fixture-match-score { grid-area:score; }
 .fixture-match-crest { display:grid; place-items:center; width:28px; height:28px; min-width:0; overflow:hidden; }
 .fixture-match-crest > img { display:block; width:100%; height:100%; min-width:0; min-height:0; max-width:100%; max-height:100%; object-fit:contain; }
 .fixture-match-score { text-align:right; font-size:inherit; font-weight:500; font-variant-numeric:tabular-nums; }
@@ -85,7 +90,7 @@
 /* Day-grouped wrapping grid: all ten matches visible, no sideways scrolling. */
 .fixture-matches-list { display:grid; grid-template-columns:minmax(0,1fr); width:auto; min-width:0; gap:10px; padding:4px 8px 14px; }
 .fixture-day + .fixture-day { margin-top:8px; }
-.fixture-day-matches { list-style:none; display:grid; grid-template-columns:repeat(auto-fill,minmax(240px,1fr)); min-width:0; gap:10px; margin:0; padding:0; }
+.fixture-day-matches { list-style:none; display:grid; grid-template-columns:repeat(auto-fill,minmax(250px,1fr)); min-width:0; gap:10px; margin:0; padding:0; }
 .fixture-day-heading { margin:0 0 10px; padding-bottom:6px; border-bottom:2px solid var(--fb-line); font-size:var(--fb-widget-font-body); font-weight:700; text-transform:none; }
 .fixture-day-heading::first-letter { text-transform:uppercase; }
 .fixture-match, .fixture-match:first-child { flex:none; width:auto; border:1px solid var(--fb-line); padding:10px 14px 12px; }
@@ -95,7 +100,8 @@
 .fixture-match-date .fixture-match-next { margin-left:auto; padding:2px 8px; background:var(--fb-primary); color:var(--fb-on-brand); }
 .fixture-matches-panel .visually-hidden { position:absolute; width:1px; height:1px; overflow:hidden; clip-path:inset(50%); white-space:nowrap; }
 .fixture-matches-scroll > .fb-scroll-bar[data-orientation="horizontal"] { display:none; }
-@container (min-width:1100px) { .fixture-day-matches { grid-template-columns:repeat(5,minmax(0,1fr)); } .fixture-match { width:auto; } }
+/* Five per row only once each card keeps 250px, the width the longest club name needs on one line. */
+@container (min-width:1300px) { .fixture-day-matches { grid-template-columns:repeat(5,minmax(0,1fr)); } .fixture-match { width:auto; } }
 @media(max-width:600px) {
   .fixture-next-kickoff { display:block; font-size:var(--fb-widget-font-meta); line-height:1.4; padding:8px 10px; }
   .fixture-match, .fixture-match:first-child { padding:8px 12px 10px; }
@@ -110,3 +116,80 @@
 .fixture-slide--prev { animation:fixture-slide-prev var(--fb-motion-base) var(--fb-ease-out) both; }
 @keyframes fixture-slide-next { from { opacity:0; transform:translateX(16px); } to { opacity:1; transform:none; } }
 @keyframes fixture-slide-prev { from { opacity:0; transform:translateX(-16px); } to { opacity:1; transform:none; } }
+
+/* Next match: crests + clubs on the left, the countdown as a figure on the right. Light card
+   (hairline, no fill) so it reads as data, not as a warning. */
+.fixture-next-kickoff { display:block; margin:10px 0 0; padding:0; background:none; border:0; color:var(--fb-secondary); font-weight:400; }
+.fixture-next-card {
+  display:grid; grid-template-columns:minmax(0,auto) auto; align-items:center; gap:2px 20px;
+  width:fit-content; max-width:100%; box-sizing:border-box; padding:8px 12px;
+  border:1px solid var(--fb-line);
+}
+.fixture-next-label {
+  grid-column:1; color:var(--fb-muted); font:500 var(--fb-widget-font-meta)/1.4 var(--fb-font-body);
+  letter-spacing:.04em; text-transform:uppercase;
+}
+.fixture-next-label::before { content:""; display:inline-block; width:7px; height:7px; margin-right:6px; background:var(--fb-primary); vertical-align:1px; }
+.fixture-next-pairing {
+  grid-column:1; display:flex; align-items:center; flex-wrap:wrap; gap:4px 8px;
+  font-size:var(--fb-widget-font-body); font-weight:500; line-height:1.4;
+}
+.fixture-next-club { display:inline-flex; align-items:center; gap:6px; min-width:0; }
+.fixture-next-crest { display:grid; place-items:center; width:22px; height:22px; flex:0 0 22px; overflow:hidden; }
+/* As in the match cards: without min/max limits the grid's automatic minimum lets a tall crest
+   keep its natural height and the 22px box cuts it. */
+.fixture-next-crest > img { display:block; width:100%; height:100%; min-width:0; min-height:0; max-width:100%; max-height:100%; object-fit:contain; }
+.fixture-next-vs { color:var(--fb-muted); font-size:var(--fb-widget-font-meta); text-transform:uppercase; }
+.fixture-next-countdown {
+  grid-column:2; grid-row:1 / span 2; justify-self:end;
+  font:400 24px/1 Anton, "Arial Narrow", sans-serif; letter-spacing:.03em;
+  color:var(--fb-tertiary); font-variant-numeric:tabular-nums; white-space:nowrap;
+}
+@media(max-width:600px) {
+  .fixture-next-kickoff { display:block; padding:0; font-size:inherit; }
+  .fixture-next-card { width:100%; gap:2px 12px; }
+  .fixture-next-countdown { font-size:20px; }
+}
+
+/* Day headings: the house small-label style, a calm hairline instead of a 2px rule. */
+.fixture-day-heading {
+  margin:0 0 8px; padding-bottom:4px; border-bottom:1px solid var(--fb-line);
+  color:var(--fb-secondary); font:600 var(--fb-widget-font-meta)/1.5 var(--fb-font-body);
+  letter-spacing:.04em; text-transform:uppercase;
+}
+
+/* Footer: quiet timestamp on the left, weather source (or the shared forecast note) on the right. */
+.fixture-panel-footer { align-items:center; padding-block:4px 6px; }
+.fixture-footer-forecast { display:inline-flex; align-items:center; gap:6px; min-height:32px; }
+.fixture-footer-forecast .fixture-weather-icon { width:16px; height:16px; flex-basis:16px; }
+@media(max-width:600px) {
+  /* Phones: the two clubs stack like the match cards below, the countdown stays on the right. */
+  .fixture-next-pairing { flex-direction:column; align-items:flex-start; gap:2px; }
+  .fixture-next-vs { display:none; }
+}
+
+/* The next match breathes gently: the "Next match" square pulses and the "Next" tag eases between
+   coral tones, so the eye finds what is coming without a loud blink. Still under reduced motion. */
+@keyframes fb-next-beacon {
+  0%, 100% { opacity:1; transform:scale(1); }
+  50% { opacity:.35; transform:scale(.6); }
+}
+@keyframes fb-next-tag {
+  from { background-color:var(--fb-primary); }
+  to { background-color:var(--fb-coral); }
+}
+.fixture-next-label::before,
+.fixture-panel-active::before { animation:fb-next-beacon 1.8s ease-in-out infinite; }
+.fixture-match-date .fixture-match-next { animation:fb-next-tag 1.8s ease-in-out infinite alternate; }
+@media (prefers-reduced-motion: reduce) {
+  .fixture-next-label::before,
+  .fixture-panel-active::before,
+  .fixture-match-date .fixture-match-next { animation:none; }
+}
+
+/* Recent form beside each club: five letter chips, oldest to newest; colour repeats the letter. */
+.fixture-match-form { display:inline-flex; gap:2px; }
+.fixture-form-chip { display:grid; place-items:center; width:16px; height:16px; font:700 10px/1 var(--fb-font-body); color:var(--fb-on-brand); }
+.fixture-form-chip--W { background:var(--fb-success); }
+.fixture-form-chip--D { background:var(--fb-warning); }
+.fixture-form-chip--L { background:var(--fb-failure); }

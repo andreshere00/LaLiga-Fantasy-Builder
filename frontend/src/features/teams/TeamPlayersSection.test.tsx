@@ -114,16 +114,17 @@ describe("TeamPlayersSection", () => {
     expect(within(card).getByRole("img", { name: /Percentile radar for Ana/ })).toBeTruthy();
   });
 
-  it("TeamPlayersSection_mvp_shows_position_and_age_when_published", () => {
+  it("TeamPlayersSection_mvp_shows_age_once_and_position_only_in_the_chip", () => {
     renderSection();
-    const meta = document.querySelector(".team-mvp-meta")?.textContent ?? "";
-    expect(meta).toMatch(/^[^·]+ · \d{2} years old$/);
+    const card = document.querySelector(".team-mvp-card") as HTMLElement;
+    expect(card.querySelector(".team-mvp-meta")?.textContent).toMatch(/^\d{2} years old$/);
+    expect(card.querySelector(".team-pos .visually-hidden")?.textContent).toBeTruthy();
   });
 
   it("TeamPlayersSection_mvp_omits_age_without_a_birth_date", () => {
     outlookState.value = { form: { rating: "good" }, startProbability: { percent: 50 } };
     renderSection();
-    expect(document.querySelector(".team-mvp-meta")?.textContent).not.toContain("years");
+    expect(document.querySelector(".team-mvp-meta")).toBeNull();
   });
 
   it("TeamPlayersSection_mvp_lists_the_last_five_points_oldest_first", () => {

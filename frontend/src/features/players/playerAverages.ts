@@ -58,9 +58,19 @@ const AVERAGE_SPECS: readonly AverageSpec[] = [
   { code: "GC", label: "Goals conceded", fantasyKeys: ["goals_conceded"] },
 ];
 
-const OUTFIELD_HIGHLIGHTS = ["G", "A", "PC", "Reg", "A SinGol", "TaP"] as const;
-const DEFENDER_HIGHLIGHTS = ["G", "A", "BR", "DE", "FR", "CF"] as const;
-const GOALKEEPER_HIGHLIGHTS = ["DE", "PI", "BR", "-Pos", "S", "GC"] as const;
+// Highlights use metrics every catalog player records, so each tile has a position baseline.
+const OUTFIELD_HIGHLIGHTS = ["G", "A", "T", "Reg", "BR", "-Pos"] as const;
+const DEFENDER_HIGHLIGHTS = ["DE", "BR", "-Pos", "G", "A", "Reg"] as const;
+const GOALKEEPER_HIGHLIGHTS = ["S", "GC", "DE", "BR", "-Pos", "A"] as const;
+
+/** Metrics where a lower figure is the better one. */
+const LOWER_IS_BETTER = new Set(["-Pos", "-FC", "GC"]);
+/** Played matchweeks a player needs before counting towards a position baseline. */
+export const BASELINE_MIN_WEEKS = 3;
+const BASELINE_MIN_PLAYERS = 5;
+
+export type AverageBaseline = { value: number; players: number };
+export type BaselineVerdict = "better" | "worse" | "par";
 
 type FantasyWeek = {
   stats: Record<string, unknown>;
@@ -189,4 +199,44 @@ export function remainingAverages(
 ): PlayerAverage[] {
   const highlighted = new Set(highlights.map((row) => row.code));
   return rows.filter((row) => !highlighted.has(row.code));
+}
+
+function median(values: readonly number[]): number {
+  const sorted = [...values].sort((a, b) => a - b);
+  const middle = Math.floor(sorted.length / 2);
+  return sorted.length % 2 ? sorted[middle] : (sorted[middle - 1] + sorted[middle]) / 2;
+}
+
+/**
+ * Typical per-match figure for each metric among catalog players in one position: the median
+ * of players with at least `BASELINE_MIN_WEEKS` played matchweeks in LaLiga Fantasy data.
+ */
+export function positionBaselines(catalog: unknown, positionId: number | null): Map<string, AverageBaseline> {
+  const baselines = new Map<string, AverageBaseline>();
+  if (positionId == null || !Array.isArray(catalog)) return baselines;
+  const samples = new Map<string, number[]>();
+  for (const entry of catalog) {
+    if (asFiniteNumber(asRecord(entry)?.positionId) !== positionId) continue;
+    const weeks = fantasyWeeks(entry);
+    if (weeks.length < BASELINE_MIN_WEEKS) continue;
+    for (const spec of AVERAGE_SPECS) {
+      const average = fantasyAverage(weeks, spec.fantasyKeys);
+      if (average == null || average.sampleSize < BASELINE_MIN_WEEKS) continue;
+      samples.set(spec.code, [...(samples.get(spec.code) ?? []), average.value]);
+    }
+  }
+  for (const [code, values] of samples) {
+    if (values.length < BASELINE_MIN_PLAYERS) continue;
+    baselines.set(code, { value: Math.round(median(values) * 100) / 100, players: values.length });
+  }
+  return baselines;
+}
+
+/** Better, worse or level with the baseline; within 10% (or 0.05) counts as level. */
+export function baselineVerdict(row: PlayerAverage, baseline: AverageBaseline | undefined): BaselineVerdict | null {
+  if (row.value == null || baseline == null) return null;
+  const gap = row.value - baseline.value;
+  if (Math.abs(gap) <= Math.max(baseline.value * 0.1, 0.05)) return "par";
+  const higher = gap > 0;
+  return higher !== LOWER_IS_BETTER.has(row.code) ? "better" : "worse";
 }

@@ -5,7 +5,8 @@ for (const theme of ["light", "dark"]) {
   for (const width of [320, 800, 1440]) {
     test(`squad current form icons and optional failures ${theme} ${width}`, async ({ page }, info) => {
       await mockApplication(page);
-      await page.setViewportSize({ width, height: 1000 });
+      // 320 × 568 (iPhone SE) stays wider than 9:21, where the squad overlays are still shown.
+      await page.setViewportSize({ width, height: width === 320 ? 568 : 1000 });
       const animate = theme === "light" && width === 1440;
       if (animate) await page.emulateMedia({ reducedMotion: "no-preference" });
       await page.addInitScript((value) => localStorage.setItem("lfb-theme", value), theme);
@@ -58,7 +59,7 @@ for (const theme of ["light", "dark"]) {
       await expect(tile("Player 02").locator(".player-starter-probability"))
         .toHaveCSS("background-color", "rgb(255, 75, 68)");
       await expect(tile("Player 06").locator(".player-starter-probability"))
-        .toHaveCSS("background-color", "rgb(255, 196, 19)");
+        .toHaveCSS("background-color", theme === "dark" ? "rgb(255, 153, 19)" : "rgb(255, 196, 19)");
       await expect(tile("Player 05").locator(".player-starter-probability"))
         .not.toHaveAttribute("data-tone");
       await expect(page.locator(".squad-grid .player-score-badge")).toHaveCount(0);
@@ -100,10 +101,12 @@ for (const theme of ["light", "dark"]) {
       await tile("Player 02").focus();
       await page.keyboard.press("Tab");
       await expect(tile("Player 03")).toBeFocused();
-      await expect(page.getByRole("tooltip")).toContainText("Current form: Good");
-      await expect(page.getByRole("tooltip")).toContainText("Current FutbolFantasy rating");
-      await expect(page.getByRole("tooltip")).toContainText("Season total: 118 Fantasy points");
-      await expect(page.getByRole("tooltip")).toContainText("Starter probability: 85% for F9");
+      const help = page.getByRole("tooltip");
+      const row = (term: string) => help.locator(".player-tile-help-row").filter({ has: page.locator("dt", { hasText: term }) });
+      await expect(row("Season total").locator("dd")).toHaveText("118 p");
+      await expect(row("Starter").locator("dd")).toHaveText("85%Matchday 9");
+      await expect(row("Form").locator("dd")).toHaveText("Good");
+      await expect(help).toContainText("Data obtained from FutbolFantasy");
       await page.keyboard.press("Escape");
       await page.locator(".squad-grid").screenshot({ path: info.outputPath("squad-form.png") });
       await tile("Player 07").click();
@@ -116,17 +119,23 @@ for (const theme of ["light", "dark"]) {
           return animation == null ? null : Number(animation.currentTime);
         })
         : null;
-      await page.getByRole("button", { name: "Next squad page" }).click();
-      await expect(tile("Player 09")).toBeVisible();
-      if (animate) {
-        const afterPage = await page.locator(".squad-grid--ready").evaluate((element) => {
-          const animation = element.getAnimations()[0];
-          return animation == null ? null : Number(animation.currentTime);
-        });
-        expect(afterPage).toBeGreaterThanOrEqual(revealTime ?? 0);
+      // Narrow layouts show 16 players per page (4 × 4), so these 13 fit without a pager.
+      if (width < 1100) {
+        await expect(page.getByRole("button", { name: "Next squad page" })).toHaveCount(0);
+        await expect(tile("Player 09")).toBeVisible();
+      } else {
+        await page.getByRole("button", { name: "Next squad page" }).click();
+        await expect(tile("Player 09")).toBeVisible();
+        if (animate) {
+          const afterPage = await page.locator(".squad-grid--ready").evaluate((element) => {
+            const animation = element.getAnimations()[0];
+            return animation == null ? null : Number(animation.currentTime);
+          });
+          expect(afterPage).toBeGreaterThanOrEqual(revealTime ?? 0);
+        }
+        await page.getByRole("button", { name: "Previous squad page" }).click();
       }
       await expect.poll(() => requested.length).toBe(12);
-      await page.getByRole("button", { name: "Previous squad page" }).click();
       await expect(tile("Player 03")).toHaveAttribute("aria-label", /Current form: Good/);
       expect(requested.filter((id) => id === "3")).toHaveLength(1);
       expect(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth)).toBe(true);

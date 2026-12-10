@@ -2,8 +2,9 @@ import { t, useTranslation } from "../../../i18n";
 import { Help } from "../../../components/ui/Help";
 
 import { pointsLabel } from "../../../api/mappers";
-import { averageLastPerformances, formatScoreAverage } from "../fsypStats";
+import { averageLastPerformances, formatScoreAverage, fsypTone } from "../fsypStats";
 import type { MarketRow } from "../model/row";
+import "./FsypCell.css";
 
 type FsypCellProps = {
   points: MarketRow["points"];
@@ -16,9 +17,11 @@ export function FsypCell({ points, averagePoints, formRecent, labelAverage = fal
   useTranslation();
   const seasonAverage = formatScoreAverage(averagePoints);
   const formAverage = formatScoreAverage(averageLastPerformances(formRecent, 3));
+  // The bar only accents the figure; the points and average still carry the meaning.
+  const tone = fsypTone(averagePoints);
 
   return (
-    <Help className="market-fsyp" content={<>
+    <Help className={"market-fsyp" + (tone ? ` has-tone is-${tone}` : "")} content={<>
         <span className="market-fsyp-tooltip-line">
           {t("Total score: ")}{pointsLabel(points)}
         </span>

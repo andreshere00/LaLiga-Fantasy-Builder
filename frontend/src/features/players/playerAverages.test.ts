@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 
-import { highlightedAverages, playerAverages, remainingAverages } from "./playerAverages";
+import { baselineVerdict, highlightedAverages, playerAverages, positionBaselines, remainingAverages } from "./playerAverages";
 
 describe("player averages", () => {
   it("playerAverages_prefersSeasonTotalsAndAveragesOnlyPlayedFantasyWeeks", () => {
@@ -65,8 +65,48 @@ describe("player averages", () => {
     const highlighted = highlightedAverages(averages, 1);
     const remaining = remainingAverages(averages, highlighted);
 
-    expect(highlighted.map((row) => row.code)).toEqual(["DE", "PI", "BR", "-Pos", "S", "GC"]);
-    expect(remaining.some((row) => row.code === "G")).toBe(true);
+    expect(highlighted.map((row) => row.code)).toEqual(["S", "GC", "DE", "BR", "-Pos", "A"]);
+    expect(remaining.some((row) => row.code === "PI")).toBe(true);
     expect(remaining.some((row) => row.code === "S")).toBe(false);
+  });
+
+  it("positionBaselines_withRegularPlayers_returnsMedianPerMetricForThatPosition", () => {
+    // Arrange: five regular forwards scoring 0..4 goals a week, one cameo, one defender.
+    const player = (positionId: number, goals: number, weeks = 3) => ({
+      positionId,
+      lastStats: Array.from({ length: weeks }, (_, index) => ({
+        weekNumber: index + 1,
+        stats: { mins_played: [90, 2], goals: [goals, 0], poss_lost_all: [10, 0] },
+      })),
+    });
+    const catalog = [0, 1, 2, 3, 4].map((goals) => player(4, goals)).concat(player(4, 9, 1), player(2, 7));
+
+    // Act
+    const baselines = positionBaselines(catalog, 4);
+
+    // Assert
+    expect(baselines.get("G")).toEqual({ value: 2, players: 5 });
+    expect(baselines.get("-Pos")).toEqual({ value: 10, players: 5 });
+    expect(baselines.has("S")).toBe(false);
+  });
+
+  it("positionBaselines_withTooFewPlayers_returnsNoBaseline", () => {
+    const catalog = [{ positionId: 4, lastStats: [1, 2, 3].map((weekNumber) => ({ weekNumber, stats: { mins_played: [90, 2], goals: [1, 0] } })) }];
+
+    expect(positionBaselines(catalog, 4).size).toBe(0);
+    expect(positionBaselines(catalog, null).size).toBe(0);
+  });
+
+  it("baselineVerdict_comparesAgainstTypicalAndFlipsForLowerIsBetter", () => {
+    const row = (code: string, value: number | null) => ({ code, label: code, value, source: "fantasy" as const, sampleSize: 3 });
+    const typical = { value: 1, players: 20 };
+
+    expect(baselineVerdict(row("G", 1.5), typical)).toBe("better");
+    expect(baselineVerdict(row("G", 0.5), typical)).toBe("worse");
+    expect(baselineVerdict(row("G", 1.05), typical)).toBe("par");
+    expect(baselineVerdict(row("-Pos", 1.5), typical)).toBe("worse");
+    expect(baselineVerdict(row("GC", 0.5), typical)).toBe("better");
+    expect(baselineVerdict(row("G", null), typical)).toBeNull();
+    expect(baselineVerdict(row("G", 1), undefined)).toBeNull();
   });
 });

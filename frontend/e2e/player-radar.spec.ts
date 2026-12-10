@@ -113,18 +113,20 @@ for (const { theme, width } of [{ theme: "light", width: 375 }, { theme: "dark",
     await page.goto("/players/1");
     await expect(page.locator(".player-profile-header")).toBeVisible();
     const navigation = page.getByRole("navigation", { name: "Player sections" });
-    const overview = navigation.getByRole("link", { name: "Overview", exact: true });
-    await expect(navigation.getByRole("link", { name: "Performance", exact: true })).toHaveCount(0);
-    await overview.focus();
+    const menu = navigation.getByRole("button", { name: /^Player sections/ });
+    await menu.focus();
+    await page.keyboard.press("Enter");
+    await expect(page.getByRole("menuitem", { name: "Performance", exact: true })).toHaveCount(0);
+    await page.getByRole("menuitem", { name: "Overview", exact: true }).focus();
     await page.keyboard.press("Enter");
     await expect(page.getByRole("heading", { level: 1, name: "Player 01", exact: true })).toBeFocused();
     await expect(page.locator(".player-profile-header .player-radar-section")).toHaveCount(0);
     const radar = page.getByRole("region", { name: "Performance profile", exact: true });
     await expect(radar).toHaveCount(1);
-    const profileLink = navigation.getByRole("link", { name: "Performance profile", exact: true });
-    await profileLink.click();
+    await menu.click();
+    await page.getByRole("menuitem", { name: "Performance profile", exact: true }).click();
     await expect(page.locator("#player-radar-title")).toBeFocused();
-    await expect(profileLink).toHaveAttribute("aria-current", "location");
+    await expect(menu).toHaveAccessibleName("Player sections: Performance profile");
     await expect(page.getByRole("table", { name: "Percentiles for Pau Cubarsí", exact: true })).toBeVisible();
     await expect(page.getByRole("link", { name: "Preview the six supplied examples" })).toHaveCount(0);
     await page.getByText("Source and methodology", { exact: true }).click();
@@ -194,7 +196,8 @@ test("coaches have no footballer radar or section link", async ({ page }) => {
   await expect(page.locator(".player-profile-header")).toBeVisible();
   await expect(page.getByRole("heading", { name: "Form — fixture stats" })).toBeVisible();
   await expect(page.getByRole("heading", { name: "Performance profile", exact: true })).toHaveCount(0);
-  await expect(page.getByRole("navigation", { name: "Player sections" }).getByRole("link", { name: "Performance", exact: true })).toHaveCount(0);
+  await page.getByRole("navigation", { name: "Player sections" }).getByRole("button", { name: /^Player sections/ }).click();
+  await expect(page.getByRole("menuitem", { name: /^Performance/ })).toHaveCount(0);
 });
 
 for (const theme of ["light", "dark"]) {

@@ -15,28 +15,33 @@ export type SquadPlayerStats = {
   outlook: { rating: string | null; starterProbability: number | null; matchweek: number | null } | null;
 };
 
+/** One player's cached profile query; every caller shares the same key and fetch. */
+export function playerProfileQuery(id: string, accessToken: string | null, userId: string | undefined) {
+  return {
+    queryKey: ["players", "profile", userId, id],
+    enabled: accessToken != null && id.length > 0,
+    staleTime: CALENDAR_STALE_MS,
+    retry: false,
+    queryFn: ({ signal }: { signal: AbortSignal }) =>
+      getJson(paths.playerStatsProfile(id), accessToken ?? "", {
+        signal: AbortSignal.any([signal, AbortSignal.timeout(20_000)]),
+      }) as Promise<PlayerProfileDto>,
+  };
+}
+
 /** Loads profile form and starter likelihood for the given master ids. */
 export function usePlayerOutlooks(ids: readonly string[]) {
   const { accessToken, user } = useAuth();
   const unique = [...new Set(ids.filter((id) => id.length > 0))];
   const queries = useQueries({
-    queries: unique.map((id) => ({
-      queryKey: ["players", "profile", user?.userId, id],
-      enabled: accessToken != null,
-      staleTime: CALENDAR_STALE_MS,
-      retry: false,
-      queryFn: ({ signal }: { signal: AbortSignal }) =>
-        getJson(paths.playerStatsProfile(id), accessToken ?? "", {
-          signal: AbortSignal.any([signal, AbortSignal.timeout(20_000)]),
-        }),
-    })),
+    queries: unique.map((id) => playerProfileQuery(id, accessToken, user?.userId)),
   });
   useReauthOnError(queries.map((query) => query.error));
   // Keep the same Map until a requested id or a profile changes, so memos built on it hold.
   const idKey = unique.join("|");
   const dataKey = queries.map((query) => query.dataUpdatedAt).join(",");
   const profiles = useMemo(() => new Map(unique.map((id, index) => [
-    id, queries[index]?.data as PlayerProfileDto | undefined,
+    id, queries[index]?.data,
   ])),
   // eslint-disable-next-line react-hooks/exhaustive-deps -- idKey and dataKey stand for both
   [idKey, dataKey]);

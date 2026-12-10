@@ -1,7 +1,7 @@
 import { t, useTranslation } from "../../i18n";
 import { BadgeImage } from "../../components/BadgeImage";
 import { clubMediaFromBadge, teamsClubId } from "../../api/clubMedia";
-import { useState } from "react";
+import { useState, type ReactNode } from "react";
 import { Link } from "react-router-dom";
 import { clubTeamPath } from "../teams/teamRoutes";
 import { Help } from "../../components/ui/Help";
@@ -273,29 +273,58 @@ export function PlayerTile({
   const fixtureHelp = unplayedFixture
     ? t("Fixture {{0}} has not been played yet.", { 0: fixtureWeek == null ? "" : scoreWeekLabel(fixtureWeek) })
     : null;
-  const helpLines = [
-    marketText, highlightText, positionNeededText, fixtureHelp, totalLabel, starterLabel,
-  ].filter((line): line is string => Boolean(line));
-  const help = helpLines.length === 0 && scoreLineTexts.length === 0 && !formLabel ? null : (
-    <>
-      {helpLines.map((line) => (
-        <span key={line}>
-          {line}
-          <br />
-        </span>
-      ))}
+  const statusLines = [marketText, highlightText, positionNeededText]
+    .filter((line): line is string => Boolean(line));
+  const unavailable = t("Unavailable");
+  const statRows: { key: string; term: string; value: ReactNode }[] = [];
+  if (squadStats) {
+    statRows.push({
+      key: "total",
+      term: t("Season total"),
+      value: squadStats.totalPoints == null ? unavailable : `${squadStats.totalPoints} ${t("p")}`,
+    });
+  }
+  if (form) {
+    statRows.push({
+      key: "starter",
+      term: t("Starter"),
+      value: <>
+        {form.starterProbability == null ? unavailable : `${form.starterProbability}%`}
+        {form.matchweek == null ? null : (
+          <span className="player-tile-help-note">{t("Matchday {{0}}", { 0: form.matchweek })}</span>
+        )}
+      </>,
+    });
+    statRows.push({ key: "form", term: t("Form"), value: t(formRating?.label ?? "Unavailable") });
+  }
+  const help = statusLines.length === 0 && !fixtureHelp && statRows.length === 0
+    && scoreLineTexts.length === 0 ? null : (
+    <div className="player-tile-help">
+      {statusLines.length > 0 ? (
+        <span className="player-tile-help-status">{statusLines.join(" · ")}</span>
+      ) : null}
+      {fixtureHelp ? <span className="player-tile-help-line">{fixtureHelp}</span> : null}
+      {statRows.length > 0 ? (
+        <dl className="player-tile-help-stats">
+          {statRows.map((row) => (
+            <div key={row.key} className="player-tile-help-row">
+              <dt>{row.term}</dt>
+              <dd>{row.value}</dd>
+            </div>
+          ))}
+        </dl>
+      ) : null}
       {scoreLineTexts.length > 0 ? (
         <FixtureScoreBreakdown lines={empty ? [] : fixtureScoreLines ?? []} />
       ) : null}
       {formLabel ? (
-        <>
-          {formLabel}.
-          <br />
+        <span className="player-tile-help-source">
           {t("Data obtained from ")}
           <a href="https://www.futbolfantasy.com/" target="_blank" rel="noreferrer">
-            {t("FutbolFantasy")}</a></>
+            {t("FutbolFantasy")}</a>
+        </span>
       ) : null}
-    </>
+    </div>
   );
   const statusText = [marketText, highlightText, positionNeededText].filter(Boolean).map(fragment => fragment).join(", ");
   const visibleLabel = statusText

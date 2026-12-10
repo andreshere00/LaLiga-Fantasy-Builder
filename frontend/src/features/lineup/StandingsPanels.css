@@ -137,3 +137,50 @@
   .standings-table :is(th, td):nth-child(2) { width:136px; }
   .standings-table.fb-table { min-width:736px; }
 }
+
+/* Graphical header: season chip beside the title, quiet updated time beside refresh, and the
+   W/D/L legend moved into the "Last 5" column header tooltip. */
+.standings-title { display:flex; align-items:center; flex-wrap:wrap; gap:6px 10px; min-width:0; }
+.standings-season { display:inline-flex; }
+.standings-season .fb-badge { background:var(--fb-subtle); padding:3px 8px; font-variant-numeric:tabular-nums; }
+.standings-actions { display:flex; align-items:center; gap:4px; flex-shrink:0; }
+.standings-heading { align-items:center; }
+.standings-head-help { cursor:help; text-decoration:underline dotted; text-underline-offset:3px; }
+.standings-head-help:focus-visible { outline:2px solid var(--fb-focus); outline-offset:2px; }
+.standings-form-legend { display:inline-flex; align-items:center; gap:4px; cursor:help; }
+.standings-form-legend:focus-visible { outline:2px solid var(--fb-focus); outline-offset:2px; }
+.standings-form-arrow { color:var(--fb-muted); }
+/* Inside the tooltip (`.fb-tooltip span` is display:block), so these need the extra class. */
+.fb-tooltip .standings-legend { display:flex; flex-direction:column; gap:6px; margin:0; color:var(--fb-secondary); white-space:nowrap; }
+.fb-tooltip .standings-legend-item { display:flex; align-items:center; gap:8px; }
+.fb-tooltip .standings-legend-item .fb-badge { display:inline-flex; flex:0 0 22px; min-width:22px; justify-content:center; }
+.fb-tooltip .standings-legend-item > [aria-hidden="true"] { display:inline-flex; flex:0 0 22px; justify-content:center; }
+.lineup-page > .standings-panel > .fb-card-header { padding-bottom:8px; }
+
+/* Stacked layout: the ranking card hugs its rows (a two-manager league left ~250px of blank card
+   on phones) and only scrolls once it reaches the former fixed height. */
+@media (max-width: 1099px), (max-aspect-ratio: 4/3) {
+  .lineup-page .column-players > .fb-card .fb-card-content { height:auto; }
+  .lineup-page .column-players .fb-scroll-viewport { height:auto; max-height:clamp(240px, 45vh, 420px); }
+}
+
+/* The refresh arrow spins once, fast, on hover or keyboard focus, and keeps turning while the
+   table reloads. */
+.standings-actions .fb-button svg { transform-origin:50% 50%; }
+.standings-actions .fb-button:is(:hover, :focus-visible):not([aria-disabled="true"]) svg {
+  animation:fb-refresh-spin 450ms var(--fb-ease-out) 1;
+}
+.standings-actions .fb-button[aria-busy="true"] svg { animation:fb-refresh-spin 800ms linear infinite; }
+@media (prefers-reduced-motion: reduce) {
+  .standings-actions .fb-button svg { animation:none !important; }
+}
+
+/* Standings opened from another page (Teams): the dialog is the frame, so the card drops its own. */
+.standings-panel--embedded { border: 0; padding: 0; background: transparent; }
+.standings-panel--embedded > :is(.fb-card-header, .fb-card-content) { padding-inline: 0; }
+.standings-panel--embedded > .fb-card-header { padding-top: 0; }
+/* The club the page is about: a coral bar on the position cell plus a faint tint across the row. */
+.standings-table tr.standing-row--current > :is(th, td) {
+  background: color-mix(in srgb, var(--fb-primary) 10%, var(--fb-surface));
+}
+.standings-table tr.standing-row--current > :first-child { border-left: 3px solid var(--fb-primary); font-weight: 700; }

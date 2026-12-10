@@ -22,6 +22,92 @@ entry, not a claim that every optional provider or deployment gate is complete.
 - Saving a lineup sends the captain only when the league offers the captain module, so a
   captain read back from Fantasy no longer blocks every save in leagues without it.
 
+## [0.7.14] - 2026-12-10
+
+### API
+
+- `GET /players/{id}/stats/profile` and the detail aggregate return `source_url`, the player's FutbolFantasy page.
+
+### Frontend
+
+- Dark mode gets the same soft page background as light: a lighter top, a grey glow and a faint coral wash.
+- The next match card shows tall club crests whole instead of cutting them.
+- The header centres the app name on portrait screens, and on wider screens centres the section tabs with the logo in the left corner.
+- When the session expires, Market and Players outlook icons ask you to sign in again instead of disappearing.
+- After choosing a section from the ☰ menu, the menu names the section on screen again once you scroll away, however you scroll.
+- A player whose injury is marked over no longer shows an Injured alert because an old history entry is still open.
+- The favorite button's tooltip lists what saving does as bullet points.
+- Header icons move: the language globe turns on hover, the theme button swaps a sun and a moon, and the log-out door fades away on hover.
+- Market and Players cards show a 66 × 88px photo whose top meets the name line and bottom the outlook icons.
+- On screens narrower than 9:21, squad cards hide the market mark, starter probability and form icon; the tooltip still lists them.
+- Fixture cards keep club names on one line on Mac screens: the W/D/L chips sit under the name and cards stay at least 250px wide.
+- The player page's FutbolFantasy source badge links to that player's FutbolFantasy page in a new tab.
+- The player form history offers Last 5, 10, 19 (half season) and 38 (whole season) instead of 5/10/20/40/60.
+- A selected fixture's points read "pts" instead of "Fantasy pts".
+- The previous and upcoming match headings line up with the other subtitles; their invisible white football icon is gone.
+- Market and Players cards summarise form, starter likelihood, hierarchy and injury risk as one row of icons, with the words in a tooltip.
+- The options button's dials slide along their tracks on hover and while the panel is open.
+- The ☰ section menu button morphs into a ✕ while its menu is open.
+- Abbreviated LALIGA standings headers (#, Pts, W, D, L, GF, GA, GD) explain themselves on hover, focus or tap.
+- Formation, language and header select lists mark the chosen option with an arrow instead of a tick.
+- **Filter squad** leads with a funnel icon, filled while filters are active.
+- The next-match countdown ticks down to the second, such as `1d 09h 32m 05s`.
+- Each club in the Lineup fixture panel shows its last five LALIGA results as W/D/L chips.
+- The Teams masthead rank opens the LALIGA standings in a dialog, with the club's row marked.
+- **Build lineup** uses a sparkle icon to signal AI generation.
+- On phones the **Favorites and scouting** sheet spans the full screen width.
+- The alerts bell swings briefly on hover; it holds still under reduced motion.
+- The header logo is 44px, the height of the ☰ menu button; up to 1000px the app name sits centred beside it when there is room.
+- The Teams news feed sits in a white bordered panel, like the injury cards.
+- Teams news and injury links keep a gap between their text and the ↗ arrow.
+- The Teams **Next match** label blinks softly; it holds still under reduced motion.
+- Players cards end in a tinted footer band (owner, bids, Options) behind a hairline.
+- The form arrows centre their glyph, and the value change is centred on the market value.
+- The Teams masthead crest drops its grey tile and sits on the page background.
+- Player names lead Market and Players rows and cards: 16px, bold, in the strongest ink.
+- Hovering a player's portrait on Market and Players shows a **Details** strip along its foot,
+  so it is clear the photo opens the player's details.
+- On Market and Players cards the save bookmark no longer reaches over the portrait; its icon
+  stays lined up with the position badge below.
+- The Market and Players titles sit on the page background itself; the page colour fades in
+  behind them only once the list scrolls under the pinned title.
+- Hovering a squad player shows a tidy card: status, then season total, starter chance and form as
+  label and value rows, with the data source in small type.
+- The standings refresh arrow and the pitch's previous-lineups clock spin once, fast, on hover.
+- Market options, Offers and the balance share one tidy row up to tablet width, with the balance
+  captioned at the right edge; narrow phones put the balance on its own line above two equal
+  buttons.
+- The next match's coral square and **Next** tag pulse softly in the fixture panel (still under
+  reduced motion).
+- The Lineup builder carries an **Assistant** caption like the other toolbar controls and stands out
+  with a coral outline and tint, while Save stays the one filled action.
+- On iPad and other stacked layouts the Lineup pitch is now as wide as the squad panel below
+  it, so pitch and squad tiles match.
+- A faint coral wash now drifts slowly behind every page, in light and dark; it stays still when
+  the system asks for reduced motion.
+- Lineup, Teams and player details list their sections in one ☰ menu at the header's left corner
+  instead of a sticky tab bar, which frees a row on every screen. The menu fades in, marks the
+  section being read, and phones keep the header on one row.
+- Hover, press and focus colour changes now ease in across the app instead of switching instantly.
+- Lineup: the controls bar labels share one size, the squad panel on phones and tablets shows 16
+  pitch-sized cards a page (was 9 larger ones), the fixtures heading shows the next match as a
+  crest card with a short countdown, a forecast note shared by every match is said once, and
+  update times use one quiet clock stamp.
+- Teams: widget descriptions open from an (i) beside each heading instead of a visible line, the
+  alternatives drop their four position colours for one neutral style, squad table rows show the
+  player photo and alternate shading, and injury cards read as a short summary without dashes for
+  missing facts. A long "Compare all players" link no longer makes the page scroll sideways.
+- Player details: each headline average shows whether it is better, in line with or worse than the
+  typical player in that position (median of LaLiga Fantasy matchweeks), the market value change
+  has a trend icon and colour scale, injured or doubtful players get one alert under the header,
+  the Favorite button explains what saving does, form values carry their units, results read
+  Victory/Draw/Defeat and the radar reads "Better than 99 %" instead of "P99.4".
+- Market and Players: rows are about 80px on desktop (were 130–177px) and phone cards about 250px
+  (were 500–660px), with no captions; column headings are the filter buttons, and phones get one
+  funnel beside the search. FSYP has a colour bar, value changes have trend icons, a current bid
+  shows its amount inside **Bid placed**, the portrait opens the player's details, and the
+  Market toolbar no longer overlaps the balance on tablets.
+
 ## [0.7.13] - 2026-12-09
 
 ### Automatic market rules

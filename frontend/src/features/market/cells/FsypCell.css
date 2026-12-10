@@ -1,0 +1,9 @@
+/* FSYP accent: a 3px bar beside the figure, coloured by the season average per match
+   (fsypTone: >=7 strong, 5-7 good, 3-5 neutral, <3 weak). Text keeps its own colour, so contrast
+   does not depend on the band. Shared by the Market and Players lists. */
+.market-fsyp.has-tone { box-sizing:border-box; padding-left:8px; border-left:3px solid var(--fsyp-tone); }
+.market-fsyp.is-strong { --fsyp-tone:var(--fb-success); }
+.market-fsyp.is-good { --fsyp-tone:color-mix(in srgb, var(--fb-success) 45%, var(--fb-surface)); }
+.market-fsyp.is-neutral { --fsyp-tone:var(--fb-line); }
+.market-fsyp.is-weak { --fsyp-tone:var(--fb-primary); }
+.market-fsyp.has-tone .market-fsyp-primary { color:var(--fb-tertiary); }

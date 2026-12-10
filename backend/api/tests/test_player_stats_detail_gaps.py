@@ -17,6 +17,7 @@ from fantasy_api.services.player_stats import (
     _expected_return_date,
     _fill_fixture_teams,
     _fixture_opponent,
+    _futbolfantasy_player_url,
 )
 from fantasy_api.services.wire_map import parse_wire_document
 from test_container import test_settings as api_test_settings
@@ -109,6 +110,12 @@ def test_profile_disponible_jornada_sets_expected_return() -> None:
     wire = parse_wire_document(json.loads(LIVE.read_text(encoding="utf-8")))
     expected = _expected_return_date(wire, "Disponible para la jornada 8")
     assert expected == date(2026, 10, 10)
+
+
+def test_futbolfantasy_player_url_scraped_meta_returns_player_page() -> None:
+    wire = parse_wire_document(json.loads(LIVE.read_text(encoding="utf-8")))
+    url = _futbolfantasy_player_url(wire.meta)
+    assert url == "https://www.futbolfantasy.com/jugadores/raphinha/laliga-26-27"
 
 
 def test_merge_fixture_stats_unset_dazn_stays_null() -> None:
@@ -249,3 +256,22 @@ async def test_club_directory_checks_ttl_cache_on_every_lookup() -> None:
     assert await service._club_directory() is directory
     assert await service._club_directory() is directory
     assert cache.get_or_fetch.await_count == 2
+
+
+# ---- Error paths ---- #
+
+
+@pytest.mark.parametrize(
+    "meta",
+    [
+        None,
+        {},
+        {"url": 7},
+        {"url": "http://www.futbolfantasy.com/jugadores/raphinha"},
+        {"url": "https://evil.example/jugadores/raphinha"},
+        {"url": "https://www.futbolfantasy.com/laliga/noticias/1"},
+        {"url": "https://www.futbolfantasy.com/jugadores/raphinha?next=https://evil.example"},
+    ],
+)
+def test_futbolfantasy_player_url_unexpected_meta_returns_none(meta: object) -> None:
+    assert _futbolfantasy_player_url(meta) is None  # type: ignore[arg-type]

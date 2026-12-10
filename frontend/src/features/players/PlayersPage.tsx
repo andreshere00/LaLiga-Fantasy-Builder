@@ -6,7 +6,6 @@ import { t, useTranslation } from "../../i18n";
 import { ManagerIdentity } from "../shell/ManagerIdentity";
 import { Menu } from "@base-ui/react/menu";
 import { formatEuro } from "../../api/format";
-import { bidCountLabel } from "../market/model/row";
 import { leagueId } from "../../api/mappers";
 import { Help } from "../../components/ui/Help";
 import shieldRedIcon from "../../assets/button_shield_red.svg";
@@ -24,6 +23,7 @@ import { SquadPlayerActions } from "../lineup/SquadPlayerActions";
 import { useSquadSales } from "../lineup/useSquadSales";
 import { useLeague } from "../lineup/LeagueProvider";
 import { AvailabilityCell } from "../market/cells/AvailabilityCell";
+import { BidCount } from "../market/cells/SellerCell";
 import { FormCell } from "../market/cells/FormCell";
 import { FsypCell } from "../market/cells/FsypCell";
 import { PositionCell } from "../market/cells/PositionCell";
@@ -48,7 +48,9 @@ import { useMarketBoard } from "../market/useMarketBoard";
 import type { SquadCard } from "../../api/mappers";
 import { MarketPlayerSearch } from "../market/MarketPlayerSearch";
 import availableIcon from "../../assets/button_available.svg";
+import { PlayerOutlookStrip } from "./PlayerOutlookStrip";
 import { PlayerBookmarkButton } from "./PlayerBookmarkButton";
+import { PlayerPortraitLink } from "./PlayerDetailsLink";
 import { PlayersScreenLoading } from "./PlayerScreenLoading";
 import {
   activePlayersFilterCount,
@@ -59,7 +61,7 @@ import {
   PLAYERS_PAGE_SIZE,
 } from "./playersFilters";
 import { playersColumnHeadings } from "./playersColumnHeadings";
-import { PlayersListHead } from "./PlayersListHead";
+import { PlayersAllFilters, PlayersListHead } from "./PlayersListHead";
 import { MarketOffers } from "../market/offers/MarketOffers";
 import { MarketOffersProvider } from "../market/offers/MarketOffersContext";
 
@@ -79,6 +81,7 @@ import { usePlayersBoard } from "./usePlayersBoard";
 import "../../components/ui/RichList.css";
 import "./PlayersPage.css";
 import "../../components/ui/ComparisonList.css";
+
 
 function PlayersListRow({
   row,
@@ -108,12 +111,6 @@ function PlayersListRow({
   const listingForActions = marketRow ? { ...marketRow, ...clause, isShielded: clause.isShielded === true } : null;
   const protection = protectionDescription(clause, actionContext.now);
   const nameClass = "market-name" + (protection ? " is-protected" : "");
-  const moneyDetails = <>
-    {marketRow?.myBid ? <span className="market-bid-value">
-      {t("Your bid: ")}{formatEuro(marketRow.myBid.money)}
-    </span> : null}
-    <ReleaseClauseDetail row={clause} now={actionContext.now} />
-  </>;
   const formRow = {
     id: row.playerId,
     formRecent: row.formRecent,
@@ -152,6 +149,7 @@ function PlayersListRow({
       role="row"
     >
       <div className="market-card" role="cell">
+        {row.positionId === 5 ? null : <PlayerPortraitLink playerId={row.playerId} returnTo="/players" />}
         <PlayerTile
           name={row.name}
           captain={false}
@@ -166,6 +164,7 @@ function PlayersListRow({
       <span className="market-name-wrap" role="rowheader" data-column="player" data-label={t("Player")}>
         <span className="player-identity-layout">
           <PlayerBookmarkButton
+            variant="quiet"
             disabled={favoritePending}
             pressed={favorite}
             playerName={row.name}
@@ -180,6 +179,7 @@ function PlayersListRow({
             </Help> : null}
           </span>
         </span>
+        {row.positionId !== 5 ? <PlayerOutlookStrip playerId={row.playerId} /> : null}
       </span>
       <span className="market-cell players-team-cell" role="cell" data-column="team" data-label={t("Team")}>{row.teamName ? <ClubLink badgeUrl={row.teamBadgeUrl} name={row.teamName}>{row.teamName}</ClubLink> : "—"}</span>
       <span className="market-cell" role="cell" data-column="position" data-label={t("Position")}>
@@ -203,7 +203,12 @@ function PlayersListRow({
           variationPercent={valueVariationPercent(valueHistory)}
           valueHistory={valueHistory}
         />
-        <span className="players-value-details">{moneyDetails}</span>
+        <span className="players-value-details">
+          {marketRow?.myBid ? <span className="market-bid-value">
+            {t("Your bid: ")}{formatEuro(marketRow.myBid.money)}
+          </span> : null}
+          <ReleaseClauseDetail row={clause} now={actionContext.now} />
+        </span>
       </span>
       <span className="market-cell market-cell-availability" role="cell" data-column="availability" data-label={t("Availability")}>
         <AvailabilityCell availability={row.availability} />
@@ -234,8 +239,7 @@ function PlayersListRow({
             detailsOptions
           )}
         </span>
-        {marketRow ? <span className="market-bid-count">{t("Bids: ")}{bidCountLabel(marketRow.numberOfBids)}</span> : null}
-        <span className="players-mobile-value-details">{moneyDetails}</span>
+        {marketRow ? <BidCount count={marketRow.numberOfBids} /> : null}
       </span>
     </RichRow>
   );
@@ -251,6 +255,7 @@ function PlayersList() {
 function PlayersListContent() {
   useTranslation();
   const board = usePlayersBoard();
+  const names = board.rows.map((row) => row.name);
   const marketBoard = useMarketBoard();
   const actions = useMarketActions();
   const sales = useSquadSales();
@@ -379,12 +384,13 @@ function PlayersListContent() {
           label={t("Search players")}
           placeholder={t("Name, team or owner")}
           inputId="players-search"
-          suggestions={board.rows.map((row) => row.name)}
+          suggestions={names}
+          filters={<PlayersAllFilters headings={columnHeadings} filters={urlState.filters} owners={owners}
+            teams={teams} names={names} onFiltersChange={setFilters} />}
         />
       </div>
       <div className="market-results-summary">
         <p role="status">{t("{{0}} of {{1}} players", { 0: visibleRows.length, 1: filtered.length })}{leaderboard ? t(" · Top by points") : ""}{filterCount > 0 ? t(" · Filters active") : ""}</p>
-        <span>{t("Form: oldest → latest")}</span>
       </div>
       {board.isDegraded ? (
         <p className="market-notice status-copy" role="status">
@@ -406,8 +412,8 @@ function PlayersListContent() {
               filters={urlState.filters}
               owners={owners}
               teams={teams}
-              names={board.rows.map((row) => row.name)}
-              onFiltersChange={(patch) => setFilters(patch)}
+              names={names}
+              onFiltersChange={setFilters}
             />
             {visibleRows.map((row) => (
               <PlayersListRow

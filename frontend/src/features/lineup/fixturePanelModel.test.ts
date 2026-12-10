@@ -2,7 +2,7 @@
 import { describe, expect, it } from "vitest";
 import type { CurrentWeekDto, FixturesDto, WeekWeatherDto } from "../../api/schemas";
 import {
-  kickoffTimestamp, nextKickoff, normalizeRound, retainWeatherForecasts,
+  compactCountdown, kickoffTimestamp, nextKickoff, normalizeRound, retainWeatherForecasts,
   selectFixtureRound, validWeek, weatherMatchesFixture,
 } from "./fixturePanelModel";
 
@@ -92,6 +92,14 @@ describe("fixture panel round selection", () => {
     expect(next?.pairing).toBe(`${matches[3]?.home.name} vs ${matches[3]?.away.name}`);
     expect(next?.remaining).toBe("1 day 2 hours 1 minute");
     expect(next?.matchKeys).toEqual([matches[3]?.key]);
+  });
+
+  it("compactCountdown_formats_down_to_seconds_and_omits_leading_zero_units", () => {
+    expect(compactCountdown(now + (((46 * 60) + 36) * 60 + 5) * 1_000, now)).toBe("1d 22h 36m 05s");
+    expect(compactCountdown(now + 25 * 3_600_000, now)).toBe("1d 01h 00m 00s");
+    expect(compactCountdown(now + 45 * 60_000 + 9_000, now)).toBe("45m 09s");
+    expect(compactCountdown(now + 30_000, now)).toBe("30s");
+    expect(compactCountdown(now - 5_000, now)).toBe("0s");
   });
 
   it("nextKickoff_ignores_finished_rounds_and_missing_kickoffs", () => {

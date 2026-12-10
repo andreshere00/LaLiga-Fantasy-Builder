@@ -34,7 +34,6 @@ for (const language of ["es", "en"]) for (const theme of ["light", "dark"]) for 
     }, { language, theme });
     await page.goto("/players");
     await expect(page.getByText(language === "es" ? /Mejores por puntos/ : /Top by points/)).toBeVisible();
-    await expect(page.getByText(language === "es" ? "Forma: de antes → ahora" : "Form: oldest → latest", { exact: true })).toBeVisible();
     await page.goto("/market");
     const row = page.locator(".market-data-row").filter({ has: page.getByRole("link", { name: "Player 16", exact: true }) });
     const value = row.locator(".market-value-line");
@@ -205,7 +204,7 @@ for (const { theme, width } of [{ theme: "light", width: 375 }, { theme: "dark",
     const plot = page.locator(".player-radar");
     await expect(plot.getByRole("heading", { name: "Defensa central", exact: true })).toBeVisible();
     await expect(plot.getByText("Pases completados por 90 minutos", { exact: true })).toBeVisible();
-    await expect(plot.locator(".recharts-polar-angle-axis")).toContainText(/Pases\s*compl\./);
+    await expect(plot.locator(".recharts-polar-angle-axis")).toContainText(/Pases\s*completados/);
     await plot.getByText("Fuente y metodología", { exact: true }).click();
     await expect(plot.getByText("Importación del usuario", { exact: true })).toBeVisible();
     await expect(plot.locator("dd").filter({ hasText: "Etiqueta original de la fuente: Custom population" })).toBeVisible();

@@ -49,6 +49,7 @@ describe("FixtureMatchesPanel", () => {
     expect(screen.getByText("Rain 0% · Wind 0 km/h")).toBeTruthy();
     expect(screen.getByText("Up next")).toBeTruthy();
     expect(screen.getByText("Next kickoff in 4 days 4 hours")).toBeTruthy();
+    expect(document.querySelector(".fixture-next-countdown")?.textContent).toBe("4d 04h 00m 00s");
     expect(screen.queryByText(/^Starts in /)).toBeNull();
     expect(screen.getByText(/Europe\/Madrid/)).toBeTruthy();
     expect(requests.some((path) => path.includes("/stats"))).toBe(false);
@@ -125,7 +126,9 @@ describe("FixtureMatchesPanel", () => {
 
   it("shows matches when optional weather fails", async () => {
     weatherFailed = true; mount();
-    expect(await screen.findAllByText("Forecast unavailable")).toHaveLength(10);
+    // The shared placeholder is said once in the panel footer, not on each of the ten cards.
+    expect(await screen.findAllByText("Forecast unavailable")).toHaveLength(1);
+    expect(document.querySelectorAll(".fixture-match-weather.is-placeholder")).toHaveLength(0);
     expect(screen.getAllByLabelText("Home goals: no result")).toHaveLength(10);
     expect(screen.queryByRole("alert")).toBeNull();
   });

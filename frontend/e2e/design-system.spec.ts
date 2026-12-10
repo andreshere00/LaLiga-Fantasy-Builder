@@ -220,3 +220,52 @@ test("date range errors explain the correction and remain associated with the in
   await expect(to).not.toHaveAttribute("aria-invalid");
   await expect(page.getByRole("button", { name: "Apply range", exact: true })).toBeEnabled();
 });
+
+test.describe("ambient background", () => {
+  const drift = () => getComputedStyle(document.body, "::before").animationName;
+
+  test("drifts behind the page when motion is allowed", async ({ page }) => {
+    await page.emulateMedia({ reducedMotion: "no-preference" });
+    await mockApplication(page);
+    await page.goto("/market");
+    await expect(page.getByRole("heading", { name: "Market", exact: true })).toBeVisible();
+    expect(await page.evaluate(drift)).toBe("fb-ambient-drift");
+    expect(await page.evaluate(() => getComputedStyle(document.body, "::before").pointerEvents)).toBe("none");
+  });
+
+  test("stays still under reduced motion", async ({ page }) => {
+    await page.emulateMedia({ reducedMotion: "reduce" });
+    await mockApplication(page);
+    await page.goto("/market");
+    await expect(page.getByRole("heading", { name: "Market", exact: true })).toBeVisible();
+    expect(await page.evaluate(drift)).toBe("none");
+  });
+});
+
+test.describe("refresh arrows", () => {
+  const spinOf = (selector: string) =>
+    getComputedStyle(document.querySelector(selector)!).animationName;
+  const targets = [
+    { trigger: () => "Refresh LALIGA standings", glyph: ".standings-actions .fb-button svg" },
+    { trigger: () => "Load previous lineups", glyph: ".pitch-lineup-load-trigger .pitch-original-lineup-icons" },
+  ];
+
+  for (const motion of ["no-preference", "reduce"] as const) {
+    test(`spin on hover ${motion === "reduce" ? "stays still under reduced motion" : "turns once"}`, async ({ page }) => {
+      await page.emulateMedia({ reducedMotion: motion });
+      await mockApplication(page);
+      await page.goto("/");
+      for (const { trigger, glyph } of targets) {
+        const button = page.getByLabel(trigger(), { exact: true });
+        await button.scrollIntoViewIfNeeded();
+        await button.hover();
+        expect(await page.evaluate(spinOf, glyph)).toBe(motion === "reduce" ? "none" : "fb-refresh-spin");
+        // A transform needs a box: an inline <span> would ignore it (an <svg> is replaced, so it turns).
+        if (!glyph.endsWith("svg")) {
+          const display = await page.evaluate((s) => getComputedStyle(document.querySelector(s)!).display, glyph);
+          expect(display).not.toBe("inline");
+        }
+      }
+    });
+  }
+});

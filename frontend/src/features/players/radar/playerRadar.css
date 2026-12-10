@@ -27,7 +27,7 @@
 .player-radar-table th, .player-radar-table td { text-align: left; padding: .75rem .5rem; border-bottom: 1px solid var(--fb-line); }
 .player-radar-table thead th { background: var(--fb-subtle); font-weight: 600; font-size: .7rem; text-transform: uppercase; letter-spacing: .05em; color: var(--fb-muted); }
 .player-radar-table tbody tr:hover { background: color-mix(in srgb, var(--fb-subtle) 55%, var(--fb-surface)); }
-.player-radar-table thead th:not(:first-child) { text-align: right; }
+.player-radar-table thead th:not(:first-child) { text-align: right; white-space: nowrap; }
 .player-radar-table td { text-align: right; font-variant-numeric: tabular-nums; white-space: nowrap; }
 .player-radar-value { font-weight: 600; font-size: 1rem; color: var(--fb-tertiary); }
 .player-radar-meter { display: block; width: 4rem; max-width: 100%; height: 3px; margin: .35rem 0 0 auto; background: var(--fb-line); }

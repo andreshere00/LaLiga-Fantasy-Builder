@@ -1,7 +1,7 @@
 import { readFileSync } from "node:fs";
 import { resolve } from "node:path";
 import { test, expect, type Page } from "@playwright/test";
-import { mockApplication } from "./fixtures";
+import { mockApplication, standingsFixture } from "./fixtures";
 
 const crests = JSON.parse(readFileSync(resolve(process.cwd(), "e2e/fixtures/club-crests.json"), "utf8")) as Record<string, string>;
 const clubs = [4, 15, 3, 2, 5, 17, 16, 20, 18, 28, 6, 13, 9, 33, 8, 14, 21, 7, 11, 19];
@@ -56,7 +56,12 @@ async function mockFixtureMatches(page: Page) {
       })),
     } });
   });
-  page.on("request", (request) => { if (new URL(request.url()).pathname.startsWith("/api/") && request.method() !== "GET") calls.writes.push(request.url()); });
+  // The one-time copy of device favourites into the app's own scouting store is not a Fantasy write.
+  const appSync = new Set(["/api/scouting/favorites/import"]);
+  page.on("request", (request) => {
+    const path = new URL(request.url()).pathname;
+    if (path.startsWith("/api/") && request.method() !== "GET" && !appSync.has(path)) calls.writes.push(request.url());
+  });
   return { calls,
     phase: (value: typeof phase) => { phase = value; },
     weatherFailure: (value: boolean) => { weatherFails = value; },
@@ -68,7 +73,7 @@ async function mockFixtureMatches(page: Page) {
 }
 
 for (const theme of ["light", "dark"]) {
-  for (const width of [320, 375, 800, 1024, 1440]) {
+  for (const width of [320, 375, 800, 1024, 1280, 1440]) {
     test(`fixture panel layout and scrolling ${theme} ${width}`, async ({ page }, info) => {
       await page.setViewportSize({ width, height: width >= 1440 ? 1000 : 1100 });
       const api = await mockFixtureMatches(page);
@@ -78,12 +83,15 @@ for (const theme of ["light", "dark"]) {
       const viewport = panel.getByRole("region", { name: "Fixture matches", exact: true });
       await expect(panel.getByText("Forecast 0°C · Clear")).toBeVisible();
       const countdown = panel.locator(".fixture-next-kickoff");
-      await expect(countdown).toHaveText("Next kickoff in 1 day 1 hour");
+      // Sentence for assistive tech; the visible card shows the countdown as a compact figure.
+      await expect(countdown.locator(".visually-hidden")).toHaveText("Next kickoff in 1 day 1 hour");
+      await expect(countdown.locator(".fixture-next-countdown")).toHaveText(/^1d 0[01]h \d{2}m \d{2}s$/);
       const ink = theme === "light" ? "rgb(53, 53, 61)" : "rgb(229, 229, 229)";
       await expect(countdown).toHaveCSS("color", ink);
       await expect(panel.getByText(/^Starts in /)).toHaveCount(0);
       await expect(panel.getByText("Rain 0% · Wind 0 km/h")).toBeHidden();
-      await expect(panel.getByRole("listitem")).toHaveCount(10);
+      // Matches are grouped under day list items, so count the match cards themselves.
+      await expect(panel.locator("li.fixture-match")).toHaveCount(10);
       const badgeImages = panel.locator(".fixture-match-crest > img");
       await expect(badgeImages).toHaveCount(20);
       await expect.poll(() => badgeImages.evaluateAll((images) => images.every((image) =>
@@ -99,6 +107,27 @@ for (const theme of ["light", "dark"]) {
         expect(imageBox!.x + imageBox!.width).toBeLessThanOrEqual(slotBox!.x + slotBox!.width);
         expect(imageBox!.y + imageBox!.height).toBeLessThanOrEqual(slotBox!.y + slotBox!.height);
       }
+      // The next match crests fit their 22px box too, so a tall crest is never cut.
+      for (const image of await panel.locator(".fixture-next-crest > img").all()) {
+        const imageBox = (await image.boundingBox())!;
+        const slotBox = (await image.locator("..").boundingBox())!;
+        expect(imageBox.height).toBeLessThanOrEqual(slotBox.height + 0.5);
+        expect(imageBox.width).toBeLessThanOrEqual(slotBox.width + 0.5);
+      }
+      // Club names wrap only between words, never mid-word, even in the five-per-row Mac grid.
+      const names = panel.locator(".fixture-match-team > :nth-child(2)");
+      expect(await names.evaluateAll((nodes) => nodes.filter((node) => {
+        const range = document.createRange();
+        range.selectNodeContents(node);
+        const lines = new Set([...range.getClientRects()].map((rect) => Math.round(rect.top)));
+        const words = (node.textContent ?? "").trim().split(/\s+/).length;
+        return lines.size > words;
+      }).map((node) => node.textContent))).toEqual([]);
+      if (width >= 1024) {
+        expect(await names.evaluateAll((nodes) => nodes.filter((node) =>
+          node.getBoundingClientRect().height > parseFloat(getComputedStyle(node).fontSize) * 2)
+          .map((node) => node.textContent))).toEqual([]);
+      }
       const panelBox = await panel.boundingBox();
       for (const selector of [".board-controls-bar", ".column-pitch", ".column-team", ".column-players"]) {
         const contentBox = await page.locator(selector).boundingBox();
@@ -109,7 +138,11 @@ for (const theme of ["light", "dark"]) {
       await expect(panel.getByRole("button", { name: "Current fixture" })).toHaveCount(0);
       await expect(panel.getByRole("group", { name: "Match scrolling" })).toHaveCount(0);
       const pager = await panel.getByRole("navigation", { name: "Fixture navigation" }).boundingBox();
-      expect(Math.abs(pager!.x + pager!.width / 2 - (panelBox!.x + panelBox!.width / 2))).toBeLessThan(2);
+      // The matchweek pager ends the heading row; on phones it takes its own full-width row.
+      const heading = await panel.locator(".fixture-panel-heading").boundingBox();
+      expect(Math.abs(pager!.x + pager!.width - (heading!.x + heading!.width))).toBeLessThan(2);
+      if (width <= 600) expect(Math.abs(pager!.x - heading!.x)).toBeLessThan(2);
+      else expect(pager!.y).toBeLessThan(heading!.y + 2);
       const summary = panel.locator("summary.fixture-weather-summary").first();
       const details = panel.locator("details.fixture-match-weather").first();
       await summary.focus();
@@ -177,7 +210,10 @@ test("weather failure and unknown match states do not block the lineup or falsel
   api.weatherFailure(true);
   await page.goto("/");
   const panel = page.locator(".fixture-matches-panel");
-  await expect(panel.getByText("Forecast unavailable", { exact: true })).toHaveCount(10);
+  // Every card would repeat the same note, so the panel footer says it once instead.
+  await expect(panel.getByText("Forecast unavailable", { exact: true })).toHaveCount(1);
+  await expect(panel.locator(".fixture-panel-footer")).toContainText("Forecast unavailable");
+  await expect(panel.locator(".fixture-match-weather.is-placeholder")).toHaveCount(0);
   await expect(page.getByRole("button", { name: "Lineup builder", exact: true })).toBeVisible();
   api.phase("active"); api.postpone();
   await page.clock.setFixedTime(new Date("2026-10-13T15:00:00Z"));
@@ -253,4 +289,34 @@ test("browse previous and next fixtures without changing the lineup week", async
   await expect(panel.getByRole("heading", { name: "LALIGA · Fixture 8" })).toBeVisible();
   await expect(panel.getByRole("button", { name: "Current fixture" })).toHaveCount(0);
   expect(api.calls.writes).toEqual([]);
+});
+
+test("each fixture club shows its last five LALIGA results", async ({ page }, info) => {
+  // A common Mac window width, where day cards used to squeeze club names into three lines.
+  await page.setViewportSize({ width: 1280, height: 1000 });
+  await mockFixtureMatches(page);
+  await page.route(/\/api\/competitions\/\d+\/standings/, (route) => route.fulfill({ json: {
+    ...standingsFixture,
+    rows: standingsFixture.rows.map((row: { team: Record<string, unknown> }, index: number) =>
+      ({ ...row, team: { ...row.team, id: clubs[index] } })),
+  } }));
+  await page.goto("/");
+  const panel = page.getByRole("region", { name: "LALIGA · Fixture 8", exact: true });
+  const first = panel.locator("li.fixture-match").first();
+  await expect(first.locator(".fixture-match-form")).toHaveCount(2);
+  const results = standingsFixture.rows[0].last5Matches.map((match: { result: string }) => match.result);
+  await expect(first.locator(".fixture-match-form").first().locator(".fixture-form-chip")).toHaveText(results);
+  await expect(first.locator(".fixture-match-form").first().locator(".visually-hidden"))
+    .toHaveText(/^Last 5 LaLiga matches: /);
+  // The chips sit under the club name, which keeps the card width for itself on one line.
+  const team = first.locator(".fixture-match-team").first();
+  const name = await team.locator(":scope > :nth-child(2)").boundingBox();
+  const chips = await team.locator(".fixture-match-form").boundingBox();
+  expect(chips!.y).toBeGreaterThanOrEqual(name!.y + name!.height - 1);
+  expect(Math.abs(chips!.x - name!.x)).toBeLessThan(1);
+  expect(await panel.locator(".fixture-match-team > :nth-child(2)").evaluateAll((nodes) => nodes
+    .filter((node) => node.getBoundingClientRect().height > parseFloat(getComputedStyle(node).fontSize) * 2)
+    .map((node) => node.textContent))).toEqual([]);
+  await page.evaluate(() => document.fonts.ready);
+  await panel.locator(".fixture-day").first().screenshot({ path: info.outputPath("fixture-form-1280.png") });
 });

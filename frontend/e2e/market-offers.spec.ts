@@ -334,40 +334,34 @@ for (const [width, theme] of [[320, "dark"], [375, "light"], [1440, "dark"], [20
     await page.goto("/market");
     await expect(page.getByRole("button", { name: "View offers for Ez Abde" })).toBeVisible();
     await expect(page.getByRole("button", { name: "View offers for Iñaki Williams" })).toBeVisible();
-    const gaps = await page.locator(".market-name-wrap").evaluateAll(cells => cells.map(cell => {
+    // Save first, then the name, then its flags right after it: one line at every width.
+    const identities = await page.locator(".market-name-wrap").evaluateAll(cells => cells.map(cell => {
       const bookmark = cell.querySelector(".player-bookmark-btn")!.getBoundingClientRect();
       const name = cell.querySelector(".market-name")!.getBoundingClientRect();
-      const photo = cell.closest(".market-data-row")!.querySelector(".market-card")!.getBoundingClientRect();
-      const offers = cell.querySelector(".market-player-offers-flag")?.getBoundingClientRect();
-      return { horizontalCenterOffset: name.x + name.width / 2 - bookmark.x - bookmark.width / 2, centerOffset: name.y + name.height / 2 - bookmark.y - bookmark.height / 2, gap: name.left - bookmark.right, photoGap: bookmark.left - photo.right, offersAfterName: !offers || offers.left >= name.right || offers.top >= name.bottom };
+      const flags = cell.querySelector(".player-status-indicators")!;
+      const flagsRect = flags.children.length > 0 ? flags.getBoundingClientRect() : null;
+      return { gap: name.left - bookmark.right, centerOffset: name.y + name.height / 2 - bookmark.y - bookmark.height / 2, flagsGap: flagsRect && flagsRect.left - name.right };
     }));
-    for (const { horizontalCenterOffset, centerOffset, gap, photoGap, offersAfterName } of gaps) {
-      if (width > 400) {
-        expect(gap).toBeCloseTo(photoGap, 0);
-        expect(centerOffset).toBeCloseTo(0, 0);
-      } else {
-        expect(horizontalCenterOffset).toBeCloseTo(0, 0);
-      }
-      expect(offersAfterName).toBe(true);
+    for (const { gap, centerOffset, flagsGap } of identities) {
+      expect(gap).toBeCloseTo(4, 0);
+      expect(centerOffset).toBeCloseTo(0, 0);
+      if (flagsGap !== null) expect(flagsGap).toBeGreaterThanOrEqual(0);
+      if (flagsGap !== null) expect(flagsGap).toBeLessThanOrEqual(8);
     }
     const indicators = await page.locator(".player-status-indicators").evaluateAll(groups => groups.filter(group => group.children.length > 0).map(group => {
       const offers = group.querySelector(".market-player-offers-flag")?.getBoundingClientRect();
       const clause = group.querySelector(".market-clause-flag")?.getBoundingClientRect();
-      const only = group.children.length === 1 ? group.firstElementChild!.getBoundingClientRect() : null;
-      const groupRect = group.getBoundingClientRect();
-      return { singleCenterOffset: only ? only.y + only.height / 2 - groupRect.y - groupRect.height / 2 : null, right: groupRect.right, offers: offers && { x: offers.x, y: offers.y }, clause: clause && { x: clause.x, y: clause.y } };
+      return { height: group.getBoundingClientRect().height, offers: offers && { x: offers.x, y: offers.y }, clause: clause && { x: clause.x, y: clause.y } };
     }));
     const withBoth = indicators.filter(item => item.offers && item.clause);
     expect(withBoth).toHaveLength(2);
-    expect(indicators.filter(item => item.singleCenterOffset !== null)).toHaveLength(2);
+    expect(indicators.filter(item => !(item.offers && item.clause))).toHaveLength(2);
     for (const indicator of indicators) {
-      if (indicator.singleCenterOffset !== null) expect(indicator.singleCenterOffset).toBeCloseTo(0, 0);
-      expect(indicator.right).toBeCloseTo(indicators[0].right, 0);
-      if (indicator.clause) expect(indicator.clause.x).toBeCloseTo(withBoth[0].clause!.x, 0);
-      if (indicator.offers) expect(indicator.offers.x).toBeCloseTo(withBoth[0].offers!.x, 0);
+      // Flags sit side by side in one 44px line, offers first, so a flagged row is no taller.
+      expect(indicator.height).toBeCloseTo(44, 0);
       if (indicator.offers && indicator.clause) {
-        expect(indicator.offers.x).toBeCloseTo(indicator.clause.x, 0);
-        expect(indicator.clause.y - indicator.offers.y).toBeCloseTo(44, 0);
+        expect(indicator.clause.y).toBeCloseTo(indicator.offers.y, 0);
+        expect(indicator.clause.x - indicator.offers.x).toBeCloseTo(44, 0);
       }
     }
     await page.locator(".market-clause-flag").first().focus();

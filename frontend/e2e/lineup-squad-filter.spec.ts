@@ -162,9 +162,29 @@ test("own listed players carry a market mark on the squad cards only", async ({ 
   await page.goto("/");
   const squad = page.locator(".squad-grid--ready");
   await expect(squad.getByRole("button", { name: /^Player 01/ })).toBeVisible();
-  await expect(squad.locator(".player-market-badge")).toHaveCount(0);
-  await page.getByRole("button", { name: "Next squad page" }).click();
+  await expect(squad.getByRole("button", { name: /^Player 01.*On the market/ })).toHaveCount(0);
+  // Phones show 16 players per page, so the whole 13-player squad is on the first page.
   await expect(squad.getByRole("button", { name: /^Player 13.*On the market/ })).toBeVisible();
   await expect(squad.locator(".player-market-badge")).toHaveCount(1);
   await expect(page.locator(".pitch-tile .player-market-badge")).toHaveCount(0);
+});
+
+test("screens narrower than 9:21 hide the squad card overlays but keep them in the name", async ({ page }, info) => {
+  // 340 × 820 is narrower than 9:21; the 375 × 812 iPhone frame above still shows them.
+  await page.setViewportSize({ width: 340, height: 820 });
+  await mockApplication(page);
+  await page.goto("/");
+  const squad = page.locator(".squad-grid--ready");
+  const listed = squad.getByRole("button", { name: /^Player 13.*On the market/ });
+  await expect(listed).toBeVisible();
+  for (const overlay of [".player-market-badge", ".player-starter-probability", ".player-form-badge"]) {
+    await expect(squad.locator(overlay).locator("visible=true")).toHaveCount(0);
+  }
+  await expect(listed.locator(".player-total-points")).toBeVisible();
+  await expect(listed.locator(".player-name-label")).toBeVisible();
+  await page.setViewportSize({ width: 375, height: 812 });
+  await expect(listed.locator(".player-market-badge")).toBeVisible();
+  await page.setViewportSize({ width: 340, height: 820 });
+  await squad.scrollIntoViewIfNeeded();
+  await page.screenshot({ path: info.outputPath("squad-narrow-340x820.png") });
 });

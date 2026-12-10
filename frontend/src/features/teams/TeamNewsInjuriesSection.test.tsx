@@ -105,7 +105,7 @@ describe("TeamNewsInjuriesSection", () => {
     renderSection();
     const card = screen.getByText("Visitante Desconocido").closest("li") as HTMLElement;
     expect(within(card).queryByRole("link", { name: "Visitante Desconocido" })).toBeNull();
-    expect(within(card).getAllByText("—").length).toBeGreaterThanOrEqual(3);
+    expect(within(card).queryByText("—")).toBeNull();
   });
 
   // ---- News feed ---- //

@@ -23,7 +23,8 @@ for (const theme of ["light", "dark"]) {
         await page.goto(route === "players" ? "/players?q=Player" : "/market");
         await expect(page.locator(route === "players" ? ".players-row" : ".market-data-row").first()).toBeVisible();
         await page.evaluate(() => window.scrollTo(0, 600));
-        await expect.poll(() => page.evaluate(() => window.scrollY)).toBeGreaterThan(200);
+        // Compact rows make the wide market short: about 190px of scroll is enough to pin the headers.
+        await expect.poll(() => page.evaluate(() => window.scrollY)).toBeGreaterThan(150);
         const short = page.viewportSize()!.height <= 500;
         if (short) {
           // Landscape phones keep the whole screen for content: nothing stays pinned at the top.
@@ -102,5 +103,24 @@ for (const theme of ["light", "dark"]) {
     expect(sizes.every(({ width, height }) => width >= 44 && height >= 44)).toBe(true);
     expect(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth)).toBe(true);
     await page.screenshot({ path: info.outputPath(`bottom-navigation-${theme}.png`) });
+  });
+}
+
+for (const width of [390, 800, 1440]) {
+  test(`the logo matches the section menu height and the app name shows when it fits: ${width}`, async ({ page }) => {
+    await mockApplication(page);
+    await page.setViewportSize({ width, height: 900 });
+    await page.goto("/");
+    const logo = page.locator(".brand-logo");
+    await expect(logo).toBeVisible();
+    const logoHeight = (await logo.boundingBox())!.height;
+    expect(logoHeight).toBe(44);
+    const menu = page.locator(".fb-section-menu-trigger");
+    if (await menu.isVisible()) expect((await menu.boundingBox())!.height).toBe(logoHeight);
+    if (width >= 800) {
+      const name = page.locator(".brand-bar span");
+      await expect(name).toHaveText(/^LaLiga Fantasy Builder$/i);
+      expect((await name.boundingBox())!.width).toBeGreaterThan(100);
+    }
   });
 }

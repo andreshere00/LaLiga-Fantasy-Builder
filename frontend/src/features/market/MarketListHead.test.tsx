@@ -1,6 +1,6 @@
 import { cleanup, fireEvent, render, screen, waitFor } from "@testing-library/react";
 import { afterEach, describe, expect, it, vi } from "vitest";
-import { MarketListHead } from "./MarketListHead";
+import { MarketAllFilters, MarketListHead } from "./MarketListHead";
 import { createEmptyMarketFilters } from "./marketFilters";
 import { marketColumnHeadings } from "./marketColumnHeadings";
 
@@ -36,11 +36,11 @@ describe("Market filter editing", () => {
     expect(screen.getByRole("button", { name: "Filter Position" }).classList.contains("is-active")).toBe(false);
   });
 
-  it("MarketListHead_filters_button_edits_every_column_and_applies_once", async () => {
+  it("MarketAllFilters_filters_button_edits_every_column_and_applies_once", async () => {
     const filters = { ...createEmptyMarketFilters(), player: "Pedri" };
     const apply = vi.fn();
-    render(<ul><MarketListHead filters={filters} headings={marketColumnHeadings(filters)}
-      sellers={[]} onFiltersChange={apply} /></ul>);
+    render(<MarketAllFilters filters={filters} headings={marketColumnHeadings(filters)}
+      sellers={[]} onFiltersChange={apply} />);
     const trigger = screen.getByRole("button", { name: /^Filters/ });
     expect(trigger.textContent).toContain("1");
     fireEvent.click(trigger);

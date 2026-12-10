@@ -19,7 +19,7 @@ import {
   type NamedClub,
 } from "./teamPerformance";
 import type { TeamCompetition, TeamWindow } from "./teamRoutes";
-import { TeamAbout } from "./TeamSummary";
+import { TeamWidgetHead } from "./TeamSummary";
 
 import laliga from "../../assets/competitions/laliga.png";
 import copa from "../../assets/competitions/copa-del-rey.png";
@@ -66,7 +66,6 @@ export function TeamPerformanceSection({
   const summary = summarize(view.previous);
   const nextId = nextMatchId(view.upcoming, performance?.nextMatchId);
   const label = competitionLabel(competition);
-  const showBoard = performance != null && view.filtered.length > 0;
   const results = [...view.previous].reverse().filter((match) => match.outcome != null);
   return (
     <section
@@ -75,19 +74,6 @@ export function TeamPerformanceSection({
       aria-labelledby="team-performance-title"
     >
       <h2 id="team-performance-title" className="team-section-title">{t("Performance")}</h2>
-      {showBoard ? (
-        <TeamAbout
-          items={[
-            { id: "team-summary-overview", widget: "overview", label: t("Overview") },
-            ...(view.previous.length > 0
-              ? [{ id: "team-summary-previous", widget: "previous" as const, label: t("Previous matches") }]
-              : []),
-            ...(view.upcoming.length > 0
-              ? [{ id: "team-summary-upcoming", widget: "upcoming" as const, label: t("Upcoming matches") }]
-              : []),
-          ]}
-        />
-      ) : null}
       <div className="team-controls">
         <div className="team-control">
           <span className="team-control-label" id="team-competition-label">{t("Competition")}</span>
@@ -178,7 +164,8 @@ function ResultSummary({
   const tone = difference > 0 ? "positive" : difference < 0 ? "negative" : "even";
   return (
     <div className="team-match-group team-overview">
-      <h3 id="team-overview-title">{t("Overview")}</h3>
+      <TeamWidgetHead id="team-overview-title" summaryId="team-summary-overview" widget="overview"
+        title={t("Overview")} />
       <div
         className="team-record"
         role="group"
@@ -250,7 +237,7 @@ function MatchList({
   if (matches.length === 0) return null;
   return (
     <div className="team-match-group">
-      <h3 id={`team-${id}-title`}>{title}</h3>
+      <TeamWidgetHead id={`team-${id}-title`} summaryId={`team-summary-${id}`} widget={id} title={title} />
       <ul
         className="team-fixtures"
         aria-labelledby={`team-${id}-title`}

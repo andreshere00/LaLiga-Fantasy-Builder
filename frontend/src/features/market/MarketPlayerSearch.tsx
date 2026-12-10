@@ -1,4 +1,5 @@
 import { t, useTranslation } from "../../i18n";
+import type { ReactNode } from "react";
 import { SearchIcon } from "../shell/icons";
 
 type MarketPlayerSearchProps = {
@@ -10,6 +11,8 @@ type MarketPlayerSearchProps = {
   placeholder?: string;
   inputId?: string;
   suggestions?: readonly string[];
+  /** Compact control beside the field, such as the all-columns filter button on card layouts. */
+  filters?: ReactNode;
 };
 
 export function MarketPlayerSearch({
@@ -21,11 +24,12 @@ export function MarketPlayerSearch({
   placeholder = "Name, seller or team",
   inputId = "market-player-search",
   suggestions = [],
+  filters,
 }: MarketPlayerSearchProps) {
   useTranslation();
   return (
     <div className="market-search">
-      <label className="market-search-label" htmlFor={inputId}>
+      <label className="market-search-label visually-hidden" htmlFor={inputId}>
         {t(label)}
       </label>
       <div className="market-search-controls">
@@ -48,6 +52,7 @@ export function MarketPlayerSearch({
             ))}
           </datalist>
         </div>
+        {filters}
         {activeFilterCount > 0 ? (
           <button type="button" className="market-filter-clear" onClick={onClearFilters}>
             {t("Clear filters")}</button>

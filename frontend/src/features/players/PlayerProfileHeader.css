@@ -65,7 +65,6 @@
   font: 400 30px/1 Anton, sans-serif;
   font-variant-numeric: tabular-nums;
 }
-.player-profile-header .player-detail-availability-reason { font-size: 12px; }
 
 .player-profile-header .player-detail-header-actions {
   grid-column: 2;

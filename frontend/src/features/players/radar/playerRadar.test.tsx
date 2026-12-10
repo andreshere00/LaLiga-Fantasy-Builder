@@ -55,7 +55,7 @@ describe("role radar contract and supplied examples", () => {
     render(<PlayerRadarPlot radar={clone(2)} />);
     const table = screen.getByRole("table", { name: "Percentiles for Joan García" });
     expect(within(table).getAllByRole("row")).toHaveLength(8);
-    expect(within(table).getAllByText("P58.0")).toHaveLength(2);
+    expect(within(table).getAllByText("58%")).toHaveLength(2);
     expect(screen.getByText("849")).toBeTruthy();
     expect(screen.getByText(/source check pending/)).toBeTruthy();
   });
@@ -105,7 +105,7 @@ describe("partial radar", () => {
   it("keeps a genuine zero visible and renders the polygon", () => {
     const radar = clone(); radar.axes[0].percentile = 0;
     render(<PlayerRadarPlot radar={radar} />);
-    expect(screen.getByRole("cell", { name: "P0.0" })).toBeTruthy();
+    expect(screen.getByRole("cell", { name: "0%" })).toBeTruthy();
     expect(screen.getByTestId("radar-polygon")).toBeTruthy();
   });
 });
