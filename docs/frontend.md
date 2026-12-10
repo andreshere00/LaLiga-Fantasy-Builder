@@ -843,7 +843,8 @@ Code: `frontend/src/features/lineup/`.
 The controls bar keeps one size for its labels: matchweek, score, formation, **Build lineup**,
 **Save** and the team value read at the shared lineup size, with the mixed-case labels 2px
 larger so they match the uppercase Save label. Team value names itself with the € glyph (its
-caption is visually hidden). The section menu lists the board, ranking, fixtures and standings.
+caption is visually hidden). **Build lineup** carries a sparkle icon, the usual sign for AI
+generation. The section menu lists the board, ranking, fixtures and standings.
 On stacked layouts the squad panel shows 4 × 4 players a page, each card exactly as wide as a
 pitch card (a fifth of the panel, `20cqw` like the pitch); wide layouts keep 2 × 4.
 

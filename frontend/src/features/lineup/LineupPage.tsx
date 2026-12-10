@@ -6,7 +6,7 @@ import { useSearchParams } from "react-router-dom";
 
 import { scoreWeekLabel } from "../../api/mappers";
 import { SearchIcon, WarningIcon } from "../shell/icons";
-import builderIconUrl from "../../assets/icon_builder_white.svg";
+import builderIconUrl from "../../assets/icon_ai_sparkles_white.svg";
 import saveCartridgeIconUrl from "../../assets/save_cartridge.svg";
 import { PlayersRankingPanel } from "./PlayersRankingPanel";
 import { LaligaStandingsPanel } from "./LaligaStandingsPanel";

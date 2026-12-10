@@ -8,6 +8,7 @@ entry, not a claim that every optional provider or deployment gate is complete.
 
 ### Frontend
 
+- **Build lineup** uses a sparkle icon to signal AI generation.
 - On phones the **Favorites and scouting** sheet spans the full screen width.
 - The alerts bell swings briefly on hover; it holds still under reduced motion.
 - The header logo is 44px, the height of the ☰ menu button; up to 1000px the app name sits centred beside it when there is room.
