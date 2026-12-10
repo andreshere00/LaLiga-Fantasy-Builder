@@ -45,10 +45,12 @@ export function PlayerBookmarkButton({
     <Help
       trigger={button}
       tapToOpen={false}
-      content={<span className="player-bookmark-help">
+      content={<div className="player-bookmark-help">
         <strong>{pressed ? t("Remove from favorites") : t("Save to favorites")}</strong>
-        {effects.map((effect) => <span key={effect}>{effect}</span>)}
-      </span>}
+        <ul className="player-bookmark-help-list">
+          {effects.map((effect) => <li key={effect}>{effect}</li>)}
+        </ul>
+      </div>}
     >
       <svg className="player-bookmark-icon" viewBox="0 0 24 24" aria-hidden="true">
         <path d="M6 3h12v18l-6-4-6 4V3Z" stroke="currentColor" strokeWidth="1.5" fill={pressed ? "currentColor" : "none"} />

@@ -61,3 +61,5 @@
 /* Favorite help: what saving does, one short line per effect. */
 .player-bookmark-help { display: grid; gap: 4px; }
 .player-bookmark-help strong { color: var(--fb-tertiary); font-weight: 600; }
+.player-bookmark-help-list { display: grid; gap: 4px; margin: 0; padding-inline-start: 1.1em; list-style: disc; }
+.player-bookmark-help-list li::marker { color: var(--fb-tertiary); }

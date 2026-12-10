@@ -79,3 +79,11 @@ test.describe("header preference icons", () => {
     await expect(page.locator(".logout-icon-door")).toHaveCSS("opacity", "0");
   });
 });
+
+test("the favorite help lists what saving does as bullet points", async ({ page }) => {
+  await mockApplication(page);
+  await page.setViewportSize({ width: 1440, height: 900 });
+  await page.goto("/market");
+  await page.locator(".player-bookmark-btn").first().hover();
+  await expect(page.getByRole("tooltip").locator("li")).toHaveCount(3);
+});

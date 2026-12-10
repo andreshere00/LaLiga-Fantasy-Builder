@@ -569,7 +569,7 @@ The player header groups a compact portrait, club and position, player name,
 availability and a separate Fantasy-points reading. An injured, suspended or doubtful player
 gets one alert under the header (`PlayerInjuryAlert`): a short headline with the injury icon,
 the diagnosis and the expected return when published, instead of the availability reason in
-small type. The **Favorite** button explains on hover and focus what saving does: the player is
+small type. The **Favorite** button explains on hover and focus, as three bullet points, what saving does: the player is
 followed in Favorites and highlighted in Market and Players, alerts can be turned on for a
 listing or an open clause, and automatic market rules buy or sell favorites only through rules
 the user arms; screen readers hear the same text. Labeled player options and

@@ -12,6 +12,7 @@ entry, not a claim that every optional provider or deployment gate is complete.
 
 ### Frontend
 
+- The favorite button's tooltip lists what saving does as bullet points.
 - Header icons move: the language globe turns on hover, the theme button swaps a sun and a moon, and the log-out door fades away on hover.
 - Market and Players cards show a 66 × 88px photo whose top meets the name line and bottom the outlook icons.
 - On screens narrower than 9:21, squad cards hide the market mark, starter probability and form icon; the tooltip still lists them.
