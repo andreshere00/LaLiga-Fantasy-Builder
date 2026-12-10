@@ -10,6 +10,7 @@ from typing import Any
 import pytest
 from opentelemetry.trace import SpanKind, StatusCode
 
+from fantasy_observability.http import http_event_hooks, url_template
 from fantasy_observability.runtime import RUNTIME
 from fantasy_observability.testing import LogCapture
 from fantasy_observability.tracing import (
@@ -521,3 +522,39 @@ def test_annotate_without_tracer_or_span_is_a_no_op(span_exporter: Any) -> None:
 
     # Assert
     assert span_exporter.get_finished_spans() == ()
+
+
+def test_url_template_hides_ids_and_keeps_versions() -> None:
+    # Arrange / Act
+    template = url_template("/api/v4/leagues/123/teams/a1b2/lineup")
+
+    # Assert
+    assert template == "/api/v4/leagues/{id}/teams/{id}/lineup"
+    assert url_template("") == "/"
+
+
+async def test_http_event_hooks_annotate_the_traced_span(span_exporter: Any) -> None:
+    # Arrange
+    import httpx
+
+    transport = httpx.MockTransport(lambda request: httpx.Response(204))
+
+    @traced(level="INFO")
+    async def call() -> None:
+        async with httpx.AsyncClient(transport=transport, event_hooks=http_event_hooks()) as http:
+            await http.get(
+                "https://fantasy.test/api/v4/leagues/77?x=secret",
+                headers={"Authorization": "Bearer hidden-token"},
+            )
+
+    # Act
+    await call()
+
+    # Assert
+    (span,) = span_exporter.get_finished_spans()
+    assert span.attributes["server.address"] == "fantasy.test"
+    assert span.attributes["http.request.method"] == "GET"
+    assert span.attributes["url.template"] == "/api/v4/leagues/{id}"
+    assert span.attributes["http.response.status_code"] == 204
+    assert "hidden-token" not in str(dict(span.attributes))
+    assert "secret" not in str(dict(span.attributes))

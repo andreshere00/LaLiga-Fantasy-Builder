@@ -93,6 +93,11 @@ Inside a traced call, `annotate({"server.address": host, "http.response.status_c
 adds a few safe attributes to its span (strings are cut to the attribute cap). It does nothing
 without an active span. Never pass arguments, bodies, raw URLs with ids, or tokens.
 
+For outbound httpx calls, pass `httpx.AsyncClient(event_hooks=http_event_hooks())`. The span of
+the traced method that sends a request then gets `server.address`, `http.request.method`,
+`url.template` (segments with digits become `{id}`, `v4` stays; no query string) and
+`http.response.status_code`. Headers and bodies are never read.
+
 ### FastAPI
 
 ```python

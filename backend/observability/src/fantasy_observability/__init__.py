@@ -13,6 +13,7 @@ from fantasy_observability.context import (
     current_trace_ids,
 )
 from fantasy_observability.formatter import JsonFormatter, LineLimits, PipeFormatter
+from fantasy_observability.http import http_event_hooks, url_template
 from fantasy_observability.meta import (
     Traced,
     TracedClient,
@@ -48,10 +49,12 @@ __all__ = [
     "current_state",
     "current_trace_ids",
     "flush",
+    "http_event_hooks",
     "no_trace",
     "redact_text",
     "redact_value",
     "shutdown",
     "traced",
     "traced_methods",
+    "url_template",
 ]
