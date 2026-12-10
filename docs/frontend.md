@@ -881,7 +881,9 @@ pitch card (a fifth of the panel, `20cqw` like the pitch); wide layouts keep 2 Ã
   `useCompetitionStandingsQuery`, resolving the current season on the server.
   Its in-memory query is fresh for one hour and retained for one hour after
   unmounting; logout/session expiration clears the user-scoped cache. The
-  refresh button can request data earlier. Source-update and retrieval times
+  refresh button can request data earlier; its arrow turns once on hover or focus and keeps
+  turning while the table reloads, as does the pitch's previous-lineups clock on hover (both
+  still under reduced motion). Source-update and retrieval times
   are labeled separately. Provider failures offer retry inside the widget,
   preserve any previous table, and do not block the lineup. See the
   [standings API guide](api/standings/README.md).

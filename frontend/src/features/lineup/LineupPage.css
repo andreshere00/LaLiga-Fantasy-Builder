@@ -775,6 +775,16 @@
   object-fit: contain;
 }
 
+/* The previous-lineups clock turns once, fast, on hover or keyboard focus. */
+.pitch-original-lineup-button:is(:hover, :focus-visible):not(:disabled, [aria-disabled="true"])
+  .pitch-original-lineup-icons {
+  animation: fb-refresh-spin 450ms var(--fb-ease-out) 1;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .pitch-original-lineup-icons { animation: none !important; }
+}
+
 :root[data-theme="dark"] .pitch .pitch-original-lineup-icon:is(.is-default, .is-hover) {
   filter: brightness(0) invert(1);
 }

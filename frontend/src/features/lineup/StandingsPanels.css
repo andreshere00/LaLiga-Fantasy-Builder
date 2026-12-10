@@ -161,3 +161,14 @@
   .lineup-page .column-players > .fb-card .fb-card-content { height:auto; }
   .lineup-page .column-players .fb-scroll-viewport { height:auto; max-height:clamp(240px, 45vh, 420px); }
 }
+
+/* The refresh arrow spins once, fast, on hover or keyboard focus, and keeps turning while the
+   table reloads. */
+.standings-actions .fb-button svg { transform-origin:50% 50%; }
+.standings-actions .fb-button:is(:hover, :focus-visible):not([aria-disabled="true"]) svg {
+  animation:fb-refresh-spin 450ms var(--fb-ease-out) 1;
+}
+.standings-actions .fb-button[aria-busy="true"] svg { animation:fb-refresh-spin 800ms linear infinite; }
+@media (prefers-reduced-motion: reduce) {
+  .standings-actions .fb-button svg { animation:none !important; }
+}

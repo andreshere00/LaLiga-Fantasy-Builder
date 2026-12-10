@@ -11,6 +11,9 @@ body::before {
   animation:fb-ambient-drift 48s ease-in-out infinite alternate;
   will-change:transform;
 }
+/* One quick clockwise turn for refresh and reload glyphs on hover; reduced motion zeroes it. */
+@keyframes fb-refresh-spin { from { transform:rotate(0deg); } to { transform:rotate(360deg); } }
+
 @keyframes fb-ambient-drift {
   from { transform:translate3d(-6%,-4%,0) rotate(0deg); }
   to { transform:translate3d(6%,5%,0) rotate(8deg); }
