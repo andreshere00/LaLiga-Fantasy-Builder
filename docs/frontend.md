@@ -642,8 +642,10 @@ symbol with its own accessible label). Hovering or focusing the card explains
 the rating and its FutbolFantasy source. This is current form even while viewing
 an older fixture. Season total Fantasy points occupy the photo's upper-left
 corner; the pitch retains fixture points. Starter probability appears above the
-name on the left, with form on the right. The tooltip includes the probability's
-matchweek when supplied. Starter badges use the profile icon colors: red below
+name on the left, with form on the right. The tile tooltip reads as a short card: any status
+(such as **On the market**) in bold, then **Season total**, **Starter** (with its matchday when
+supplied) and **Form** as label and value rows, the fixture score table when there is one, and the
+FutbolFantasy source in small type under a hairline. Starter badges use the profile icon colors: red below
 50%, yellow from 50% to below 75%, and green from 75%. Missing values show a
 neutral dash; reported zeroes stay zero.
 On your own squad, a player listed for sale shows a red € mark under the season

@@ -8,6 +8,8 @@ entry, not a claim that every optional provider or deployment gate is complete.
 
 ### Frontend
 
+- Hovering a squad player shows a tidy card: status, then season total, starter chance and form as
+  label and value rows, with the data source in small type.
 - The standings refresh arrow and the pitch's previous-lineups clock spin once, fast, on hover.
 - Market options, Offers and the balance share one tidy row up to tablet width, with the balance
   captioned at the right edge; narrow phones put the balance on its own line above two equal

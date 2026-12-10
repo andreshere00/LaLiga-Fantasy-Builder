@@ -100,10 +100,12 @@ for (const theme of ["light", "dark"]) {
       await tile("Player 02").focus();
       await page.keyboard.press("Tab");
       await expect(tile("Player 03")).toBeFocused();
-      await expect(page.getByRole("tooltip")).toContainText("Current form: Good");
-      await expect(page.getByRole("tooltip")).toContainText("Data obtained from FutbolFantasy");
-      await expect(page.getByRole("tooltip")).toContainText("Season total: 118 Fantasy points");
-      await expect(page.getByRole("tooltip")).toContainText("Starter probability: 85% for matchday 9");
+      const help = page.getByRole("tooltip");
+      const row = (term: string) => help.locator(".player-tile-help-row").filter({ has: page.locator("dt", { hasText: term }) });
+      await expect(row("Season total").locator("dd")).toHaveText("118 p");
+      await expect(row("Starter").locator("dd")).toHaveText("85%Matchday 9");
+      await expect(row("Form").locator("dd")).toHaveText("Good");
+      await expect(help).toContainText("Data obtained from FutbolFantasy");
       await page.keyboard.press("Escape");
       await page.locator(".squad-grid").screenshot({ path: info.outputPath("squad-form.png") });
       await tile("Player 07").click();

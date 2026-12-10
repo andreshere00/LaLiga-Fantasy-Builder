@@ -375,3 +375,13 @@
   color:var(--fb-ink-on-status); pointer-events:none;
 }
 .player-market-badge svg { width:14px; height:14px; fill:currentColor; }
+
+/* Tile help: status first, then label/value rows, then the source in small muted type. */
+.player-tile-help { display:grid; gap:8px; min-width:12rem; font-variant-numeric:tabular-nums; }
+.player-tile-help-status { font-weight:700; }
+.player-tile-help-stats { display:grid; gap:4px; margin:0; }
+.player-tile-help-row { display:flex; align-items:baseline; justify-content:space-between; gap:16px; }
+.player-tile-help-row dt { color:var(--fb-muted); }
+.player-tile-help-row dd { margin:0; font-weight:700; text-align:right; white-space:nowrap; }
+.fb-tooltip .player-tile-help-note { display:inline; margin-left:6px; color:var(--fb-muted); font-size:12px; font-weight:400; }
+.player-tile-help-source { padding-top:6px; border-top:1px solid var(--fb-line); color:var(--fb-muted); font-size:12px; }
