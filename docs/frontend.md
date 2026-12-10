@@ -122,9 +122,12 @@ before the logo, that opens a menu of the sections with their icons. Choosing on
 it and marks it current (`aria-current="location"`); the current item follows the section
 being read. The menu fades and slides in over `--fb-motion-base` and closes faster; reduced
 motion turns that off. While the menu is open the ☰ bars morph into a ✕ (the outer bars swing onto
-the centre and the middle one fades); reduced motion swaps them without the transition. Up to 1000px the header keeps one row. The 44px logo matches the ☰ button's height, and the app
-name sits centred beside it whenever the bar leaves it more than 300px; otherwise the name stays
-for assistive technology only. The account options button uses a settings (tune)
+the centre and the middle one fades); reduced motion swaps them without the transition. Up to 1000px the header keeps one row. The 44px logo matches the ☰ button's height. On portrait
+screens (narrower than 1:1) the app name sits centred on the screen between the corner controls,
+which keep their places; below 456px it stays for assistive technology only. Landscape phones keep
+the name centred beside the logo. Wider than 1000px the logo keeps the left corner, the section
+tabs sit in the centre of the header and the alerts and Options keep the right corner; the name
+shows beside the logo while it fits before the tabs. The account options button uses a settings (tune)
 icon whose dials slide along their tracks on hover and while the panel is open. Select lists mark the chosen option with a ← arrow. Every hover, press and focus change on links, buttons, rows and cards eases colour,
 border, outline and opacity over the shared colour duration (`global.css`, zero specificity,
 so a component's own transition wins); transforms are never animated on containers.

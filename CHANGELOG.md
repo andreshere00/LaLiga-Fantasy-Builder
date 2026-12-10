@@ -14,6 +14,7 @@ entry, not a claim that every optional provider or deployment gate is complete.
 
 - Dark mode gets the same soft page background as light: a lighter top, a grey glow and a faint coral wash.
 - The next match card shows tall club crests whole instead of cutting them.
+- The header centres the app name on portrait screens, and on wider screens centres the section tabs with the logo in the left corner.
 - When the session expires, Market and Players outlook icons ask you to sign in again instead of disappearing.
 - After choosing a section from the ☰ menu, the menu names the section on screen again once you scroll away, however you scroll.
 - A player whose injury is marked over no longer shows an Injured alert because an old history entry is still open.

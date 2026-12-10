@@ -138,3 +138,35 @@
 @container brand (max-width:300px) {
   .brand-bar span { position:absolute; width:1px; height:1px; padding:0; overflow:hidden; clip-path:inset(50%); }
 }
+/* Portrait phones and tablets: the app name sits centred on the screen while the corner controls
+   keep their places. The insets clear the widest corner (menu + logo on the left, alerts + Options
+   on the right); below 456px the name does not fit and stays for assistive technology only. */
+@media(max-width:1000px) and (max-aspect-ratio:1/1) {
+  .header-content { position:relative; }
+  .brand-bar { container:none; }
+  .brand-bar span {
+    position:absolute; inset-block:0; inset-inline:192px; display:grid; place-items:center; padding:0;
+  }
+}
+@media(max-width:600px) and (max-aspect-ratio:1/1) {
+  .brand-bar span { inset-inline:128px; }
+}
+@media(max-width:455px) and (max-aspect-ratio:1/1) {
+  .brand-bar span { inset:auto; width:1px; height:1px; overflow:hidden; clip-path:inset(50%); }
+}
+/* Wider screens (Mac, tablet landscape): the logo keeps the left corner, the section tabs sit in
+   the centre of the header and the alerts and Options keep the right corner. The name shows beside
+   the logo only while it fits before the tabs. */
+@media(min-width:1001px) {
+  .header-content { display:grid; grid-template-columns:minmax(0,1fr) auto minmax(0,1fr); column-gap:16px; }
+  .header-content > * { grid-row:1; }
+  .app-header-sections { grid-column:1; justify-self:start; }
+  .brand-bar { grid-column:1; min-width:0; container:brand-wide / inline-size; }
+  .header-content:has(.app-header-sections:not(:empty)) .brand-bar { margin-inline-start:68px; }
+  .brand-bar span { white-space:nowrap; }
+  .nav-tabs { grid-column:2; }
+  .nav-actions { grid-column:3; justify-self:end; margin-left:0; }
+}
+@container brand-wide (max-width:249px) {
+  .brand-bar span { position:absolute; width:1px; height:1px; overflow:hidden; clip-path:inset(50%); }
+}
