@@ -8,6 +8,8 @@ entry, not a claim that every optional provider or deployment gate is complete.
 
 ### Frontend
 
+- On iPad and other stacked layouts the Lineup pitch is now as wide as the squad panel below
+  it, so pitch and squad tiles match.
 - A faint coral wash now drifts slowly behind every page, in light and dark; it stays still when
   the system asks for reduced motion.
 - Lineup, Teams and player details list their sections in one ☰ menu at the header's left corner
