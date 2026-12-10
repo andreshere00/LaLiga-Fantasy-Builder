@@ -58,17 +58,22 @@ export function NextMatchweekSummary() {
         const awayPos = positions.get(String(match.awayId));
         const pick = favourite(homePos, awayPos);
         return <li key={match.key}>
-          {([["home", match.homeId, match.home.name, homePos], ["away", match.awayId, match.away.name, awayPos]] as const)
-            .map(([side, id, name, pos]) => <span key={side} className="next-matchweek-team" data-favourite={pick === side}>
-              <BadgeImage media={clubMediaFromId(id)} className="next-matchweek-badge" />
-              {name}{pos != null && <small> {pos}º</small>}
-            </span>)}
-          <span className="next-matchweek-pick">
-            {pick === "even" ? t("Even") : pick ? t("Favourite: {{0}}", { 0: pick === "home" ? match.home.name : match.away.name }) : null}
-          </span>
           <time className="next-matchweek-time" dateTime={match.kickoff ?? undefined}>
             {match.kickoffMs != null ? kickoffFormat.format(match.kickoffMs) : t("Date TBC")}
           </time>
+          <span className="next-matchweek-team is-home" data-favourite={pick === "home"}>
+            {match.home.name}{homePos != null && <small>{homePos}º</small>}
+            <BadgeImage media={clubMediaFromId(match.homeId)} className="next-matchweek-badge" />
+          </span>
+          <span className="next-matchweek-vs">{t("vs")}</span>
+          <span className="next-matchweek-team" data-favourite={pick === "away"}>
+            <BadgeImage media={clubMediaFromId(match.awayId)} className="next-matchweek-badge" />
+            {awayPos != null && <small>{awayPos}º</small>}{match.away.name}
+          </span>
+          <span className="next-matchweek-pick">
+            {pick && <span className="visually-hidden">{t("Favourite")}: </span>}
+            {pick === "even" ? t("Even") : pick === "home" ? t("Home") : pick === "away" ? t("Away") : null}
+          </span>
         </li>;
       })}
     </ul>;

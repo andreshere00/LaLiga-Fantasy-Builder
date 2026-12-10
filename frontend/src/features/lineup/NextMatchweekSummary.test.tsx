@@ -55,7 +55,7 @@ describe("NextMatchweekSummary", () => {
   it("render_upcomingRound_marksFavouritesAndEven", async () => {
     renderSummary();
     expect(await screen.findByText("Matchweek 10 favourites")).toBeTruthy();
-    expect((await screen.findAllByText(/Favourite: /)).length).toBeGreaterThan(0);
+    expect((await screen.findAllByText("Away")).length).toBeGreaterThan(0);
     expect(screen.getAllByText("Even").length).toBeGreaterThan(0);
   });
 
