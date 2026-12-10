@@ -160,7 +160,7 @@ function AutoMarketSheet({ auto, squad, open: controlled, onOpenChange, showTrig
       aria-label={t("Auto market, {{0}} active", { 0: live.length })}
       aria-haspopup="dialog" aria-expanded={open} onClick={() => { flag.dismiss(); setOpen(true); }}>
       <svg viewBox="0 0 24 24" aria-hidden="true" className="auto-market-icon"><path d="M20 12a8 8 0 0 1-13.7 5.6M4 12a8 8 0 0 1 13.7-5.6M18 3v4h-4M6 21v-4h4" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="square" /></svg>
-      {t("Auto market ")}<span className="auto-market-count">{live.length}</span>
+      <span className="auto-market-label">{t("Auto market ")}</span><span className="auto-market-count">{live.length}</span>
       {flag.isNew ? <NewFlag /> : null}
     </Button> : null}
     <Dialog open={open} title={t("Auto market")} layout="sheet" className="auto-market-panel" busy={busy}

@@ -52,8 +52,9 @@
   top: var(--app-header-height, 0px);
   z-index: 80;
   padding-block: 8px;
-  /* Same fixed gradient as the page so the sticky bar is seamless. */
-  background: var(--fb-bg) linear-gradient(180deg, var(--fb-bg-start), var(--fb-bg) 480px) no-repeat fixed;
+  /* Clear at rest so the page's ambient background shows through unchanged; once the page
+     scrolls under it, the page colour fades in behind the pinned title (see below). */
+  background: transparent;
   margin-bottom: 12px;
   display: flex;
   align-items: center;
@@ -63,6 +64,28 @@
 
 .market-toolbar h1 {
   margin: 0;
+}
+
+@keyframes fb-toolbar-pin {
+  to { background-color: var(--fb-bg); }
+}
+
+@supports (animation-timeline: scroll()) {
+  .market-toolbar {
+    animation: fb-toolbar-pin linear both;
+    animation-timeline: scroll(root block);
+    animation-range: 0 24px;
+  }
+}
+
+/* A scroll-linked fill is not motion: keep it when reduced motion zeroes time-based animations. */
+@media (prefers-reduced-motion: reduce) {
+  .market-toolbar { animation-duration: auto !important; }
+}
+
+/* Without scroll-driven animations the pinned title keeps an opaque page background. */
+@supports not (animation-timeline: scroll()) {
+  .market-toolbar { background: var(--fb-bg) linear-gradient(180deg, var(--fb-bg-glow), var(--fb-bg) 480px) no-repeat fixed; }
 }
 
 .market-filter-row {
@@ -615,16 +638,6 @@
   gap: 0.12rem;
 }
 
-.market-form-nav-buttons {
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  gap: 0.15rem;
-  flex: 0 0 auto;
-  align-self: center;
-  width: 100%;
-}
-
 .market-form-nav-btn {
   flex: 0 0 auto;
   width: 1.35rem;
@@ -1106,7 +1119,8 @@ a.market-actions-item {
 .market-card .player-tile { width:72px; height:96px; aspect-ratio:3 / 4; }
 .market-card .player-tile.is-nameless .player-photo { object-fit:cover; object-position:top center; }
 .market-player-details-link { display:none; }
-.market-name { font-size:14px; font-weight:500; }
+/* The name leads the card: larger, bold and in the strongest ink, so it reads before the figures. */
+.market-name { font-size:16px; font-weight:700; color:var(--fb-tertiary); }
 .market-search-field { border:1px solid var(--fb-control-line); min-height:44px; }
 .market-filter-row .market-search-field { height:44px; }
 .market-search-label { font-size:12px; font-weight:500; text-transform:uppercase; }
@@ -1217,23 +1231,76 @@ a.market-actions-item {
 /* Landscape phones: the toolbar scrolls away with the header instead of covering half the screen. */
 @media (max-height: 500px) { .market-toolbar.market-toolbar { position: static; } }
 
-/* Card layouts (<=1000px) swap the wrapped column labels for one Filters button that opens every
-   column's filter in a single sheet, so the list starts right under the results summary. */
-.market-head-all { display: none; }
+/* Filters. Tables filter from their column headings: the heading text is the button and its funnel
+   follows the word, so it never reads as part of the next column. Card layouts (<=1000px) hide the
+   heading row and show one funnel button beside the search that edits every column in one sheet. */
+.market-page.comparison-page .market-head-filter { justify-content:flex-start; gap:6px; }
+.market-page.comparison-page .market-head-filter .market-head-label { flex:0 1 auto; }
+.market-page.comparison-page .market-head-filter-icon { opacity:.45; transition:opacity var(--fb-color-duration) var(--fb-color-ease); }
+.market-page.comparison-page .market-head-filter:is(:hover, :focus-visible, .is-active) .market-head-filter-icon { opacity:1; }
+.market-page.comparison-page .market-head-filter:not(.is-disabled):is(:hover, :active) { background:transparent; color:var(--fb-primary); }
+
+.market-search-controls { flex-wrap:nowrap; }
+.market-search-controls > .market-search-field { flex:1 1 auto; width:auto; min-width:0; }
+.market-search-controls > .market-filter-clear { flex:0 0 auto; }
+.market-filters-all { display:none; }
+.market-filters-all-trigger {
+  position:relative; display:inline-grid; place-items:center; width:44px; height:44px; padding:0;
+  border:1px solid var(--fb-control-line); background:var(--fb-surface); color:var(--fb-secondary); cursor:pointer;
+  transition:background-color var(--fb-color-duration) var(--fb-color-ease);
+}
+.market-filters-all-trigger:hover { background:var(--fb-coral); color:var(--fb-on-coral); }
+.market-filters-all-trigger.is-active { border-color:var(--fb-primary); color:var(--fb-primary); }
+.market-filters-all-trigger .market-head-filter-icon { width:18px; height:18px; }
+.market-filters-all-count {
+  position:absolute; top:-7px; right:-7px; display:inline-grid; place-items:center; box-sizing:border-box;
+  min-width:18px; height:18px; padding:0 4px; background:var(--fb-primary); color:var(--fb-on-brand);
+  font-size:11px; font-weight:600; line-height:1;
+}
 .market-filter-group { padding-block: 12px; border-top: 1px solid var(--fb-line); }
 .market-filter-group:first-child { border-top: 0; padding-top: 0; }
 .market-filter-group-title { margin: 0 0 8px; font: 400 16px/1.3 Anton, sans-serif; letter-spacing: .03em; text-transform: uppercase; color: var(--fb-tertiary); }
 @media (max-width: 1000px) {
-  /* One rule for Market and Players; the extra .market-list outranks each page's display:flex head cells. */
-  .market-page .market-list > .market-row.market-head > .market-head-cell { display: none; }
-  .market-page .market-list > .market-row.market-head > .market-head-all { display: inline-flex; }
-  .market-page .market-row.market-head .market-head-all-trigger {
-    display: inline-flex; align-items: center; gap: 8px; min-height: 44px; padding: 0 12px;
-    border: 1px solid var(--fb-control-line); background: var(--fb-surface); color: var(--fb-secondary);
-    font: 500 14px/1.4 var(--fb-font-body); text-transform: uppercase; cursor: pointer;
-  }
-  .market-head-all-trigger .market-head-label { font-size: 14px; }
-  .market-head-all-trigger.is-active { border-color: var(--fb-primary); }
-  .market-head-all-trigger:hover { background: var(--fb-coral); color: var(--fb-on-coral); }
-  .market-head-all-count { display: inline-grid; place-items: center; min-width: 20px; height: 20px; padding: 0 4px; border: 1px solid currentColor; font-size: 12px; line-height: 1; }
+  /* .comparison-page and .market-list outrank each page's own head-row display rules. */
+  .market-page.comparison-page .market-list > .market-row.market-head { display: none; }
+  .market-filters-all { display: inline-flex; flex: 0 0 auto; }
 }
+
+/* Compact cells shared by Market and Players: one line per fact, icons where the meaning is clear. */
+.market-page .market-form-nav { display:inline-flex; flex-direction:row; align-items:center; gap:0; }
+.market-page .market-form-nav > .market-form-nav-btn { flex:0 0 44px; }
+.market-clause-lock {
+  display:inline-block; width:14px; height:14px; margin-right:4px; vertical-align:-2px;
+  fill:none; stroke:currentColor; stroke-width:1.75;
+}
+.market-bid-count { display:inline-flex; align-items:center; gap:4px; font-variant-numeric:tabular-nums; }
+.market-bid-count-icon { display:block; width:14px; height:14px; object-fit:contain; }
+.market-bid-count:not(.has-bids) { color:var(--fb-muted); }
+.market-bid-count:not(.has-bids) .market-bid-count-icon { filter:grayscale(1); opacity:.6; }
+.market-page .market-name-wrap .player-bookmark-btn { border-color:transparent; background:transparent; }
+.market-page .market-name-wrap .player-bookmark-btn:hover { border-color:var(--fb-control-line); background:var(--fb-subtle); color:var(--fb-secondary); }
+.market-page .market-name-wrap .player-bookmark-btn.is-active .player-bookmark-icon { color:var(--fb-primary); }
+.market-availability:not(.is-available) .market-availability-label { font-weight:600; }
+
+/* The portrait opens the player's details; the club crest keeps its own link on top. */
+.market-card .player-portrait-link { position:absolute; inset:0; z-index:8; cursor:pointer; }
+/* The tile stops being its own stacking context so the crest can rise above the portrait link. */
+.market-card:has(.player-portrait-link) .player-tile { z-index:auto; }
+.market-card .player-badge-link { z-index:9; }
+.market-data-row .market-card:has(.player-portrait-link):hover .player-tile { outline:1px solid var(--fb-control-line); }
+/* Hovering the portrait reveals a "Details" strip along its foot, so the click target says where it goes. */
+.market-card .player-portrait-link { display:flex; align-items:flex-end; }
+.player-portrait-hint {
+  width:100%; padding:3px 0; text-align:center;
+  background:color-mix(in srgb, var(--fb-tertiary) 78%, transparent); color:var(--fb-bg-start);
+  font:600 11px/1.3 var(--fb-font-body); letter-spacing:.02em;
+  opacity:0; transition:opacity var(--fb-motion-fast) var(--fb-ease-out);
+}
+.market-card .player-portrait-link:hover .player-portrait-hint { opacity:1; }
+@media (hover:none) { .player-portrait-hint { display:none; } }
+
+/* Market value trend: a rising or falling line before the change; colour repeats the shape. */
+.market-value-change:has(.market-value-trend) { display:inline-flex; align-items:center; gap:3px; }
+.market-value-trend { width:16px; height:16px; flex:none; fill:currentColor; }
+.market-value-trend.is-up { color:var(--fb-success); }
+.market-value-trend.is-down { color:var(--fb-primary); }

@@ -13,7 +13,7 @@ import type { ClubDossierDto } from "../../api/schemas";
 import { usePlayerOutlooks } from "../lineup/useSquadStats";
 import { positionAbbrev, positionLabel, positionTone } from "../market/positions";
 import { LineupFsyp } from "./LineupFsyp";
-import { TeamSummary } from "./TeamSummary";
+import { TeamWidgetHead } from "./TeamSummary";
 import { widgetDescription } from "./teamSummaries";
 import {
   hierarchyGroups, visibleGroups, type HierarchyEntry, type HierarchyGroup,
@@ -68,9 +68,8 @@ export function TeamHierarchySection({ players, returnTo, idleIds }: {
   if (players.length === 0) return null;
   return (
     <div className="team-block" id={TEAM_HIERARCHY_ANCHOR} tabIndex={-1}>
-      <h3 id="team-hierarchy-title">{t("Hierarchy levels")}</h3>
-      <TeamSummary id="team-summary-hierarchy" widget="hierarchy" />
-      <p className="team-note">{t("Roles are read when you open the list.")}</p>
+      <TeamWidgetHead id="team-hierarchy-title" summaryId="team-summary-hierarchy" widget="hierarchy"
+        title={t("Hierarchy levels")} note={t("Roles are read when you open the list.")} />
       {ready ? <LevelChips groups={shown} /> : null}
       <div className="team-hierarchy-actions">
         <Button

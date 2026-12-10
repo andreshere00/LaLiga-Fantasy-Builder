@@ -17,9 +17,12 @@ export function AvailabilityCell({ availability }: { availability: Availability 
   const tooltip = AVAILABILITY_TOOLTIPS[availability];
 
   return (
-    <Help className="market-availability" content={t(tooltip)}>
+    // The usual state is the icon alone; exceptions keep their word so they stand out.
+    <Help className={`market-availability is-${availability}`} content={t(tooltip)}>
       <img className="market-availability-icon" src={icon} alt="" aria-hidden="true" />
-      <span className="market-availability-label">{t(label)}</span>
+      <span className={"market-availability-label" + (availability === "available" ? " visually-hidden" : "")}>
+        {t(label)}
+      </span>
     </Help>
   );
 }

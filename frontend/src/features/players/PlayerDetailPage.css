@@ -74,21 +74,7 @@
   margin: 0;
 }
 
-.player-detail-availability-reason {
-  display: flex;
-  align-items: center;
-  gap: 8px;
-  color: var(--fb-secondary);
-  max-width: 36rem;
-  margin: 0;
-}
 
-.player-detail-injury-icon {
-  width: 18px;
-  height: 18px;
-  flex: 0 0 18px;
-  object-fit: contain;
-}
 
 .player-detail-header-actions {
   grid-column: 3;
@@ -446,8 +432,377 @@
 .player-detail-deltas strong { font-size:24px; font-weight:500; }
 .player-detail-deltas :is(.is-up,.is-mid,.is-down) { color:var(--fb-secondary); }
 
-/* Section tabs use the shared .fb-section-tabs style; this only spaces them from the profile. */
-.player-detail-page > .fb-section-tabs { margin-bottom: 20px; }
+.player-detail-header-text h1 {
+  margin: 0;
+}
+
+.player-detail-header-facts {
+  display: grid;
+  gap: 0.65rem;
+}
+
+.player-detail-header-facts p {
+  margin: 0;
+}
+
+
+
+.player-detail-header-actions {
+  grid-column: 3;
+  grid-row: 1;
+  position: relative;
+  z-index: 25;
+  display: flex;
+  gap: 0.5rem;
+  align-items: center;
+  align-self: center;
+  justify-content: flex-end;
+  min-width: 0;
+}
+
+@media (max-width: 1100px) {
+  .player-detail-header {
+    grid-template-columns: minmax(0, 1fr) auto;
+  }
+
+  .player-detail-header-identity {
+    grid-column: 1;
+    grid-row: 1;
+  }
+
+  .player-detail-header-actions {
+    grid-column: 2;
+    grid-row: 1;
+  }
+}
+
+.player-detail-header-actions .squad-tile-slot {
+  display: flex;
+  align-items: flex-start;
+  width: 2rem;
+  height: 2rem;
+  flex: 0 0 2rem;
+}
+
+.player-detail-header-actions .squad-player-hit-area {
+  width: 2rem;
+  height: 2rem;
+}
+
+.player-detail-header-actions .squad-tile-controls {
+  position: relative;
+  inset: auto;
+  z-index: 5;
+  width: 2rem;
+  height: 2rem;
+  aspect-ratio: 1;
+}
+
+.player-detail-header-actions .squad-info-menu {
+  top: calc(100% + 0.25rem);
+  right: 0;
+  left: auto;
+}
+
+.player-detail-header-actions .player-detail-squad-hit {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  padding: 0;
+  margin: -1px;
+  overflow: hidden;
+  clip: rect(0, 0, 0, 0);
+  white-space: nowrap;
+  border: 0;
+}
+
+/* Shared hierarchy for every player-detail section, including the independent radar. */
+.player-detail-page .player-section-title {
+  margin: 0 0 12px;
+  padding: 0 0 0 12px;
+  border: 0;
+  border-left: 3px solid var(--fb-primary);
+  background: transparent;
+  color: var(--fb-tertiary);
+  text-align: left;
+  font: 400 22px/1.3 Anton, sans-serif;
+  letter-spacing: .03em;
+  text-transform: uppercase;
+  overflow-wrap: anywhere;
+}
+
+.player-detail-section h3 {
+  margin: 1rem 0 0.5rem;
+  font-size: 0.95rem;
+  font-weight: 700;
+}
+
+.player-detail-fixture-actions,
+.player-detail-market-presets {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.35rem;
+  margin-bottom: 0.75rem;
+}
+
+.player-detail-fixture-actions button,
+.player-detail-market-presets button {
+  box-sizing: border-box;
+  padding: 0.35rem 0.75rem;
+  border: 1px solid color-mix(in srgb, var(--fb-secondary) 12%, transparent);
+  background: var(--fb-surface);
+  font: inherit;
+  font-size: 12px;
+  font-weight: 600;
+  cursor: pointer;
+  transition:
+    background-color var(--fb-color-duration) var(--fb-color-ease),
+    border-color var(--fb-color-duration) var(--fb-color-ease);
+}
+
+.player-detail-fixture-actions button:is(:hover, :active),
+.player-detail-market-presets button:is(:hover, :active) {
+  background: var(--fb-subtle);
+}
+
+
+.player-detail-deltas {
+  margin: 0 0 0.75rem;
+  font-weight: 600;
+  font-size: 0.88rem;
+}
+
+.player-detail-table-wrap {
+  overflow-x: auto;
+}
+
+.player-detail-table {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 0.875rem;
+}
+
+.player-detail-table th,
+.player-detail-table td {
+  border: 1px solid var(--fb-line);
+  padding: 0.35rem 0.5rem;
+  text-align: left;
+}
+
+.player-detail-table thead th {
+  background: color-mix(in srgb, var(--fb-subtle) 55%, var(--fb-surface));
+  font-weight: 700;
+  white-space: nowrap;
+}
+
+.player-detail-table th:first-child,
+.player-detail-table td:first-child {
+  position: sticky;
+  left: 0;
+  background: var(--fb-surface);
+  z-index: 1;
+}
+
+.player-detail-news-list a {
+  color: var(--fb-secondary);
+  font-weight: 700;
+}
+
+.player-detail-chart {
+  background: #35353d;
+  padding: 0.75rem 0.5rem 0.35rem;
+}
+
+.player-detail-deltas .is-up {
+  color: var(--fb-success);
+  font-weight: 700;
+}
+
+.player-detail-deltas .is-mid {
+  color: var(--fb-warning);
+  font-weight: 700;
+}
+
+.player-detail-deltas .is-down {
+  color: var(--fb-primary);
+  font-weight: 700;
+}
+
+.player-detail-deltas .player-detail-market-delta {
+  font-weight: 400;
+  white-space: nowrap;
+}
+
+.player-detail-market-delta svg {
+  display: inline-block;
+  width: 1em;
+  height: 1em;
+  margin-inline-end: 0.15em;
+  fill: none;
+  stroke: currentColor;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+  stroke-width: 2;
+  vertical-align: -0.12em;
+}
+
+.player-detail-market-custom {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-end;
+  gap: 0.65rem 1rem;
+  margin-bottom: 0.75rem;
+}
+
+.player-detail-market-custom label {
+  display: flex;
+  flex-direction: column;
+  gap: 0.25rem;
+  font-size: 12px;
+  font-weight: 700;
+}
+
+.player-detail-market-custom input[type="date"],
+.player-detail-market-custom input[type="number"] {
+  box-sizing: border-box;
+  height: 2.25rem;
+  padding: 0 0.65rem;
+  border: 1px solid color-mix(in srgb, var(--fb-secondary) 12%, transparent);
+  background: var(--fb-surface);
+  font: inherit;
+  font-size: 12px;
+}
+
+.player-detail-market-custom button {
+  box-sizing: border-box;
+  height: 2.25rem;
+  padding: 0 0.85rem;
+  border: 1px solid color-mix(in srgb, var(--fb-secondary) 12%, transparent);
+  background: var(--fb-surface);
+  font: inherit;
+  font-size: 12px;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.player-detail-market-custom button:not(:disabled):is(:hover, :active) {
+  background: var(--fb-subtle);
+}
+
+.player-detail-market-custom button:disabled {
+  cursor: not-allowed;
+  opacity: 0.55;
+}
+
+.player-detail-match-list {
+  margin: 0 0 1rem;
+  padding-left: 1.25rem;
+}
+
+.player-detail-fantasy-logo {
+  width: 1.5rem;
+  height: 1.5rem;
+  vertical-align: middle;
+  margin-right: 0.35rem;
+}
+
+.player-detail-hierarchy,
+.player-detail-inline-icon {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  max-width: 20rem;
+  gap: 0.5rem;
+}
+
+.player-detail-hierarchy img,
+.player-detail-inline-icon img {
+  width: 2rem;
+  height: 2rem;
+}
+
+.player-detail-news-list {
+  margin: 0;
+  padding-left: 1.25rem;
+}
+
+.player-detail-news-list a {
+  color: var(--fb-secondary);
+  font-weight: 600;
+}
+
+.player-detail-news-list a:is(:hover, :focus-visible) {
+  color: var(--fb-primary);
+}
+
+.player-detail-news-source {
+  font-size: 12px;
+  font-weight: 500;
+  color: color-mix(in srgb, var(--fb-secondary) 65%, transparent);
+}
+
+.player-detail-injury-list {
+  margin: 0;
+  padding-left: 1.25rem;
+}
+
+.player-detail-injury-list li {
+  margin-bottom: 0.35rem;
+}
+
+.player-detail-injury-diagnosis {
+  display: block;
+  font-weight: 600;
+}
+
+.player-detail-injury-meta {
+  display: block;
+  font-size: 12px;
+  font-weight: 500;
+  color: color-mix(in srgb, var(--fb-secondary) 65%, transparent);
+}
+
+.player-detail-segment-errors .status-copy {
+  margin: 0 0 0.35rem;
+  text-align: left;
+  font-weight: 600;
+  font-size: 0.88rem;
+}
+
+.player-detail-section .status-copy {
+  margin: 0;
+  text-align: left;
+  font-weight: 600;
+  font-size: 0.88rem;
+}
+
+.player-detail-page { color:var(--fb-secondary); }
+.player-detail-panel { padding:24px; border:1px solid var(--fb-line); margin-bottom:20px; }
+.player-detail-header { grid-template-columns:minmax(0,1.1fr) minmax(0,1.1fr) auto; gap:24px; }
+.player-detail-header-identity { align-self:center; align-items:center; }
+.player-detail-header-text h1 { font:400 32px/1.2 Anton,sans-serif; letter-spacing:.03em; text-transform:uppercase; color:var(--fb-tertiary); }
+.player-detail-title-row { display:flex; flex-wrap:wrap; align-items:center; gap:12px; }
+.player-detail-header-facts { display:flex; flex-wrap:wrap; gap:8px 16px; font-size:14px; }
+.player-detail-header-facts p { display:flex; align-items:center; gap:16px; }
+.player-detail-header-facts .fb-separator { height:16px; }
+.player-detail-header-identity > .player-tile { height:180px; }
+.player-detail-header-identity .player-score-badge { left:6.6667%; }
+.player-detail-header-averages > h2 { font:400 20px/1.3 Anton,sans-serif; letter-spacing:.03em; text-transform:uppercase; color:var(--fb-tertiary); }
+.player-detail-page .player-detail-fixture-actions button { min-height:44px; font-size:14px; font-weight:500; color:var(--fb-secondary); }
+.player-detail-page .player-detail-averages-details .player-detail-table thead th { background:var(--fb-subtle); color:var(--fb-secondary); }
+.player-detail-table { font-size:14px; }
+.player-detail-table :is(th,td) { padding:12px; }
+.player-detail-header-actions .squad-tile-slot,.player-detail-header-actions .squad-player-hit-area,.player-detail-header-actions .squad-tile-controls { width:44px; height:44px; flex-basis:44px; }
+@media(max-width:1100px) { .player-detail-header { grid-template-columns:minmax(0,1fr) auto; } }
+@media(max-width:600px) { .player-detail-header { grid-template-columns:1fr; } .player-detail-header-actions { grid-row:auto; grid-column:1; justify-content:flex-start; } .player-detail-header-averages { grid-row:auto; } .player-detail-panel { padding:20px; } .fb-metric-grid { grid-template-columns:repeat(2,minmax(0,1fr)); } }
+
+.player-detail-chart { background:var(--fb-surface); border:1px solid var(--fb-line); padding:12px; }
+.player-detail-market-presets button { min-height:44px; font-size:14px; color:var(--fb-secondary); }
+.player-detail-page :is(.player-detail-fixture-actions,.player-detail-market-presets) button[aria-pressed="true"] { border-color: var(--fb-tertiary); background: var(--fb-surface); color: var(--fb-tertiary); box-shadow: inset 0 -3px var(--fb-tertiary); font-weight: 600; text-decoration: none; }
+.player-detail-deltas { display:flex; flex-wrap:wrap; gap:8px; align-items:center; font-size:14px; }
+.player-detail-deltas strong { font-size:24px; font-weight:500; }
+.player-detail-deltas :is(.is-up,.is-mid,.is-down) { color:var(--fb-secondary); }
+
 .player-detail-header-text h1 { scroll-margin-top: 80px; }
 .player-detail-context { margin: 0 0 12px; color: var(--fb-muted); font-size: 12px; line-height: 1.6; }
 .player-detail-recovery { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 16px; border-left: 3px solid var(--fb-warning); }
@@ -481,3 +836,12 @@
   .player-detail-panel { padding: 16px; }
   .player-detail-chart { padding: 8px 0; }
 }
+
+/* Period change: trend line plus colour scale (strong rise green, small rise neutral, fall red). */
+.player-detail-deltas .player-detail-market-delta { display: inline-flex; align-items: center; gap: 3px; font-weight: 600; }
+.player-detail-deltas .player-detail-market-delta.is-up { color: var(--fb-success); }
+.player-detail-deltas .player-detail-market-delta.is-mid { color: var(--fb-tertiary); }
+.player-detail-deltas .player-detail-market-delta.is-down { color: var(--fb-primary); font-weight: 600; }
+.player-detail-market-delta svg.player-detail-market-trend { width: 18px; height: 18px; margin: 0; fill: currentColor; stroke: none; }
+.player-detail-market-trend.is-up { color: var(--fb-success); }
+.player-detail-market-trend.is-down { color: var(--fb-primary); }

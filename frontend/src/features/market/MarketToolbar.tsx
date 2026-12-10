@@ -90,6 +90,8 @@ type MarketToolbarProps = {
   onClearFilters: () => void;
   suggestions?: readonly string[];
   notifications?: ReactNode;
+  /** All-columns filter button shown beside the search on card layouts. */
+  filtersControl?: ReactNode;
 };
 
 export function MarketToolbar({
@@ -104,6 +106,7 @@ export function MarketToolbar({
   onClearFilters,
   suggestions,
   notifications,
+  filtersControl,
 }: MarketToolbarProps) {
   useTranslation();
   return (
@@ -119,6 +122,7 @@ export function MarketToolbar({
             activeFilterCount={activeFilterCount}
             onClearFilters={onClearFilters}
             suggestions={suggestions}
+            filters={filtersControl}
           />
         ) : null}
         <div className="market-balance-actions">

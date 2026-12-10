@@ -188,3 +188,15 @@ for (const [theme, width] of [["light", 320], ["dark", 1440]] as const) {
     await expect(dialog).toBeHidden();
   });
 }
+
+test("the favorites sheet spans the full width of a phone", async ({ page }) => {
+  await mockApplication(page);
+  await mockScouting(page);
+  await page.addInitScript(() => localStorage.setItem("lfb-player-favorites:demo", '["1"]'));
+  await page.setViewportSize({ width: 565, height: 900 });
+  await page.goto("/players");
+  await page.getByRole("button", { name: "Favorites (1)", exact: true }).click();
+  const dialog = page.getByRole("dialog", { name: "Favorites and scouting" });
+  await expect(dialog).toBeVisible();
+  await expect.poll(async () => Math.round((await dialog.boundingBox())!.width)).toBe(565);
+});

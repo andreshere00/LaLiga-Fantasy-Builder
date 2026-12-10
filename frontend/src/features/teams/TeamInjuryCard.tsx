@@ -35,6 +35,14 @@ export function TeamInjuryCard({
   useTranslation();
   const role = hierarchy ? hierarchyPresentation(hierarchy) : null;
   const id = `injury-${index}`;
+  // A summary instead of a labelled form: diagnosis first, then when it ends and since when.
+  // Facts that were not published are left out rather than shown as dashes.
+  const facts = [
+    item.expectedReturn ? { key: "return", label: t("Expected return"), className: "is-return",
+      value: <Scraped text={item.expectedReturn} label={expectedReturnLabel(item.expectedReturn)} id={`${id}-return`} /> } : null,
+    item.startedOn ? { key: "start", label: t("Started"), className: undefined,
+      value: <time dateTime={item.startedOn}>{startedLabel(item.startedOn)}</time> } : null,
+  ].filter((fact) => fact != null);
   return (
     <li className="team-injury">
       <ProfilePhoto url={item.photoUrl ?? null} className="team-injury-photo"
@@ -45,58 +53,40 @@ export function TeamInjuryCard({
             <PlayerLink className="team-player-link" playerId={playerId} returnTo={returnTo}>{item.name}</PlayerLink>
           ) : <strong>{item.name}</strong>}
           <LineupFsyp points={points} />
+          {role ? (
+            <span className="team-hierarchy team-injury-role">
+              <span className="visually-hidden">{t("Hierarchy")}: </span>
+              <img src={role.icon} alt="" className={role.neutral ? "is-neutral" : undefined} />
+              {t(role.label)}
+            </span>
+          ) : hierarchyLoading ? <span className="team-note">{t("Loading")}</span> : null}
         </div>
-        <dl className="team-injury-facts">
-          <div>
-            <dt>{t("Hierarchy")}</dt>
-            <dd>
-              {role ? (
-                <span className="team-hierarchy">
-                  <img src={role.icon} alt="" className={role.neutral ? "is-neutral" : undefined} />
-                  {t(role.label)}
-                </span>
-              ) : hierarchyLoading ? <span className="team-note">{t("Loading")}</span> : "—"}
-            </dd>
+        {item.diagnosis ? (
+          <p className="team-injury-diagnosis">
+            <span className="visually-hidden">{t("Injury")}: </span>
+            <Scraped text={item.diagnosis} label={injuryDiagnosisLabel(item.diagnosis)} id={`${id}-type`} />
+          </p>
+        ) : null}
+        {facts.length > 0 ? (
+          <dl className="team-injury-facts">
+            {facts.map((fact) => (
+              <div key={fact.key} className={fact.className}><dt className="visually-hidden">{fact.label}</dt><dd>{fact.value}</dd></div>
+            ))}
+          </dl>
+        ) : null}
+        {item.status || item.reportUrl ? (
+          <div className="team-injury-foot">
+            {item.status ? (
+              <Badge><span className="visually-hidden">{t("Injury status")}: </span>{injuryPhaseLabel(item.status) ?? item.status}</Badge>
+            ) : null}
+            {item.reportUrl ? (
+              <a className="team-news-read" href={item.reportUrl} target="_blank" rel="noreferrer">
+                {t("Medical report")}
+                <span aria-hidden="true"> ↗</span>
+                <span className="visually-hidden"> {t("Opens in a new tab.")}</span>
+              </a>
+            ) : null}
           </div>
-          <div>
-            <dt>{t("Injury")}</dt>
-            <dd>
-              {item.diagnosis
-                ? <Scraped text={item.diagnosis} label={injuryDiagnosisLabel(item.diagnosis)} id={`${id}-type`} />
-                : "—"}
-            </dd>
-          </div>
-          <div>
-            <dt>{t("Injury status")}</dt>
-            <dd>
-              {item.status
-                ? <Badge>{injuryPhaseLabel(item.status) ?? item.status}</Badge>
-                : "—"}
-            </dd>
-          </div>
-          <div>
-            <dt>{t("Expected return")}</dt>
-            <dd>
-              {item.expectedReturn
-                ? <Scraped text={item.expectedReturn} label={expectedReturnLabel(item.expectedReturn)} id={`${id}-return`} />
-                : "—"}
-            </dd>
-          </div>
-          <div>
-            <dt>{t("Started")}</dt>
-            <dd>
-              {item.startedOn
-                ? <time dateTime={item.startedOn}>{startedLabel(item.startedOn)}</time>
-                : "—"}
-            </dd>
-          </div>
-        </dl>
-        {item.reportUrl ? (
-          <a className="team-news-read" href={item.reportUrl} target="_blank" rel="noreferrer">
-            {t("Medical report")}
-            <span aria-hidden="true"> ↗</span>
-            <span className="visually-hidden"> {t("Opens in a new tab.")}</span>
-          </a>
         ) : null}
       </div>
     </li>

@@ -12,7 +12,7 @@ import { GatePanel } from "../gates/GatePanel";
 import { MarketActionDialogs } from "./actions/MarketActionDialogs";
 import { useMarketActions } from "./actions/useMarketActions";
 import { marketColumnHeadings } from "./marketColumnHeadings";
-import { MarketListHead } from "./MarketListHead";
+import { MarketAllFilters, MarketListHead } from "./MarketListHead";
 import { MarketRowCells } from "./MarketRowView";
 import { PositionFilterContext } from "./cells/positionFilter";
 import { MarketScreenLoading } from "./MarketScreenLoading";
@@ -42,6 +42,7 @@ function MarketListContent() {
   useTranslation();
   const scouting = useScouting();
   const board = useMarketBoard();
+  const names = board.rows.map((row) => row.name);
   const favorites = scouting.favorites;
   const [filters, setFilters] = useState(createEmptyMarketFilters);
   const deferredFilters = useDeferredValue(filters);
@@ -96,7 +97,9 @@ function MarketListContent() {
         onFiltersChange={setFilters}
         activeFilterCount={filterCount}
         onClearFilters={clearFilters}
-        suggestions={board.rows.map((row) => row.name)}
+        suggestions={names}
+        filtersControl={<MarketAllFilters headings={columnHeadings} filters={filters} sellers={sellers}
+          names={names} onFiltersChange={setFilters} />}
         notifications={<><MarketOptions board={board} actions={marketActions} now={now}
           squad={board.ownSquadCards} /><MarketOffers cards={board.ownSquadCards}
           squadAvailable={board.ownSquadAvailable} /></>}
@@ -105,7 +108,6 @@ function MarketListContent() {
         <p role="status">{filterCount > 0
           ? t("{{0}} of {{1}} players · Filters active", { 0: visibleRows.length, 1: board.rows.length })
           : t("{{0}} of {{1}} players available", { 0: visibleRows.length, 1: board.rows.length })}</p>
-        <span>{t("Form: oldest → latest")}</span>
       </div> : null}
       {board.isDegraded ? (
         <p className="market-notice status-copy" role="status">
@@ -140,7 +142,7 @@ function MarketListContent() {
             headings={columnHeadings}
             filters={filters}
             sellers={sellers}
-            names={board.rows.map((row) => row.name)}
+            names={names}
             onFiltersChange={setFilters}
           />
           {visibleRows.map((row) => (

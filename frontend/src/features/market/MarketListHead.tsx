@@ -10,24 +10,34 @@ import type { MarketFilters } from "./marketFilters";
 
 const COLUMNS: MarketColumnKey[] = ["player", "position", "fsyp", "form", "marketValue", "availability", "sealEnd", "sellOptions"];
 
-export function MarketListHead({ headings, filters, sellers, names = [], onFiltersChange }: {
+type MarketFilterProps = {
   headings: Record<MarketColumnKey, MarketColumnHeading>;
   filters: MarketFilters;
   sellers: readonly string[];
   names?: readonly string[];
   onFiltersChange: (filters: MarketFilters) => void;
-}) {
+};
+
+/** Every column's filter in one sheet, for card layouts where the column headings are hidden. */
+export function MarketAllFilters({ headings, filters, sellers, names = [], onFiltersChange }: MarketFilterProps) {
   useTranslation();
-  const [editor, setEditor] = useState<{ column: MarketColumnKey; draft: MarketFilters } | null>(null);
   const filterable = COLUMNS.filter(isMarketColumnFilterable);
   const activeCount = filterable.filter((column) => headings[column].filtered).length;
   return (
+    <AllColumnFiltersSheet filters={filters} columns={filterable} activeCount={activeCount}
+      title={t("Market filters")} columnLabel={marketColumnBaseLabel} onApply={onFiltersChange}
+      renderFields={(column, draft, setDraft) => <MarketColumnFilterFields column={column} filters={draft}
+        sellers={sellers} names={names} onChange={setDraft}
+        onClearColumn={() => setDraft(clearMarketColumnFilter(draft, column))} />} />
+  );
+}
+
+/** Table headings: each filterable heading opens that column's filter. */
+export function MarketListHead({ headings, filters, sellers, names = [], onFiltersChange }: MarketFilterProps) {
+  useTranslation();
+  const [editor, setEditor] = useState<{ column: MarketColumnKey; draft: MarketFilters } | null>(null);
+  return (
     <li className="market-row market-head">
-      <AllColumnFiltersSheet filters={filters} columns={filterable} activeCount={activeCount}
-        title={t("Market filters")} columnLabel={marketColumnBaseLabel} onApply={onFiltersChange}
-        renderFields={(column, draft, setDraft) => <MarketColumnFilterFields column={column} filters={draft}
-          sellers={sellers} names={names} onChange={setDraft}
-          onClearColumn={() => setDraft(clearMarketColumnFilter(draft, column))} />} />
       {COLUMNS.map((column) => (
         <span key={column} className={(column === "player" ? "market-head-player " : "") + "market-head-cell market-head-cell-" + column}>
           {isMarketColumnFilterable(column) ? (

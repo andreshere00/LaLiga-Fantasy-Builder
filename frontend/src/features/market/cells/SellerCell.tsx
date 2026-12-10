@@ -4,6 +4,7 @@ import { Link } from "react-router-dom";
 import { MarketActionMenu } from "../actions/MarketActionMenu";
 import type { MarketActionsApi } from "../actions/useMarketActions";
 import type { MarketActionContext } from "../actions/marketActions";
+import bidIconUrl from "../../../assets/button_bid.svg";
 import { ManagerIdentity } from "../../shell/ManagerIdentity";
 import { bidCountLabel, type MarketRow } from "../model/row";
 
@@ -40,13 +41,25 @@ function SellerName({ row }: { row: MarketRow }) {
   );
 }
 
+/** Bid count as an auction icon and a number; the word stays for assistive tech and tooltips. */
+export function BidCount({ count }: { count: number | null | undefined }) {
+  useTranslation();
+  const label = bidCountLabel(count);
+  return (
+    <span className={"market-bid-count" + (count ? " has-bids" : "")} title={t("Bids: ") + label}>
+      <img className="market-bid-count-icon" src={bidIconUrl} alt="" aria-hidden="true" />
+      <span className="visually-hidden">{t("Bids: ")}</span>{label}
+    </span>
+  );
+}
+
 export function SellerCell({ row, actionContext, actions }: SellerCellProps) {
   useTranslation();
   return (
     <span className="market-seller-wrap">
-      <MarketActionMenu row={row} context={actionContext} actions={actions} />
+      <MarketActionMenu row={row} context={actionContext} actions={actions} showBidAmount />
       <SellerName row={row} />
-      <span className="market-bid-count">{t("Bids: ")}{bidCountLabel(row.numberOfBids)}</span>
+      <BidCount count={row.numberOfBids} />
     </span>
   );
 }

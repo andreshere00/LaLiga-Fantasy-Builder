@@ -28,7 +28,7 @@ import { LineupFormBadge } from "./LineupFormBadge";
 import { LineupPlayerDialog } from "./LineupPlayerDialog";
 import { RecentPoints } from "./RecentPoints";
 import { TeamMeter } from "./TeamMeter";
-import { TeamSummary } from "./TeamSummary";
+import { TeamHelp, TeamSummary, TeamWidgetHead } from "./TeamSummary";
 import { alternativeLines, pitchLineLabel, pitchLines, type PitchLine } from "./teamPitch";
 import { starterProbabilityTone } from "../players/starterProbability";
 import { useRecentPoints } from "./useRecentPoints";
@@ -104,6 +104,7 @@ export function TeamLineupSection({
   const selectedRow = selected?.playerId
     ? board.rows.find((item) => item.playerId === selected.playerId) ?? null
     : null;
+  const alternativesNote = t("Open a group to compare its players.");
   const outlookOf = (player: Entry) => player.playerId
     ? outlooks.get(player.playerId) as Outlook | undefined
     : undefined;
@@ -122,9 +123,8 @@ export function TeamLineupSection({
         <>
           <div className="team-lineup-board">
             <div>
-              <h3 id="team-starters-title">{t("Starters")}</h3>
-              <TeamSummary id="team-summary-starters" widget="starters" />
-              <p className="team-note">{t("Select a player for details and actions.")}</p>
+              <TeamWidgetHead id="team-starters-title" summaryId="team-summary-starters" widget="starters"
+                title={t("Starters")} note={t("Select a player for details and actions.")} />
               <div
                 className="team-pitch"
                 role="group"
@@ -169,7 +169,10 @@ export function TeamLineupSection({
             <div className="team-alternatives">
               <LineupCoach prediction={prediction} heading={t("Coach")} subtitle={t("How predictable the XI is for this matchday.")} />
               <div className="team-alternatives-head">
-                <h3 id="team-alternatives-title">{t("Alternatives")}</h3>
+                <div className="team-widget-head">
+                  <h3 id="team-alternatives-title">{t("Alternatives")}</h3>
+                  <TeamHelp widget="alternatives" label={t("Alternatives")} note={alternativesNote} />
+                </div>
                 {groups.length > 1 ? (
                   <Button
                     variant="outline"
@@ -183,10 +186,7 @@ export function TeamLineupSection({
                   </Button>
                 ) : null}
               </div>
-              <div className="team-alternatives-intro">
-                <TeamSummary id="team-summary-alternatives" widget="alternatives" />
-                <p className="team-note">{t("Open a group to compare its players.")}</p>
-              </div>
+              <TeamSummary id="team-summary-alternatives" widget="alternatives" note={alternativesNote} />
               {groups.map((group) => (
                 <Collapsible.Root
                   key={group.line}

@@ -196,6 +196,18 @@ export function newsItemHref(item: Record<string, unknown> | null): string | nul
   return null;
 }
 
+/** FutbolFantasy player page URL, or null when it is not an https link on that site. */
+export function futbolFantasySourceHref(raw: unknown): string | null {
+  const value = text(raw);
+  if (!value) return null;
+  try {
+    const url = new URL(value);
+    return url.protocol === "https:" && url.hostname === "www.futbolfantasy.com" ? url.href : null;
+  } catch {
+    return null;
+  }
+}
+
 export function formatChartAxisDate(raw: string): string {
   if (!raw) return "";
   const parsed = new Date(raw);

@@ -56,6 +56,10 @@ become 0°C; out-of-window or past kickoffs skip unnecessary forecast calls.
   overview calculates completed years using the current date in Europe/Madrid
   and omits age when the birth date is unavailable.
 
+- **`profile.source_url`** is the scraped FutbolFantasy player page. It is set
+  only for an `https://www.futbolfantasy.com/jugadores/...` URL with no query or
+  fragment, and is `null` otherwise, so clients can link to it as the source.
+
 - **`segment_errors`**: only segments that failed upstream or were skipped
   because scraping is disabled (`SCRAPING_BASE_URL` unset). **`market` is never
   disabled.** **`upcoming` is not disabled** for a missing OpenWeather key.

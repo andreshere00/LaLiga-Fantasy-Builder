@@ -55,7 +55,7 @@
 .scouting-refresh .fb-button { flex-shrink:0; font-size:12px; }
 .scouting-unread { padding:2px 6px; background:var(--fb-primary); color:var(--fb-on-brand); font-size:12px; }
 @media (max-width:600px) {
-  .fb-dialog.scouting-panel { padding:16px; max-height:90dvh; }
+  .fb-dialog.scouting-panel { width:100%; padding:16px; max-height:90dvh; }
   .scouting-filters { grid-template-columns:minmax(0, 1fr) minmax(130px, .85fr); gap:8px; }
   .scouting-card { padding:12px; }
 }
@@ -70,3 +70,5 @@
   .scouting-form .player-score-badge { width:20px; height:20px; }
   .scouting-preferences .scouting-lead-time { align-items:stretch; flex-direction:column; gap:4px; }
 }
+/* Shown instead of the label only where a page hides the label (Players toolbar on phones). */
+.scouting-trigger-count { display:none; }

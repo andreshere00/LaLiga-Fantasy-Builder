@@ -1,0 +1,66 @@
+/* Availability notice under the player's name: a status edge, never colour alone (the title names it). */
+.player-injury-alert {
+  display: flex;
+  align-items: flex-start;
+  gap: 12px;
+  max-width: 36rem;
+  margin: 4px 0 0;
+  padding: 12px 14px;
+  border: 1px solid var(--fb-line);
+  border-left: 4px solid var(--fb-failure);
+  background: var(--fb-subtle);
+  color: var(--fb-secondary);
+}
+
+.player-injury-alert.is-doubt { border-left-color: var(--fb-warning); }
+
+.player-injury-alert-icon {
+  width: 24px;
+  height: 24px;
+  flex: none;
+  object-fit: contain;
+}
+
+.player-injury-alert-body {
+  display: grid;
+  gap: 4px;
+  min-width: 0;
+}
+
+.player-injury-alert-body p { margin: 0; }
+
+.player-injury-alert-title {
+  font-size: 15px;
+  line-height: 1.35;
+  color: var(--fb-tertiary);
+}
+
+.player-injury-alert-title strong {
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: .02em;
+}
+
+.player-injury-alert-facts {
+  display: flex;
+  flex-wrap: wrap;
+  column-gap: 14px;
+  row-gap: 2px;
+  font-size: 13px;
+  line-height: 1.4;
+}
+
+.player-injury-alert-return { font-weight: 600; color: var(--fb-tertiary); }
+
+.player-injury-alert-link {
+  justify-self: start;
+  display: inline-flex;
+  align-items: center;
+  min-height: 44px;
+  margin-block: -10px -12px;
+  font-size: 13px;
+  font-weight: 500;
+  color: var(--fb-secondary);
+}
+
+.player-injury-alert-link:hover { color: var(--fb-tertiary); }

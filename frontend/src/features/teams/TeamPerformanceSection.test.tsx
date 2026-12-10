@@ -182,7 +182,7 @@ describe("TeamPerformanceSection", () => {
     expect(screen.queryByText("Other competitions are unavailable.")).toBeNull();
   });
 
-  it("TeamPerformanceSection_about_block_is_a_one_line_toggle_that_opens_the_three_descriptions", () => {
+  it("TeamPerformanceSection_each_widget_heading_has_a_help_button_instead_of_a_visible_about_bar", () => {
     render(
       <MemoryRouter><TeamPerformanceSection
         performance={performance}
@@ -195,14 +195,13 @@ describe("TeamPerformanceSection", () => {
         onRetry={vi.fn()}
       /></MemoryRouter>,
     );
-    const toggle = screen.getByRole("button", { name: /About/ });
-    expect(toggle.textContent).toContain("Overview · Previous matches · Upcoming matches");
-    expect(toggle.getAttribute("aria-expanded")).toBe("false");
-    const list = document.getElementById("team-about-list") as HTMLElement;
-    expect(list.hidden).toBe(true);
-    fireEvent.click(toggle);
-    expect(toggle.getAttribute("aria-expanded")).toBe("true");
-    expect(list.hidden).toBe(false);
-    expect(list.querySelectorAll("dd")).toHaveLength(3);
+    for (const name of ["Overview", "Previous matches", "Upcoming matches"]) {
+      expect(screen.getByRole("heading", { name })).toBeTruthy();
+      expect(screen.getByRole("button", { name: `About ${name}` })).toBeTruthy();
+    }
+    const summaries = document.querySelectorAll(".team-summary");
+    expect(summaries).toHaveLength(3);
+    for (const summary of summaries) expect(summary.classList.contains("visually-hidden")).toBe(true);
+    expect(document.getElementById("team-about-list")).toBeNull();
   });
 });

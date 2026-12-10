@@ -6,7 +6,7 @@ import { useSearchParams } from "react-router-dom";
 
 import { scoreWeekLabel } from "../../api/mappers";
 import { SearchIcon, WarningIcon } from "../shell/icons";
-import builderIconUrl from "../../assets/icon_builder_white.svg";
+import builderIconUrl from "../../assets/icon_ai_sparkles_white.svg";
 import saveCartridgeIconUrl from "../../assets/save_cartridge.svg";
 import { PlayersRankingPanel } from "./PlayersRankingPanel";
 import { LaligaStandingsPanel } from "./LaligaStandingsPanel";
@@ -56,6 +56,19 @@ import { MarketOffers } from "../market/offers/MarketOffers";
 import { MarketOffersProvider } from "../market/offers/MarketOffersContext";
 import { useOwnSquadOffers } from "../market/offers/useOwnSquadOffers";
 import "./LineupPage.css";
+import { SectionMenu, type SectionMenuItem } from "../../components/ui/SectionMenu";
+import { materialIconPaths } from "../../assets/material-icons/paths";
+
+const sectionIcon = (path: string) => <svg viewBox="0 0 24 24" focusable="false"><path d={path} /></svg>;
+
+/** Page sections in phone reading order; the menu jumps to each one. */
+const LINEUP_SECTIONS: readonly SectionMenuItem[] = [
+  { id: "lineup-board", label: "Lineup", icon: sectionIcon(materialIconPaths.account_circle) },
+  { id: "lineup-squad", label: "Squad", icon: sectionIcon(materialIconPaths.groups) },
+  { id: "lineup-ranking", label: "Players Ranking", icon: sectionIcon(materialIconPaths.bar_chart) },
+  { id: "lineup-fixtures", label: "Fixtures", icon: sectionIcon(materialIconPaths.event) },
+  { id: "lineup-standings", label: "Standings", icon: sectionIcon(materialIconPaths.assignment) },
+];
 
 const RECOMMEND_COPY = "Lineup builder";
 
@@ -239,13 +252,14 @@ function LineupPageContent() {
     <section className="lineup-page" data-layout-profile={LINEUP_LAYOUT_PROFILE}>
       <MarketOffers showTrigger={false} cards={squadOffers.cards}
         squadAvailable={squadOffers.squadAvailable} />
+      <SectionMenu label="Lineup sections" sections={LINEUP_SECTIONS} />
       {board.errorMessage ? (
         <p className="status-copy" role="alert">
           {t(board.errorMessage)}
         </p>
       ) : null}
       <div className="board">
-        <div className="board-controls-bar side-panel">
+        <div id="lineup-board" className="board-controls-bar side-panel">
           <h1 className="board-controls-title">
             {board.titleName ? t("{{0}}’s lineup", { 0: board.titleName }) : t("Your lineup")}
           </h1>
@@ -308,7 +322,7 @@ function LineupPageContent() {
                           {board.formationOptions.map((option) => (
                             <Select.Item key={option.value} value={option.value} className="fb-item">
                               <Select.ItemText>{t(option.label)}</Select.ItemText>
-                              <Select.ItemIndicator aria-hidden="true">✓</Select.ItemIndicator>
+                              <Select.ItemIndicator aria-hidden="true">←</Select.ItemIndicator>
                             </Select.Item>
                           ))}
                         </Select.List>
@@ -321,7 +335,7 @@ function LineupPageContent() {
               )}
             </div>
             <div className="control-block recommend">
-              <span className="field-label">{t("Build lineup")}</span>
+              <span className="field-label">{t("Assistant")}</span>
               <div className="quiet-control-shell">
                 <button type="button" className="recommend-button" onClick={() => setBuilderOpen(true)}>
                   <span className="recommend-button-text">{t(RECOMMEND_COPY)}</span>
@@ -335,7 +349,6 @@ function LineupPageContent() {
               </div>
             </div>
             <div className="control-block save-lineup">
-              <span className="field-label">{t("Save lineup")}</span>
               <Help content={saveReason}
                 trigger={<div className="accent-control-shell save-lineup-shell" />}>
                 <button
@@ -364,7 +377,6 @@ function LineupPageContent() {
             </div>
             <div className="controls-zone controls-zone-end">
             <div className="control-block team-value">
-              <span className="field-label">{t("Team value")}</span>
               <TeamValueBox
                 evolution={board.teamValueEvolution}
                 historyLoading={board.teamValueHistoryLoading}
@@ -375,7 +387,7 @@ function LineupPageContent() {
           </div>
         </div>
 
-        <div className="column column-players">
+        <div id="lineup-ranking" className="column column-players">
           <PlayersRankingPanel
             ranking={board.ranking}
             selectedTeamId={board.selectedTeamId}
@@ -584,7 +596,7 @@ function LineupPageContent() {
           </div>
         </div>
 
-        <div className="column column-team">
+        <div id="lineup-squad" className="column column-team">
           <div
             className={
               picking
@@ -593,13 +605,18 @@ function LineupPageContent() {
             }
           >
             <h2 className="column-title">
-              {board.titleName ? t("{{0}}’s squad", { 0: board.titleName }) : t("Your squad")}<span className="squad-count">{squadCountLabel(board.squad.length)}</span>
+              {board.titleName ? t("{{0}}’s squad", { 0: board.titleName }) : t("Your squad")}
             </h2>
+            {/* Count and filter share one row instead of stacking under the title. */}
             <div className="squad-filter-bar">
+              <span className="squad-count">{squadCountLabel(board.squad.length)}</span>
               <button ref={filterButton} type="button"
                 className={filterCount > 0 ? "squad-filter-open is-active" : "squad-filter-open"}
                 aria-haspopup="dialog" aria-expanded={filterOpen}
                 onClick={() => setFilterOpen(true)}>
+                <svg className="squad-filter-icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false">
+                  <path d="M3 5h18l-7 8.5V19l-4 2v-7.5L3 5z" />
+                </svg>
                 {filterCount > 0 ? t("Filter squad, {{0}} active", { 0: filterCount }) : t("Filter squad")}
               </button>
               {filterCount > 0 ? (

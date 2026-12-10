@@ -11,25 +11,35 @@ import type { PlayersFilters } from "./playersSearchParams";
 
 const COLUMNS: PlayersColumnKey[] = ["team", "position", "fsyp", "form", "marketValue", "availability", "owner"];
 
-export function PlayersListHead({ headings, filters, owners, teams, names = [], onFiltersChange }: {
+type PlayersFilterProps = {
   headings: Record<PlayersColumnKey, PlayersColumnHeading>;
   filters: PlayersFilters;
   owners: readonly string[];
   teams: readonly string[];
   names?: readonly string[];
   onFiltersChange: (patch: Partial<PlayersFilters>) => void;
-}) {
+};
+
+/** Every column's filter in one sheet, for card layouts where the column headings are hidden. */
+export function PlayersAllFilters({ headings, filters, owners, teams, names = [], onFiltersChange }: PlayersFilterProps) {
   useTranslation();
-  const [editor, setEditor] = useState<{ column: PlayersColumnKey; draft: PlayersFilters } | null>(null);
   const ALL: PlayersColumnKey[] = ["name", ...COLUMNS];
   const activeCount = ALL.filter((column) => headings[column].filtered).length;
   return (
+    <AllColumnFiltersSheet filters={filters} columns={ALL} activeCount={activeCount}
+      title={t("Player filters")} columnLabel={playersColumnBaseLabel} onApply={onFiltersChange}
+      renderFields={(column, draft, setDraft) => <PlayersColumnFilterFields column={column} filters={draft}
+        owners={owners} teams={teams} names={names} onChange={setDraft}
+        onClearColumn={() => setDraft(clearPlayersColumnFilter(draft, column))} />} />
+  );
+}
+
+/** Table headings: each heading opens that column's filter. */
+export function PlayersListHead({ headings, filters, owners, teams, names = [], onFiltersChange }: PlayersFilterProps) {
+  useTranslation();
+  const [editor, setEditor] = useState<{ column: PlayersColumnKey; draft: PlayersFilters } | null>(null);
+  return (
     <li className="market-row market-head market-head-row players-head-row" role="row">
-      <AllColumnFiltersSheet filters={filters} columns={ALL} activeCount={activeCount} role="columnheader"
-        title={t("Player filters")} columnLabel={playersColumnBaseLabel} onApply={onFiltersChange}
-        renderFields={(column, draft, setDraft) => <PlayersColumnFilterFields column={column} filters={draft}
-          owners={owners} teams={teams} names={names} onChange={setDraft}
-          onClearColumn={() => setDraft(clearPlayersColumnFilter(draft, column))} />} />
       {/* Out of the grid flow: names the photo column for assistive tech only. */}
       <span role="columnheader" className="visually-hidden">{t("Photo")}</span>
       <span role="columnheader" className="market-head-cell players-player-heading">

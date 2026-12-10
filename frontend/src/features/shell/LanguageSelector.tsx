@@ -12,7 +12,8 @@ export function LanguageSelector() {
         strokeWidth="1.75" strokeLinecap="round" strokeLinejoin="round"
         aria-hidden="true" focusable="false" style={{ flexShrink: 0 }}>
         <circle cx="12" cy="12" r="9" />
-        <ellipse cx="12" cy="12" rx="4" ry="9" />
+        <ellipse className="language-globe-meridian" cx="12" cy="12" rx="9" ry="9" />
+        <ellipse className="language-globe-meridian is-second" cx="12" cy="12" rx="9" ry="9" />
         <path d="M3 12h18" />
       </svg>
       <Select.Value className="visually-hidden" />
@@ -21,7 +22,7 @@ export function LanguageSelector() {
       <Select.Popup className="fb-selection-popup"><Select.List>
         {items.map(item => <Select.Item className="fb-item" key={item.value} value={item.value}>
           <Select.ItemText><span lang={item.value}>{item.label}</span></Select.ItemText>
-          <Select.ItemIndicator aria-hidden="true">✓</Select.ItemIndicator>
+          <Select.ItemIndicator aria-hidden="true">←</Select.ItemIndicator>
         </Select.Item>)}
       </Select.List></Select.Popup>
     </Select.Positioner></Select.Portal>

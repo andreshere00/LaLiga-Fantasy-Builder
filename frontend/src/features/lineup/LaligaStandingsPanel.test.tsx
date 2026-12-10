@@ -38,7 +38,7 @@ describe("LaligaStandingsPanel", () => {
       const table = await screen.findByRole("table");
       const headers = within(table).getAllByRole("columnheader").map((cell) => cell.textContent);
       expect(headers[1]).toBe("Equipo");
-      expect(headers.at(-1)).toBe("Últimos 5");
+      expect(headers.at(-1)).toBe("Últimos 5→");
     } finally {
       await i18n.changeLanguage("en");
     }
@@ -55,7 +55,7 @@ describe("LaligaStandingsPanel", () => {
     expect(within(first).getAllByRole("cell").map((cell) => cell.textContent))
       .toEqual(["1", "16", "6", "0", "0", "6", "0", "+6", "WWWWW"]);
     expect(screen.getByRole("rowheader", { name: "Club 20" })).toBeTruthy();
-    expect(screen.getByText("2026/27 · Completed matches")).toBeTruthy();
+    expect(screen.getByText("2026/27")).toBeTruthy();
     expect(screen.getByText(/Source updated/)).toBeTruthy();
     expect(fetchMock.mock.calls[0][0]).toBe("/api/competitions/1/standings?mode=completed");
   });

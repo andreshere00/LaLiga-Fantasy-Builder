@@ -1,6 +1,25 @@
 *,*::before,*::after { box-sizing:border-box; }
 html { scroll-padding-top:calc(var(--app-header-height,0px) + 56px); }
-body { margin:0; min-height:100vh; background:var(--fb-bg) linear-gradient(180deg,var(--fb-bg-start),var(--fb-bg) 480px) no-repeat fixed; color:var(--fb-secondary); }
+body { margin:0; min-height:100vh; background:var(--fb-bg) linear-gradient(180deg,var(--fb-bg-glow),var(--fb-bg) 480px) no-repeat fixed; color:var(--fb-secondary); isolation:isolate; }
+/* Ambient background: two soft washes (a faint coral tint and a glow lighter than the page) drift
+   slowly behind the page, in both themes: dark uses a raised grey glow, not black. An empty fixed
+   layer, so only its transform animates; content never moves. */
+body::before {
+  content:""; position:fixed; inset:-25%; z-index:-1; pointer-events:none;
+  background:
+    radial-gradient(40% 35% at 22% 28%, color-mix(in srgb, var(--fb-primary) var(--fb-bg-tint), transparent), transparent 70%),
+    radial-gradient(45% 40% at 78% 72%, color-mix(in srgb, var(--fb-bg-glow) 80%, transparent), transparent 70%);
+  animation:fb-ambient-drift 48s ease-in-out infinite alternate;
+  will-change:transform;
+}
+/* One quick clockwise turn for refresh and reload glyphs on hover; reduced motion zeroes it. */
+@keyframes fb-refresh-spin { from { transform:rotate(0deg); } to { transform:rotate(360deg); } }
+
+@keyframes fb-ambient-drift {
+  from { transform:translate3d(-6%,-4%,0) rotate(0deg); }
+  to { transform:translate3d(6%,5%,0) rotate(8deg); }
+}
+@media(prefers-reduced-motion:reduce) { body::before { animation:none; } }
 button,input,select,textarea { font-family:inherit; }
 button { color:inherit; }
 /* Links stay free of underlines in every state, including portaled content. */
@@ -25,4 +44,17 @@ button { color:inherit; }
 .notice { margin:0; padding:12px 24px; background:var(--fb-coral); color:var(--fb-on-coral); }
 h1,h2,h3 { font-family:Anton,sans-serif; font-weight:400; letter-spacing:.03em; text-transform:uppercase; color:var(--fb-tertiary); }
 .visually-hidden { position:absolute; width:1px; height:1px; padding:0; margin:-1px; overflow:hidden; clip:rect(0,0,0,0); white-space:nowrap; border:0; }
+/* Every hover, press and focus change eases in: zero specificity, so a component's own transition wins.
+   Colour, border, outline and opacity only; transforms stay off containers with sticky children. */
+:where(a, button, input, select, textarea, summary, label, [role="button"], [role="link"], [role="menuitem"],
+  [role="menuitemradio"], [role="option"], [role="tab"], [role="switch"], [role="checkbox"], [role="radio"],
+  [tabindex], tr, li, .fb-card, .fb-panel) {
+  transition-property:background-color, border-color, color, outline-color, opacity, fill, stroke;
+  transition-duration:var(--fb-color-duration);
+  transition-timing-function:var(--fb-color-ease);
+}
+:where(a, button, [role="button"], [role="menuitem"], [role="tab"]) :where(svg, path, img) {
+  transition:fill var(--fb-color-duration) var(--fb-color-ease), stroke var(--fb-color-duration) var(--fb-color-ease),
+    opacity var(--fb-color-duration) var(--fb-color-ease);
+}
 @media(prefers-reduced-motion:reduce) { *,*::before,*::after { animation-duration:0s !important; transition-duration:0s !important; } }

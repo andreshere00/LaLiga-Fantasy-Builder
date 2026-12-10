@@ -1,7 +1,8 @@
 import { decimal } from "../../i18n/format";
 import { t, useTranslation } from "../../i18n";
 import { Dialog } from "../../components/ui/Dialog";
-import type { PlayerAverage } from "./playerAverages";
+import type { AverageBaseline, PlayerAverage } from "./playerAverages";
+import { BaselineReading } from "./PlayerAverageBaseline";
 import { METRIC_GROUPS, METRIC_GUIDE, metricSource, seasonMetricShare } from "./playerMetricGuide";
 import "./PlayerPerformanceDialog.css";
 
@@ -29,9 +30,10 @@ function EventShare({ title, partLabel, remainderLabel, share }: {
 }
 
 /** Full-width reading space keeps the expanded statistics out of the identity header. */
-export function PlayerPerformanceDialog({ rows, playerName, onClose }: {
+export function PlayerPerformanceDialog({ rows, playerName, onClose, baselines }: {
   rows: readonly PlayerAverage[];
   playerName: string;
+  baselines?: ReadonlyMap<string, AverageBaseline>;
   onClose: () => void;
 }) {
   useTranslation();
@@ -79,7 +81,8 @@ export function PlayerPerformanceDialog({ rows, playerName, onClose }: {
                 <small>{t(METRIC_GUIDE[row.code]?.meaning ?? "An event count supplied by this data source.")}</small>
                 {!commonSource ? <span className="player-metric-source">{metricSource(row)}</span> : null}
               </dt>
-              <dd><strong>{decimal(row.value!, 2)}</strong><span>{t("/ match")}</span></dd>
+              <dd><strong>{decimal(row.value!, 2)}</strong><span>{t("/ match")}</span>
+                <BaselineReading row={row} baseline={baselines?.get(row.code)} /></dd>
             </div>)}</dl>
           </section>;
         })}

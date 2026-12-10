@@ -703,6 +703,7 @@ export const playerProfileSchema = responseSchema(
       readObject({ title: z.string(), url: z.string().nullable().optional(), publishedAt: z.string().nullable().optional(), source: nullableString.optional() }),
     ),
     averages: z.array(readObject({ code: z.string(), label: z.string(), value: z.number().nullable().optional() })),
+    sourceUrl: nullableString.optional(),
   }),
 );
 
