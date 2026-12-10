@@ -1,5 +1,5 @@
 import { expect, test, type Page } from "@playwright/test";
-import { catalog, marketFixture, mockApplication } from "./fixtures";
+import { catalog, marketFixture, mockApplication, standingsFixture } from "./fixtures";
 
 const clubs = {
   clubs: [
@@ -238,4 +238,29 @@ test("the squad tab links to player details and to the club player list", async 
   await expect(squadLink).toHaveAttribute("href", /\/players\/\d+/);
   const comparison = page.getByRole("link", { name: /Compare all FC Barcelona players/ });
   await expect(comparison).toHaveAttribute("href", "/players?team=FC+Barcelona");
+});
+
+test("the masthead rank opens the LALIGA standings with the club's row marked", async ({ page }) => {
+  await installClubs(page);
+  await page.route(/\/api\/competitions\/\d+\/standings/, (route) => route.fulfill({ json: {
+    ...standingsFixture,
+    rows: standingsFixture.rows.map((row: { team: Record<string, unknown> }, index: number) =>
+      index === 2 ? { ...row, team: { ...row.team, id: 4, name: "FC Barcelona" } } : row),
+  } }));
+  await page.setViewportSize({ width: 390, height: 844 });
+  await page.goto("/teams/4");
+  const rank = page.getByRole("button", { name: /LaLiga position 3.*Open LALIGA standings/ });
+  await expect(rank).toHaveAttribute("aria-haspopup", "dialog");
+  expect((await rank.boundingBox())!.height).toBeGreaterThanOrEqual(44);
+  await rank.click();
+  const dialog = page.getByRole("dialog", { name: "LALIGA standings" });
+  const current = dialog.locator('tr[aria-current="true"]');
+  await expect(current).toHaveCount(1);
+  await expect(current).toContainText("FC Barcelona");
+  const box = (await dialog.boundingBox())!;
+  expect(box.x).toBeGreaterThanOrEqual(0);
+  expect(box.x + box.width).toBeLessThanOrEqual(390);
+  await page.keyboard.press("Escape");
+  await expect(dialog).toHaveCount(0);
+  await expect(rank).toBeFocused();
 });

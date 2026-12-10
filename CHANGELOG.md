@@ -8,6 +8,7 @@ entry, not a claim that every optional provider or deployment gate is complete.
 
 ### Frontend
 
+- The Teams masthead rank opens the LALIGA standings in a dialog, with the club's row marked.
 - **Build lineup** uses a sparkle icon to signal AI generation.
 - On phones the **Favorites and scouting** sheet spans the full screen width.
 - The alerts bell swings briefly on hover; it holds still under reduced motion.

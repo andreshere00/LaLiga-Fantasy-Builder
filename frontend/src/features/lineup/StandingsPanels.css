@@ -172,3 +172,13 @@
 @media (prefers-reduced-motion: reduce) {
   .standings-actions .fb-button svg { animation:none !important; }
 }
+
+/* Standings opened from another page (Teams): the dialog is the frame, so the card drops its own. */
+.standings-panel--embedded { border: 0; padding: 0; background: transparent; }
+.standings-panel--embedded > :is(.fb-card-header, .fb-card-content) { padding-inline: 0; }
+.standings-panel--embedded > .fb-card-header { padding-top: 0; }
+/* The club the page is about: a coral bar on the position cell plus a faint tint across the row. */
+.standings-table tr.standing-row--current > :is(th, td) {
+  background: color-mix(in srgb, var(--fb-primary) 10%, var(--fb-surface));
+}
+.standings-table tr.standing-row--current > :first-child { border-left: 3px solid var(--fb-primary); font-weight: 700; }

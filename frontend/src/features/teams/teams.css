@@ -23,12 +23,22 @@
 }
 .team-masthead h1 { min-width: 0; overflow-wrap: anywhere; }
 /* League position beside the name: the number is the glanceable cue, the line under it the context. */
+/* It opens the full LALIGA standings, so it is a button: a chevron and a hover tint say so. */
 .team-rank {
   display: grid;
-  grid-template-columns: auto auto;
+  grid-template-columns: auto auto auto;
   align-items: center;
   gap: 10px;
+  min-height: 44px;
   margin: 0 0 0 8px;
+  padding: 0 8px 0 0;
+  border: 0;
+  border-radius: 0;
+  background: transparent;
+  font-family: var(--fb-font-body);
+  text-align: start;
+  cursor: pointer;
+  transition: background-color var(--fb-color-duration) var(--fb-color-ease);
   color: var(--fb-muted);
   font-size: 13px;
   font-weight: 500;
@@ -45,6 +55,21 @@
   background: var(--fb-primary);
   font: 400 28px/1 Anton, "Arial Narrow", sans-serif;
 }
+.team-rank:hover { background: var(--fb-subtle); color: var(--fb-secondary); }
+.team-rank:focus-visible { outline: 2px solid var(--fb-focus); outline-offset: 3px; }
+.team-rank-icon {
+  width: 18px;
+  height: 18px;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 2;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+/* The wide table scrolls inside the dialog instead of stretching it past a phone screen. */
+.fb-dialog-viewport:has(> .team-standings-dialog) { grid-template-columns: minmax(0, 1fr); justify-items: center; }
+.fb-dialog.team-standings-dialog { width: min(960px, 100%); min-width: 0; }
+.team-standings-dialog .fb-dialog-body { min-width: 0; }
 .team-picker {
   display: flex;
   gap: 6px;

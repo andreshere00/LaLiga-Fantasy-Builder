@@ -102,18 +102,26 @@ function errorCopy(error: unknown): string {
   return "LALIGA standings are unavailable. Try again later.";
 }
 
-export function LaligaStandingsPanel() {
+type LaligaStandingsPanelProps = {
+  /** Club whose row is marked as the current one. */
+  highlightTeamId?: string | null;
+  /** Inside a dialog: no card frame, and the dialog's own heading names the table. */
+  embedded?: boolean;
+};
+
+export function LaligaStandingsPanel({ highlightTeamId = null, embedded = false }: LaligaStandingsPanelProps = {}) {
   useTranslation();
   const headingId = useId();
   const query = useCompetitionStandingsQuery();
   const data = query.data;
   const updatedAt = data?.sourceUpdatedAt ?? data?.fetchedAt;
   return (
-    <Card id="lineup-standings" className="standings-panel" role="region" aria-labelledby={headingId}>
+    <Card id={embedded ? undefined : "lineup-standings"}
+      className={`standings-panel${embedded ? " standings-panel--embedded" : ""}`} role="region" aria-labelledby={headingId}>
       <CardHeader>
         <div className="standings-heading">
           <div className="standings-title">
-            <CardTitle id={headingId}>{t("LALIGA standings")}</CardTitle>
+            <CardTitle id={headingId} className={embedded ? "visually-hidden" : undefined}>{t("LALIGA standings")}</CardTitle>
             {data ? (
               <Help className="standings-season" content={t("Completed matches")}>
                 <Badge>{seasonLabel(data.season)}</Badge>
@@ -161,7 +169,9 @@ export function LaligaStandingsPanel() {
               </TableRow></TableHeader>
               <TableBody>
                 {data.rows.map((row) => (
-                  <TableRow key={row.team.id}>
+                  <TableRow key={row.team.id}
+                    className={String(row.team.id) === highlightTeamId ? "standing-row--current" : undefined}
+                    aria-current={String(row.team.id) === highlightTeamId ? "true" : undefined}>
                     <TableCell>{row.position}</TableCell>
                     <TableHead scope="row" className="standing-club">
                       <span className="standing-club-content">

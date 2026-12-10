@@ -1,5 +1,5 @@
 import { Button } from "../../components/ui/Button";
-import { useEffect, useRef } from "react";
+import { useEffect, useRef, useState } from "react";
 import { t, useTranslation } from "../../i18n";
 import {
   useClubDossierQuery, useClubIndexQuery, useClubRosterStatsQuery, useCompetitionStandingsQuery,
@@ -18,6 +18,8 @@ import { TeamLineupSection } from "./TeamLineupSection";
 import { TeamNewsInjuriesSection } from "./TeamNewsInjuriesSection";
 import { TeamSectionIcon } from "./TeamSectionIcon";
 import { SectionMenu } from "../../components/ui/SectionMenu";
+import { Dialog } from "../../components/ui/Dialog";
+import { LaligaStandingsPanel } from "../lineup/LaligaStandingsPanel";
 import {
   TeamDossierLoading, TeamPickerSkeleton, TeamSectionSkeleton,
 } from "./TeamSkeletons";
@@ -42,6 +44,7 @@ export function TeamsPage({ opponentClubId = null }: { opponentClubId?: number |
   const dossier = useClubDossierQuery(clubId);
   const seasonStats = useClubRosterStatsQuery(dossier.data?.roster ? clubId : null);
   const standings = useCompetitionStandingsQuery();
+  const [standingsOpen, setStandingsOpen] = useState(false);
   useReauthOnError([index.error, dossier.error]);
   const clubs = index.data?.clubs ?? [];
   useEffect(() => {
@@ -100,13 +103,22 @@ export function TeamsPage({ opponentClubId = null }: { opponentClubId?: number |
         {selected?.badgeUrl ? <img src={selected.badgeUrl} alt="" /> : null}
         <h1 className="fb-title">{selected?.name ?? t("Teams")}</h1>
         {standing ? (
-          <p className="team-rank">
+          <button type="button" className="team-rank" aria-haspopup="dialog"
+            onClick={() => setStandingsOpen(true)}>
             <span className="visually-hidden">{t("LaLiga position {{0}}", { 0: standing.position })}, </span>
             <strong aria-hidden="true">#{standing.position}</strong>
             <span>{t("LaLiga")} · {t("{{0}} pts", { 0: standing.points })}</span>
-          </p>
+            <svg className="team-rank-icon" viewBox="0 0 24 24" aria-hidden="true">
+              <path d="M9 6l6 6-6 6" />
+            </svg>
+            <span className="visually-hidden">. {t("Open LALIGA standings")}</span>
+          </button>
         ) : null}
       </header>
+      <Dialog open={standingsOpen} onClose={() => setStandingsOpen(false)} title={t("LALIGA standings")}
+        className="team-standings-dialog">
+        <LaligaStandingsPanel embedded highlightTeamId={clubId} />
+      </Dialog>
       {index.isLoading && clubs.length === 0 ? <TeamPickerSkeleton /> : null}
       <nav className="team-picker" aria-label={t("Choose a club")} hidden={clubs.length === 0}>
         {clubs.map((club) => (

@@ -316,6 +316,9 @@ scrolls; choosing one, or opening a `?section=` URL, jumps to that section and k
 in place while images and radar chips finish loading, until the reader scrolls. On a phone the
 four header destinations move to the bottom bar and keep their labels inside the safe area.
 Sections are separated by a rule and share one heading style.
+The masthead's LaLiga rank is a 44px button that opens the LALIGA standings in a dialog
+(`LaligaStandingsPanel` with `embedded`), marking the club's row with a coral bar and a faint
+tint (`aria-current`).
 
 On a wide screen the three MVP cards share a row, the competition filter sits
 beside the match window, previous matches beside upcoming ones (the next match's coral **Next match** label blinks
