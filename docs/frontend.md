@@ -121,7 +121,7 @@ being read. The menu fades and slides in over `--fb-motion-base` and closes fast
 motion turns that off. Up to 1000px the header keeps one row. The 44px logo matches the ☰ button's height, and the app
 name sits centred beside it whenever the bar leaves it more than 300px; otherwise the name stays
 for assistive technology only. The account options button uses a settings (tune)
-icon. Every hover, press and focus change on links, buttons, rows and cards eases colour,
+icon. Select lists mark the chosen option with a ← arrow. Every hover, press and focus change on links, buttons, rows and cards eases colour,
 border, outline and opacity over the shared colour duration (`global.css`, zero specificity,
 so a component's own transition wins); transforms are never animated on containers.
 Behind every page, two soft washes drift slowly on a fixed `body::before` layer: a faint

@@ -8,6 +8,7 @@ entry, not a claim that every optional provider or deployment gate is complete.
 
 ### Frontend
 
+- Formation, language and header select lists mark the chosen option with an arrow instead of a tick.
 - **Filter squad** leads with a funnel icon, filled while filters are active.
 - The next-match countdown ticks down to the second, such as `1d 09h 32m 05s`.
 - Each club in the Lineup fixture panel shows its last five LALIGA results as W/D/L chips.

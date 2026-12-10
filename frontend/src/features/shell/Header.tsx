@@ -142,7 +142,7 @@ export function Header() {
                       {items.map((item) => (
                         <Select.Item key={item.value} value={item.value} className="fb-item">
                           <Select.ItemText>{item.label}</Select.ItemText>
-                          <Select.ItemIndicator aria-hidden="true">✓</Select.ItemIndicator>
+                          <Select.ItemIndicator aria-hidden="true">←</Select.ItemIndicator>
                         </Select.Item>
                       ))}
                     </Select.List>

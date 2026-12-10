@@ -21,7 +21,7 @@ export function LanguageSelector() {
       <Select.Popup className="fb-selection-popup"><Select.List>
         {items.map(item => <Select.Item className="fb-item" key={item.value} value={item.value}>
           <Select.ItemText><span lang={item.value}>{item.label}</span></Select.ItemText>
-          <Select.ItemIndicator aria-hidden="true">✓</Select.ItemIndicator>
+          <Select.ItemIndicator aria-hidden="true">←</Select.ItemIndicator>
         </Select.Item>)}
       </Select.List></Select.Popup>
     </Select.Positioner></Select.Portal>

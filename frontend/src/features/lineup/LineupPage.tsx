@@ -322,7 +322,7 @@ function LineupPageContent() {
                           {board.formationOptions.map((option) => (
                             <Select.Item key={option.value} value={option.value} className="fb-item">
                               <Select.ItemText>{t(option.label)}</Select.ItemText>
-                              <Select.ItemIndicator aria-hidden="true">✓</Select.ItemIndicator>
+                              <Select.ItemIndicator aria-hidden="true">←</Select.ItemIndicator>
                             </Select.Item>
                           ))}
                         </Select.List>
