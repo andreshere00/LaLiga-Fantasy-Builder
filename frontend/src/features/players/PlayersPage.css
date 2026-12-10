@@ -80,7 +80,13 @@
   .players-page .players-row > [data-column="marketValue"] { grid-column:1 / -1; grid-row:4; margin-top:8px; }
   /* The footer spans the card instead of sharing the identity columns, so a wide action
      ("Bid placed") never squeezes the club name above; the owner leaves room for bids + action. */
-  .players-page .players-row > :is([data-column="owner"],[data-column="actions"]) { grid-column:1 / -1; grid-row:5; margin-top:8px; }
+  .players-page .players-row > :is([data-column="owner"],[data-column="actions"]) { grid-column:1 / -1; grid-row:5; margin-top:24px; }
+  /* The footer (owner, bids, Options) sits on its own tinted band behind a hairline, edge to edge,
+     so it reads as the card's footer rather than another data row. */
+  .market-page.players-page.comparison-page .players-list > .players-row::before {
+    content:""; grid-column:1 / -1; grid-row:5; align-self:stretch; margin:12px -12px -12px;
+    border-top:1px solid var(--fb-line); background:var(--fb-subtle);
+  }
   .players-page .players-row > [data-column="owner"] { justify-self:start; max-width:calc(100% - 160px); }
   .players-page .players-row > [data-column="actions"] { justify-self:end; }
 

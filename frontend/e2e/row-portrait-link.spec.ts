@@ -76,3 +76,22 @@ for (const [route, width] of [["/market", 390], ["/market", 1440], ["/players", 
     await expect(name).toHaveCSS("font-weight", "700");
   });
 }
+
+for (const theme of ["light", "dark"]) {
+  test(`players card footer sits on its own band: ${theme}`, async ({ page }, info) => {
+    await mockApplication(page);
+    await page.addInitScript((value) => localStorage.setItem("lfb-theme", value), theme);
+    await page.setViewportSize({ width: 390, height: 900 });
+    await page.goto("/players");
+    const row = page.locator(".players-row.market-data-row").first();
+    await expect(row).toBeVisible();
+    const band = await row.evaluate((el) => {
+      const style = getComputedStyle(el, "::before");
+      return { content: style.content, top: style.borderTopStyle, bg: style.backgroundColor };
+    });
+    expect(band.content).toBe('""');
+    expect(band.top).toBe("solid");
+    expect(band.bg).toBe(theme === "light" ? "rgb(237, 237, 239)" : "rgb(48, 48, 57)");
+    await row.screenshot({ path: info.outputPath(`players-footer-${theme}.png`) });
+  });
+}

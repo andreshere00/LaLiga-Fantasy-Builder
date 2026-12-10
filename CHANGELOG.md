@@ -8,6 +8,7 @@ entry, not a claim that every optional provider or deployment gate is complete.
 
 ### Frontend
 
+- Players cards end in a tinted footer band (owner, bids, Options) behind a hairline.
 - Player names lead Market and Players rows and cards: 16px, bold, in the strongest ink.
 - Hovering a player's portrait on Market and Players shows a **Details** strip along its foot,
   so it is clear the photo opens the player's details.

@@ -719,6 +719,8 @@ positions are left to fill; with no edits it says no changes were detected.
 The Players list keeps its card-friendly markup but is exposed to assistive technology as a
 table named "Players": one column header per column (including a hidden "Photo" header),
 one cell per column in each row, and the player name as the row header.
+On phones and tablets each Players card ends in a footer band (owner, bids and Options) on a
+tinted surface behind a hairline, edge to edge, so it reads apart from the player's data.
 The Players table includes player photo, name, team, FSYP, form, market value,
 owner, availability, position, and context-sensitive actions. Search and
 column filters include a team list. Names are bold; known shields or future clause
