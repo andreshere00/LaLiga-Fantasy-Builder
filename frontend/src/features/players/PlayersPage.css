@@ -85,9 +85,10 @@
   .players-page .players-row > [data-column="actions"] { justify-self:end; }
 
   /* Save leads the name (as in the table) with its icon on the column edge, so the position
-     badge below lines up with it; status icons follow the name directly. */
+     badge below lines up with it; its 44px target extends toward the name, never over the photo.
+     Status icons follow the name directly. */
   .market-page.players-page .players-list .players-row .player-identity-layout { column-gap:4px; }
-  .players-page .players-row .player-bookmark-btn.is-quiet { justify-content:center; padding:0; width:44px; margin-left:-13px; }
+  .players-page .players-row .player-bookmark-btn.is-quiet { justify-content:flex-start; padding:0; width:44px; }
   .players-page .players-row .players-team-cell { overflow:hidden; white-space:nowrap; text-overflow:ellipsis; overflow-wrap:normal; }
   .players-page .players-row .market-fsyp { display:flex; flex-direction:column; align-items:flex-end; }
 

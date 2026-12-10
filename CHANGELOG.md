@@ -8,6 +8,8 @@ entry, not a claim that every optional provider or deployment gate is complete.
 
 ### Frontend
 
+- On Market and Players cards the save bookmark no longer reaches over the portrait; its icon
+  stays lined up with the position badge below.
 - The Market and Players titles sit on the page background itself; the page colour fades in
   behind them only once the list scrolls under the pinned title.
 - Hovering a squad player shows a tidy card: status, then season total, starter chance and form as

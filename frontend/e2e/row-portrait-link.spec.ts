@@ -32,3 +32,15 @@ test("market title shares the page background until the page scrolls under it", 
   await page.evaluate(() => window.scrollTo(0, 400));
   await expect(toolbar).toHaveCSS("background-color", "rgb(243, 243, 244)");
 });
+
+for (const route of ["/market", "/players"]) {
+  test(`${route} card save button never covers the portrait`, async ({ page }) => {
+    await mockApplication(page);
+    await page.setViewportSize({ width: 390, height: 900 });
+    await page.goto(route);
+    const row = page.locator(".market-data-row").first();
+    const photo = (await row.locator(".market-card").boundingBox())!;
+    const save = (await row.locator(".player-bookmark-btn").boundingBox())!;
+    expect(save.x).toBeGreaterThanOrEqual(photo.x + photo.width);
+  });
+}
