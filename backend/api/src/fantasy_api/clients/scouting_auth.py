@@ -3,6 +3,7 @@
 from __future__ import annotations
 
 import httpx
+from fantasy_observability import TracedClient, http_event_hooks
 from fantasy_observability.asgi import outbound_headers
 from pydantic import AwareDatetime, BaseModel, ConfigDict, Field, ValidationError
 
@@ -25,8 +26,10 @@ class WriteGrantResponse(GrantResponse):
     expires_at: AwareDatetime | None = None
 
 
-class ScoutingAuthClient:
+class ScoutingAuthClient(TracedClient):
     """Keep JWTs transient and redeem only saved opaque grants for one delegation scope."""
+
+    __traced__ = ("create", "create_write", "revoke", "redeem")
 
     def __init__(
         self,
@@ -36,7 +39,9 @@ class ScoutingAuthClient:
         transport: httpx.AsyncBaseTransport | None = None,
         scope: str = "scouting",
     ) -> None:
-        self._http = httpx.AsyncClient(base_url=base_url, timeout=30, transport=transport)
+        self._http = httpx.AsyncClient(
+            event_hooks=http_event_hooks(), base_url=base_url, timeout=30, transport=transport
+        )
         self._service_token = service_token
         self._worker_token = worker_token
         self._scope = scope

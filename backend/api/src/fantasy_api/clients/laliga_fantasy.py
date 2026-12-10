@@ -6,11 +6,12 @@ import json
 from typing import Any
 
 import httpx
+from fantasy_observability import TracedClient, http_event_hooks
 
 from fantasy_api.domain.errors import UpstreamError
 
 
-class LaligaFantasyClient:
+class LaligaFantasyClient(TracedClient):
     """Async HTTP client for LaLiga Fantasy competition resources.
 
     Args:
@@ -19,6 +20,8 @@ class LaligaFantasyClient:
         transport: Optional httpx transport for mocking.
     """
 
+    __traced__ = ("get_json", "get_public_json", "put_json", "post_json", "delete_json")
+
     def __init__(
         self,
         *,
@@ -26,7 +29,9 @@ class LaligaFantasyClient:
         transport: httpx.AsyncBaseTransport | None = None,
     ) -> None:
         self._origin = origin.rstrip("/")
-        self._http = httpx.AsyncClient(transport=transport, timeout=30.0)
+        self._http = httpx.AsyncClient(
+            event_hooks=http_event_hooks(), transport=transport, timeout=30.0
+        )
 
     async def aclose(self) -> None:
         """Close the shared HTTP client."""
