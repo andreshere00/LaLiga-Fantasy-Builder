@@ -10,7 +10,7 @@ import { Dialog } from "../../components/ui/Dialog";
  * Changes stay in a draft until Apply, so the list re-filters once.
  */
 export function AllColumnFiltersSheet<F, C extends string>({
-  filters, columns, activeCount, title, columnLabel, renderFields, onApply, role,
+  filters, columns, activeCount, title, columnLabel, renderFields, onApply,
 }: {
   filters: F;
   columns: readonly C[];
@@ -19,15 +19,13 @@ export function AllColumnFiltersSheet<F, C extends string>({
   columnLabel: (column: C) => string;
   renderFields: (column: C, draft: F, setDraft: (draft: F) => void) => ReactNode;
   onApply: (draft: F) => void;
-  /** ARIA role for the wrapper when the head row is a `role="row"`. */
-  role?: "columnheader";
 }) {
   useTranslation();
   const idPrefix = useId();
   const [draft, setDraft] = useState<F | null>(null);
   return (
     <>
-      <span className="market-filters-all" role={role}>
+      <span className="market-filters-all">
         <button type="button" className={"market-filters-all-trigger" + (activeCount ? " is-active" : "")}
           aria-label={activeCount ? t("Filters, {{0}} active", { 0: activeCount }) : t("Filters")}
           title={t("Filters")} aria-haspopup="dialog" aria-expanded={draft != null} onClick={() => setDraft(filters)}>

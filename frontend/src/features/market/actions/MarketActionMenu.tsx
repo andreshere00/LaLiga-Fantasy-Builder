@@ -68,6 +68,7 @@ export function MarketActionMenu({
   const showPlayerOffers = offersMenu != null && row.sellerKind === "self"
     && row.playerTeamId != null;
   const bidded = row.myBid != null;
+  const withAmount = bidded && showBidAmount;
   const clauseTimeLocked = isClauseTimeLocked(row, context.now);
   const unlockLabel = clauseTimeLocked ? clauseUnlockCountdown(row.clauseUnlockAt, context.now) : null;
   const autoBuy = auto != null && row.sellerKind !== "self" && row.playerId != null && row.marketValue != null
@@ -79,16 +80,16 @@ export function MarketActionMenu({
       <Menu.Root>
         <Help content={row.myBid ? bidAmountTooltipLabel(row.myBid.money) : null} trigger={<span />}>
           <Menu.Trigger ref={trigger}
-            className={"market-actions-trigger" + (bidded ? " is-bidded" : "") + (bidded && showBidAmount ? " has-bid-amount" : "")}
-            aria-describedby={row.myBid && showBidAmount ? bidAmountId : undefined}>
-            {row.myBid && showBidAmount ? <>
-              {/* The amount is a description, so the accessible name stays "Bid placed". */}
-              <span className="market-actions-bid-label">
-                <img className="market-actions-bid-icon" src={bidIconUrl} alt="" aria-hidden /><span>{t("Bidded")}</span>
-              </span>
+            className={"market-actions-trigger" + (bidded ? " is-bidded" : "") + (withAmount ? " has-bid-amount" : "")}
+            aria-describedby={withAmount ? bidAmountId : undefined}>
+            {row.myBid ? <span className="market-actions-bid-label">
+              <img className="market-actions-bid-icon" src={bidIconUrl} alt="" aria-hidden /><span>{t("Bidded")}</span>
+            </span> : t("Options")}
+            {/* The amount is a description, so the accessible name stays "Bid placed". */}
+            {row.myBid && withAmount ? <>
               <span className="market-actions-bid-amount" aria-hidden="true">{formatEuro(row.myBid.money)}</span>
               <span id={bidAmountId} hidden>{bidAmountTooltipLabel(row.myBid.money)}</span>
-            </> : bidded ? <><img className="market-actions-bid-icon" src={bidIconUrl} alt="" aria-hidden /><span>{t("Bidded")}</span></> : t("Options")}
+            </> : null}
           </Menu.Trigger>
         </Help>
         <Menu.Portal><Menu.Positioner sideOffset={4} align="end" className="fb-menu-positioner">
