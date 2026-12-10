@@ -8,6 +8,8 @@ entry, not a claim that every optional provider or deployment gate is complete.
 
 ### Frontend
 
+- The next match's coral square and **Next** tag pulse softly in the fixture panel (still under
+  reduced motion).
 - The Lineup builder carries an **Assistant** caption like the other toolbar controls and stands out
   with a coral outline and tint, while Save stays the one filled action.
 - On iPad and other stacked layouts the Lineup pitch is now as wide as the squad panel below

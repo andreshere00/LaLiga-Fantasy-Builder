@@ -159,3 +159,22 @@
   .fixture-next-pairing { flex-direction:column; align-items:flex-start; gap:2px; }
   .fixture-next-vs { display:none; }
 }
+
+/* The next match breathes gently: the "Next match" square pulses and the "Next" tag eases between
+   coral tones, so the eye finds what is coming without a loud blink. Still under reduced motion. */
+@keyframes fb-next-beacon {
+  0%, 100% { opacity:1; transform:scale(1); }
+  50% { opacity:.35; transform:scale(.6); }
+}
+@keyframes fb-next-tag {
+  from { background-color:var(--fb-primary); }
+  to { background-color:var(--fb-coral); }
+}
+.fixture-next-label::before,
+.fixture-panel-active::before { animation:fb-next-beacon 1.8s ease-in-out infinite; }
+.fixture-match-date .fixture-match-next { animation:fb-next-tag 1.8s ease-in-out infinite alternate; }
+@media (prefers-reduced-motion: reduce) {
+  .fixture-next-label::before,
+  .fixture-panel-active::before,
+  .fixture-match-date .fixture-match-next { animation:none; }
+}

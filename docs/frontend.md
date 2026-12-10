@@ -490,7 +490,9 @@ it is not observed current weather. Finished matches omit weather.
 
 The heading shows the next match as a small card (both crests and names, or the number of
 matches when several kick off together) with a compact countdown such as `4d 4h`; the full
-sentence stays for screen readers. When every open match would show the same forecast note
+sentence stays for screen readers. Its coral square and the in-progress square pulse softly, and
+the **Next** tag on the next match card eases between coral tones; all three hold still under
+reduced motion. When every open match would show the same forecast note
 (for example, weather disabled), the footer says it once instead of on each card. "Last
 updated" times in the fixture footer and the standings header use one quiet clock stamp
 (`UpdatedStamp`): the time today, or the short date and time otherwise, with the full sentence
