@@ -1,0 +1,165 @@
+{
+  "fantasy_api.auto_market_worker.AutoMarketTick": [
+    "tick"
+  ],
+  "fantasy_api.clients.auth_credentials.AuthCredentialsClient": [
+    "get_laliga_bearer"
+  ],
+  "fantasy_api.clients.football.FootballClient": [
+    "get_rows"
+  ],
+  "fantasy_api.clients.laliga_fantasy.LaligaFantasyClient": [
+    "delete_json",
+    "get_json",
+    "get_public_json",
+    "post_json",
+    "put_json"
+  ],
+  "fantasy_api.clients.openweather.OpenWeatherClient": [
+    "forecast"
+  ],
+  "fantasy_api.clients.scouting_auth.ScoutingAuthClient": [
+    "create",
+    "create_write",
+    "redeem",
+    "revoke"
+  ],
+  "fantasy_api.clients.scraping.ScrapingClient": [
+    "get_json"
+  ],
+  "fantasy_api.domain.lineup_builder.planning": [
+    "plan_trades"
+  ],
+  "fantasy_api.domain.lineup_builder.search": [
+    "search_candidates"
+  ],
+  "fantasy_api.radar.eligibility": [
+    "filter_publication"
+  ],
+  "fantasy_api.radar.releases": [
+    "load_release",
+    "publish_release",
+    "rollback_release"
+  ],
+  "fantasy_api.repositories.application_database.ApplicationDatabase": [
+    "ready",
+    "start"
+  ],
+  "fantasy_api.repositories.auto_market.AutoMarketRepository": [
+    "due",
+    "ready",
+    "start"
+  ],
+  "fantasy_api.repositories.auto_market.AutoMarketSession": [
+    "arm",
+    "cancel",
+    "claim",
+    "deactivate_if_idle",
+    "delete_account",
+    "finish",
+    "health",
+    "note",
+    "release",
+    "replace",
+    "resume"
+  ],
+  "fantasy_api.repositories.auto_market_writer.AutoMarketWriter": [
+    "accept_offer",
+    "list_player",
+    "pay_clause",
+    "place_bid"
+  ],
+  "fantasy_api.repositories.buyout.BuyoutRepository": [
+    "activate_shield",
+    "increase_buyout",
+    "pay_buyout"
+  ],
+  "fantasy_api.repositories.market.MarketRepository": [
+    "accept_offer",
+    "cancel_bid",
+    "cancel_offer",
+    "create_bid",
+    "create_direct_offer",
+    "create_immediate_sale",
+    "create_listing",
+    "delete_listing",
+    "reject_offer",
+    "update_bid"
+  ],
+  "fantasy_api.repositories.scouting.ScoutingRepository": [
+    "due",
+    "ready",
+    "start"
+  ],
+  "fantasy_api.repositories.scouting.ScoutingSession": [
+    "add",
+    "delete_account",
+    "health",
+    "observe",
+    "read",
+    "remove",
+    "watch"
+  ],
+  "fantasy_api.repositories.teams.TeamsRepository": [
+    "put_lineup"
+  ],
+  "fantasy_api.scouting_worker.ScoutingTick": [
+    "tick"
+  ],
+  "fantasy_api.services.auto_market.AutoMarketService": [
+    "arm",
+    "cancel",
+    "delete_account",
+    "renew",
+    "update"
+  ],
+  "fantasy_api.services.auto_market_executor.AutoMarketExecutor": [
+    "_write",
+    "evaluate"
+  ],
+  "fantasy_api.services.buyout.BuyoutService": [
+    "activate_shield",
+    "increase_buyout",
+    "pay_buyout"
+  ],
+  "fantasy_api.services.clubs.ClubsService": [
+    "get_dossier"
+  ],
+  "fantasy_api.services.lineup_builder.LineupBuilderService": [
+    "build"
+  ],
+  "fantasy_api.services.lineup_builder_explanations.OpenAIExplanationProvider": [
+    "explain"
+  ],
+  "fantasy_api.services.market.MarketService": [
+    "accept_offer",
+    "cancel_bid",
+    "cancel_offer",
+    "create_bid",
+    "create_direct_offer",
+    "create_immediate_sale",
+    "create_listing",
+    "delete_listing",
+    "reject_offer",
+    "update_bid"
+  ],
+  "fantasy_api.services.player_radar.PlayerRadarService": [
+    "get_radar"
+  ],
+  "fantasy_api.services.player_stats.PlayerStatsService": [
+    "detail"
+  ],
+  "fantasy_api.services.radar_sync": [
+    "compile_dataset",
+    "fetch_tasks",
+    "plan_tasks"
+  ],
+  "fantasy_api.services.scouting.ScoutingService": [
+    "evaluate",
+    "refresh",
+    "watch"
+  ],
+  "fantasy_api.services.teams.TeamsService": [
+    "put_lineup"
+  ]
+}

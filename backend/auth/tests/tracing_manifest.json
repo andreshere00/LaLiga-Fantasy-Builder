@@ -1,0 +1,67 @@
+{
+  "fantasy_auth.adapters.b2c_httpx.HttpxB2CClient": [
+    "exchange_code",
+    "refresh"
+  ],
+  "fantasy_auth.adapters.fantasy_httpx.HttpxFantasyClient": [
+    "get_current_user"
+  ],
+  "fantasy_auth.adapters.postgres.PostgresBrowserPairingStore": [
+    "cancel",
+    "cancel_bound",
+    "consume",
+    "save"
+  ],
+  "fantasy_auth.adapters.postgres.PostgresConnectionRepo": [
+    "delete",
+    "get",
+    "save"
+  ],
+  "fantasy_auth.adapters.postgres.PostgresPairingStore": [
+    "cancel",
+    "consume",
+    "get",
+    "save"
+  ],
+  "fantasy_auth.adapters.postgres.PostgresRefreshLock": [
+    "acquire",
+    "release"
+  ],
+  "fantasy_auth.adapters.redis.RedisRateLimiter": [
+    "allow"
+  ],
+  "fantasy_auth.adapters.redis.RedisRefreshLock": [
+    "acquire",
+    "release"
+  ],
+  "fantasy_auth.adapters.vault_aesgcm.AesGcmTokenVault": [
+    "open",
+    "seal"
+  ],
+  "fantasy_auth.application.auto_market.AutoMarketGrants": [
+    "create",
+    "resolve",
+    "revoke",
+    "revoke_all"
+  ],
+  "fantasy_auth.application.credentials.CredentialProvider": [
+    "get_valid_bearer",
+    "get_valid_bearer_token",
+    "retry_after_unauthorized"
+  ],
+  "fantasy_auth.application.pairing.PairingService": [
+    "begin_browser_login",
+    "cancel",
+    "complete_browser_redirect",
+    "complete_pairing",
+    "create_pairing",
+    "get_status",
+    "unlink"
+  ],
+  "fantasy_auth.application.scouting.ScoutingGrants": [
+    "create",
+    "resolve",
+    "revoke",
+    "revoke_all"
+  ]
+}

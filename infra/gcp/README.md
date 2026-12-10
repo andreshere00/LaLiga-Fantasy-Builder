@@ -360,6 +360,8 @@ four-user sizing has been load-tested with scouting enabled.
 
 ### Tracing and logs
 
+How to read the lines and what to trace: [logging and tracing](../../docs/deployment/observability.md).
+
 The Python services (auth, API, both workers, the radar job and scraping) run with
 `APP_ENV=production` and send OTLP/HTTP traces and logs to `otel-collector:4318`. The
 `otel-collector` container (`otel/opentelemetry-collector-contrib`, config in
