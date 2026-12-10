@@ -5,6 +5,7 @@ from __future__ import annotations
 import time
 import uuid
 
+from fantasy_observability import TracedRepository
 from redis.asyncio import Redis
 
 _SLIDING_WINDOW_LUA = """
@@ -24,8 +25,10 @@ return 1
 """
 
 
-class RedisRateLimiter:
+class RedisRateLimiter(TracedRepository):
     """Redis sliding-window rate limiter."""
+
+    __traced__ = ("allow",)
 
     def __init__(self, redis: Redis) -> None:
         self._redis = redis
@@ -55,8 +58,10 @@ class RedisRateLimiter:
         return bool(int(result))
 
 
-class RedisRefreshLock:
+class RedisRefreshLock(TracedRepository):
     """Redis SET NX EX lock for per-user token refresh."""
+
+    __traced__ = ("acquire", "release")
 
     def __init__(self, redis: Redis) -> None:
         self._redis = redis

@@ -111,3 +111,18 @@ must differ from `INTERNAL_SERVICE_TOKEN` and `SCOUTING_SERVICE_TOKEN`. A scouti
 cannot redeem a write bearer. Migration 0007 persists grants; unlinking, re-pairing and
 connection changes revoke them. See [automatic market rules](../../docs/api/auto-market/README.md)
 for the trust boundary.
+
+## Logging and tracing
+
+Auth uses the shared [`fantasy_observability`](../observability/README.md) package.
+`create_app` calls `fantasy_auth.observability.configure`, which writes one pipe line per
+record to stdout (`LOG_FORMAT=json` for JSON; the legacy `LOG_JSON=true` still selects
+JSON when `LOG_FORMAT` is unset). `RequestContextMiddleware` is the outermost middleware:
+it accepts or replaces `X-Request-Id` and logs one access line with the route template,
+status and latency, never headers, query strings or bodies. The B2C and Fantasy clients
+log one INFO line per call; the vault, repositories and use cases are traced at DEBUG.
+Spans carry the method name and layer only: no arguments, return values, tokens or vault
+values. OTLP export is off unless `OTEL_ENABLED=true` or `APP_ENV=production`; the
+endpoint is a base URL, and a legacy `.../v1/traces` value still works. The CLIs
+(`laliga-auth-helper`, `pair-laliga`, `fantasy-browser-session`, `authenticate-laliga`)
+log to stderr so their stdout output stays clean.

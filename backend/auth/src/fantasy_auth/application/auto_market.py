@@ -8,6 +8,8 @@ from dataclasses import dataclass
 from datetime import UTC, datetime, timedelta
 from typing import Any
 
+from fantasy_observability import TracedService
+
 from fantasy_auth.domain.errors import NeedsReauth
 from fantasy_auth.ports.repos import ConnectionRepo
 
@@ -22,8 +24,10 @@ class WriteGrant:
     expires_at: datetime
 
 
-class AutoMarketGrants:
+class AutoMarketGrants(TracedService):
     """Resolve opaque write grants inside Auth; never trust a service-supplied owner."""
+
+    __traced__ = ("create", "resolve", "revoke", "revoke_all")
 
     def __init__(self, connections: ConnectionRepo, pool: Any = None) -> None:
         self._connections = connections

@@ -8,6 +8,8 @@ from typing import Any
 from urllib.parse import parse_qs, urlparse
 from uuid import uuid4
 
+from fantasy_observability import TracedService
+
 from fantasy_auth.adapters.pkce import (
     constant_time_equals,
     generate_pairing_secret,
@@ -85,7 +87,7 @@ class BrowserPairingStart:
     b2c_state: str
 
 
-class PairingService:
+class PairingService(TracedService):
     """Create and complete one-time LaLiga pairings.
 
     Args:
@@ -102,6 +104,16 @@ class PairingService:
         pairing_ttl_seconds: Pairing lifetime.
         allow_id_token_fallback: Prefer id_token when access_token absent.
     """
+
+    __traced__ = (
+        "create_pairing",
+        "begin_browser_login",
+        "complete_browser_redirect",
+        "complete_pairing",
+        "cancel",
+        "get_status",
+        "unlink",
+    )
 
     def __init__(
         self,

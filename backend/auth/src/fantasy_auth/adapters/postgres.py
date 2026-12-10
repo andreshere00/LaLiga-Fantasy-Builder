@@ -8,6 +8,7 @@ from datetime import UTC, datetime
 from typing import Any
 
 import asyncpg
+from fantasy_observability import TracedRepository
 
 from fantasy_auth.domain.users import LaligaUser
 from fantasy_auth.ports.repos import BrowserPairingRecord, ConnectionRecord, PairingRecord
@@ -66,8 +67,10 @@ def _profile_from_json(raw: Any) -> LaligaUser | None:
     )
 
 
-class PostgresPairingStore:
+class PostgresPairingStore(TracedRepository):
     """Postgres-backed pairing store with atomic consume."""
+
+    __traced__ = ("save", "get", "consume", "cancel")
 
     def __init__(self, pool: asyncpg.Pool) -> None:
         self._pool = pool
@@ -160,8 +163,10 @@ class PostgresPairingStore:
         await self._pool.execute("UPDATE pairings SET consumed = TRUE WHERE user_id = $1", user_id)
 
 
-class PostgresConnectionRepo:
+class PostgresConnectionRepo(TracedRepository):
     """Postgres-backed LaLiga connection repository."""
+
+    __traced__ = ("get", "save", "delete")
 
     def __init__(self, pool: asyncpg.Pool) -> None:
         self._pool = pool
@@ -233,8 +238,10 @@ class PostgresConnectionRepo:
         )
 
 
-class PostgresBrowserPairingStore:
+class PostgresBrowserPairingStore(TracedRepository):
     """Postgres native challenges with indexed state and atomic consumption."""
+
+    __traced__ = ("save", "consume", "cancel", "cancel_bound")
 
     def __init__(self, pool: asyncpg.Pool) -> None:
         self._pool = pool
@@ -316,8 +323,10 @@ class PostgresBrowserPairingStore:
             )
 
 
-class PostgresRefreshLock:
+class PostgresRefreshLock(TracedRepository):
     """Session advisory locks serialize vault writes without expiring mid-request."""
+
+    __traced__ = ("acquire", "release")
 
     def __init__(self, pool: asyncpg.Pool) -> None:
         self._pool = pool

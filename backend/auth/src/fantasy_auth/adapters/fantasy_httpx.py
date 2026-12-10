@@ -5,13 +5,14 @@ from __future__ import annotations
 from typing import Any
 
 import httpx
+from fantasy_observability import TracedClient
 from pydantic import ValidationError
 
 from fantasy_auth.adapters.schemas import FantasyManagerProfile
 from fantasy_auth.domain.errors import ProviderError
 
 
-class HttpxFantasyClient:
+class HttpxFantasyClient(TracedClient):
     """Minimal Fantasy client for ``GET /api/v4/user/me``.
 
     Args:
@@ -19,6 +20,8 @@ class HttpxFantasyClient:
             (``https://fantasy-api.llt-services.com``).
         transport: Optional httpx transport for mocking.
     """
+
+    __traced__ = ("get_current_user",)
 
     def __init__(
         self,

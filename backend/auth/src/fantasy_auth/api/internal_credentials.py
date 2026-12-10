@@ -5,7 +5,8 @@ from __future__ import annotations
 import secrets
 from datetime import datetime
 
-from fastapi import APIRouter, Header, Request
+from fantasy_observability.asgi import TracedAPIRouter
+from fastapi import Header, Request
 from pydantic import BaseModel, ConfigDict, Field
 
 from fantasy_auth.api.deps import (
@@ -15,7 +16,7 @@ from fantasy_auth.api.deps import (
 )
 from fantasy_auth.domain.errors import SessionError
 
-router = APIRouter(tags=["internal"])
+router = TracedAPIRouter(tags=["internal"])
 
 
 class LaligaBearerResponse(BaseModel):
