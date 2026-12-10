@@ -5,7 +5,6 @@ import { BadgeImage } from "../../components/BadgeImage";
 import { fixtureClubMedia, competitionMedia } from "../../api/clubMedia";
 import { WEATHER_CONDITIONS, weatherIcon, weatherReason } from "../../components/weather";
 import { asFiniteNumber, asRecord, text } from "../../api/mappers";
-import footballIcon from "../../assets/boxicons_football-filled.svg";
 import { windKmhFromMs } from "./playerDetailFormat";
 import { useNow } from "../../hooks/useNow";
 import {
@@ -200,10 +199,7 @@ function MatchGroup({
   useTranslation();
   return (
     <div className={`player-match-group${upcoming ? " is-upcoming" : ""}`}>
-      <h3>
-        <img src={footballIcon} alt="" aria-hidden="true" />
-        {title}
-      </h3>
+      <h3>{title}</h3>
       {unavailable ? (
         <p className="player-match-empty">{upcoming ? t("Upcoming matches are temporarily unavailable.") : t("Recent matches are temporarily unavailable.")}</p>
       ) : matches.length === 0 ? (
