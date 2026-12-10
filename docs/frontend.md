@@ -1369,7 +1369,8 @@ form scores run oldest to newest. Alert settings start collapsed with their save
 market/clause and lead-time summary visible; keyboard and touch can expand them.
 Advance warning is shown only when clause alerts are enabled. Failed saves keep the
 confirmed values and show an inline correction message. The sheet keeps a neutral
-Close action and a separate Player details action on each card.
+Close action and a separate Player details action on each card. On phones (600px or less) the
+sheet spans the full screen width.
 Grouping uses [proximity](https://lawsofux.com/law-of-proximity/) to keep labels and
 values together; disclosing alert controls keeps comparison data prominent, at the
 cost of one extra action to edit preferences. These are heuristic choices, checked
