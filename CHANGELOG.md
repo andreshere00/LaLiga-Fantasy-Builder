@@ -8,6 +8,7 @@ entry, not a claim that every optional provider or deployment gate is complete.
 
 ### Frontend
 
+- The Teams news feed sits in a white bordered panel, like the injury cards.
 - Teams news and injury links keep a gap between their text and the ↗ arrow.
 - The Teams **Next match** label blinks softly; it holds still under reduced motion.
 - Players cards end in a tinted footer band (owner, bids, Options) behind a hairline.

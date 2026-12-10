@@ -325,6 +325,7 @@ squad table stays full width once event columns are published; with only FSYP it
 is capped so position and points stay beside the name. A phone stacks each pair.
 News & Injuries puts the injured players beside the news feed; a phone stacks them, injuries first.
 Outbound links (**Read article**, **Medical report**) keep a small gap before their ↗ arrow.
+The news feed sits in a bordered surface panel, like the injury cards beside it.
 Performance shows the match window at the right end of the filter row on wide screens, and on
 a narrow screen the competition buttons keep only their logo (the name stays as the accessible
 name and tooltip).

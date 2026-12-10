@@ -1033,7 +1033,7 @@
 .team-hier-skeleton-name { flex: 1 1 auto; max-width: 9rem; height: 14px; }
 .team-hier-skeleton-tag { width: 2.5rem; height: 20px; flex: none; margin-inline-start: auto; }
 
-.team-feed { display: grid; gap: 16px; }
+.team-feed { display: grid; gap: 16px; padding: 14px 16px; border: 1px solid var(--fb-line); background: var(--fb-surface); }
 .team-feed .team-control { gap: 8px; }
 .team-feed-day { display: grid; gap: 4px; }
 .team-feed-day-title {

@@ -159,4 +159,26 @@ for (const theme of ["light", "dark"] as const) {
     expect(gap).toBe("4px");
   });
 
+  test(`team news feed sits on a surface panel: ${theme}`, async ({ page }) => {
+    await page.addInitScript((value) => localStorage.setItem("lfb-theme", value), theme);
+    await mockApplication(page);
+    await page.goto("/teams/4");
+    await expect(page.locator(".team-masthead")).toBeVisible();
+    const styles = await page.locator("body").evaluate((body) => {
+      const feed = body.appendChild(document.createElement("div"));
+      feed.className = "team-feed";
+      const probe = body.appendChild(document.createElement("div"));
+      probe.style.background = "var(--fb-surface)";
+      const value = {
+        background: getComputedStyle(feed).backgroundColor,
+        border: getComputedStyle(feed).borderTopStyle,
+        surface: getComputedStyle(probe).backgroundColor,
+      };
+      feed.remove();
+      probe.remove();
+      return value;
+    });
+    expect(styles.background).toBe(styles.surface);
+    expect(styles.border).toBe("solid");
+  });
 }
