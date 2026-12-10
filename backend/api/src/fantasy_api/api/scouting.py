@@ -1,6 +1,7 @@
 """Authenticated application favorites and scouting inbox endpoints."""
 
-from fastapi import APIRouter, Header, Query
+from fantasy_observability.asgi import TracedAPIRouter
+from fastapi import Header, Query
 
 from fantasy_api.api.deps import get_container, get_current_user
 from fantasy_api.domain.errors import UpstreamError
@@ -16,7 +17,7 @@ from fantasy_api.schemas.scouting import (
 )
 from fantasy_api.services.scouting import ScoutingService
 
-router = APIRouter(prefix="/scouting", tags=["scouting"], responses=ERROR_RESPONSES)
+router = TracedAPIRouter(prefix="/scouting", tags=["scouting"], responses=ERROR_RESPONSES)
 
 
 def _service() -> ScoutingService:

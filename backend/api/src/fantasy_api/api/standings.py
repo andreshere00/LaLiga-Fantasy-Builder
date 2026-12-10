@@ -2,14 +2,15 @@
 
 from typing import Annotated
 
-from fastapi import APIRouter, Header, Path, Query
+from fantasy_observability.asgi import TracedAPIRouter
+from fastapi import Header, Path, Query
 
 from fantasy_api.api.deps import get_container, get_current_user
 from fantasy_api.openapi import ERROR_RESPONSES
 from fantasy_api.schemas.common import ErrorResponse
 from fantasy_api.schemas.standings import CompetitionStandings, StandingsQuery
 
-router = APIRouter(tags=["standings"])
+router = TracedAPIRouter(tags=["standings"])
 
 
 @router.get(

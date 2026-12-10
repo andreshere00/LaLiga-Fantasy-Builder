@@ -6,9 +6,13 @@ import logging
 from collections.abc import AsyncIterator
 from contextlib import asynccontextmanager
 
+from fantasy_observability import flush
+from fantasy_observability.asgi import RequestContextMiddleware
 from fastapi import FastAPI, Request
 from fastapi.middleware.cors import CORSMiddleware
 from fastapi.responses import JSONResponse
+from opentelemetry import trace
+from opentelemetry.trace import Status, StatusCode
 
 from fantasy_api.api import (
     auto_market,
@@ -34,11 +38,22 @@ from fantasy_api.domain.errors import (
     UnauthorizedError,
     UpstreamError,
 )
+from fantasy_api.observability import configure
 from fantasy_api.openapi import API_DESCRIPTION, OPENAPI_TAGS, attach_openapi
 from fantasy_api.schemas.common import ErrorResponse, HealthResponse
 from fantasy_api.schemas.lineup_builder import BuildFailure
 
 logger = logging.getLogger(__name__)
+
+
+def _record_error(exc: Exception, status: int) -> None:
+    """Mark the active server span with the error type; a 5xx also sets ERROR status."""
+    span = trace.get_current_span()
+    if not span.is_recording():
+        return
+    span.set_attribute("error.type", type(exc).__name__)
+    if status >= 500:
+        span.set_status(Status(StatusCode.ERROR, type(exc).__name__))
 
 
 @asynccontextmanager
@@ -58,6 +73,7 @@ async def _lifespan(app: FastAPI) -> AsyncIterator[None]:
         yield
     finally:
         await container.aclose()
+        flush()
 
 
 def create_app(
@@ -93,6 +109,9 @@ def create_app(
         allow_methods=["GET", "POST", "PUT", "DELETE", "OPTIONS"],
         allow_headers=["Authorization", "Content-Type", "X-Request-Id"],
     )
+    # Outermost: binds the request id and logs one access line per request.
+    app.add_middleware(RequestContextMiddleware)
+    configure(cfg, app=app)
     app.include_router(scouting.router)
     app.include_router(auto_market.router)
     app.include_router(me.router)
@@ -146,6 +165,7 @@ def create_app(
         _request: Request,
         exc: UnauthorizedError,
     ) -> JSONResponse:
+        _record_error(exc, 401)
         body = ErrorResponse(error="unauthorized", detail=str(exc))
         return JSONResponse(status_code=401, content=body.model_dump(mode="json"))
 
@@ -154,6 +174,7 @@ def create_app(
         _request: Request,
         exc: NotFoundError,
     ) -> JSONResponse:
+        _record_error(exc, 404)
         body = ErrorResponse(error="not_found", detail=str(exc))
         return JSONResponse(status_code=404, content=body.model_dump(mode="json"))
 
@@ -162,6 +183,7 @@ def create_app(
         _request: Request,
         exc: NeedsReauthError,
     ) -> JSONResponse:
+        _record_error(exc, 401)
         body = ErrorResponse(error="needs_reauth", detail=str(exc))
         return JSONResponse(status_code=401, content=body.model_dump(mode="json"))
 
@@ -171,6 +193,7 @@ def create_app(
         exc: UpstreamError,
     ) -> JSONResponse:
         status = exc.status_code or 502
+        _record_error(exc, status if 400 <= status < 600 else 502)
         if _request.url.path.startswith("/lineup-builder/"):
             reasons = (
                 [d.get("code") for d in exc.diagnostics] if isinstance(exc, BuilderError) else []

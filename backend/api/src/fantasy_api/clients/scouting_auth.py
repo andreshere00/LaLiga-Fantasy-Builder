@@ -3,6 +3,7 @@
 from __future__ import annotations
 
 import httpx
+from fantasy_observability.asgi import outbound_headers
 from pydantic import AwareDatetime, BaseModel, ConfigDict, Field, ValidationError
 
 from fantasy_api.clients.auth_credentials import LaligaBearer
@@ -52,7 +53,10 @@ class ScoutingAuthClient:
         jwt: str | None = None,
         body: object = None,
     ) -> object:
-        headers = {"X-Service-Token": self._service_token if jwt else self._worker_token}
+        headers = {
+            "X-Service-Token": self._service_token if jwt else self._worker_token,
+            **outbound_headers(),
+        }
         if jwt:
             headers["Authorization"] = f"Bearer {jwt}"
         try:

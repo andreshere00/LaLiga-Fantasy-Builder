@@ -92,6 +92,22 @@ Snapshots are cached for an hour. Live mode is unavailable (503). Both standings
 CLIs require only app login and remain read-only. The optional `api-football`
 source still requires a key with current-season access. See the feature guide.
 
+## Logging and tracing
+
+`create_app` calls `fantasy_api.observability.configure`, which sets up the shared
+[`fantasy_observability`](../observability/README.md) package from the API settings
+(`LOG_LEVEL`, `OTEL_SERVICE_NAME`, `OTEL_EXPORTER_OTLP_ENDPOINT`, legacy `LOG_JSON`) and
+from `APP_ENV`, `OTEL_ENABLED`, `LOG_FORMAT` and the `LOG_MAX_*` caps. Lines are pipe
+separated on stdout by default. `RequestContextMiddleware` accepts or replaces
+`X-Request-Id`, echoes it, and logs one access line per request with the route template,
+status and latency. Health checks get no access line. Every router is a `TracedAPIRouter`,
+so each route logs one completion line and opens a span, with no arguments or return
+values. The auth, scouting-grant and scraping clients forward `X-Request-Id` and the W3C
+trace context. The exception handlers set `error.type` on the active server span, and
+mark it as an error for 5xx responses; upstream bodies are never recorded. OTLP export is
+off unless `OTEL_ENABLED=true` or `APP_ENV=production`, and the lifespan flushes it on
+shutdown. The workers and CLIs are wired separately.
+
 ## Tests
 
 ```bash

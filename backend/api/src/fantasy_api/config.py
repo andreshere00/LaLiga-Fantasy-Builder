@@ -91,7 +91,11 @@ class Settings(BaseSettings):
         return self
 
     log_level: str = "INFO"
-    log_json: bool = True
+    # Legacy: selects JSON lines only when LOG_FORMAT is unset. APP_ENV, OTEL_ENABLED,
+    # LOG_FORMAT and the LOG_MAX_* caps are read by fantasy_observability itself.
+    log_json: bool = False
+    otel_service_name: str = "laliga-fantasy-builder-api"
+    otel_exporter_otlp_endpoint: str | None = None
 
     @model_validator(mode="after")
     def _scraping_token_required(self) -> Settings:
