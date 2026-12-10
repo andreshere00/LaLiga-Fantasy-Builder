@@ -529,7 +529,7 @@ LaLiga season) and Last 38 (the whole season), and **Show match statistics** vie
 Fantasy points on a shared scale with an average reference line, including
 negative scores and explicit zeroes. Total, average, and best scores summarize
 the fixtures actually shown. Select a fixture to see its points and minutes (each value
-carries its unit, "14 pts Fantasy" and "34 min", instead of a separate label) and
+carries its unit, "14 pts" and "34 min", instead of a separate label) and
 expandable event statistics, including DAZN points. The latest fixture is selected
 initially; native radio controls support arrow keys, and the chart scrolls
 horizontally for longer histories. The last five scores fit together on phones.

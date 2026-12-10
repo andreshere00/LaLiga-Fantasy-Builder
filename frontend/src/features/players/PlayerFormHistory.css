@@ -163,5 +163,5 @@
   .player-form-statistics .player-form-details { grid-template-columns: 1fr; }
 }
 
-/* Unit after a selected-fixture figure ("14 Fantasy pts", "34 min"). */
+/* Unit after a selected-fixture figure ("14 pts", "34 min"). */
 .player-form-unit { margin-inline-start: 6px; color: var(--fb-muted); font-size: 14px; font-weight: 600; }

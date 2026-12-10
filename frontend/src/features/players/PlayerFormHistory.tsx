@@ -215,7 +215,7 @@ export function PlayerFormHistory({ rows }: { rows: readonly unknown[] }) {
           <dl className="player-form-selected-scores">
             {/* The unit beside each figure names it; the term stays for screen readers. */}
             <div><dt className="visually-hidden">{t("Fantasy points")}</dt>
-              <dd>{selected.points ?? t("Unavailable")}{selected.points != null ? <span className="player-form-unit">{t("Fantasy pts")}</span> : null}</dd></div>
+              <dd>{selected.points ?? t("Unavailable")}{selected.points != null ? <span className="player-form-unit">{t("pts")}</span> : null}</dd></div>
             <div><dt className="visually-hidden">{t("Minutes played")}</dt>
               <dd>{selected.minutes ?? t("Unavailable")}{selected.minutes != null ? <span className="player-form-unit">{t("min")}</span> : null}</dd></div>
           </dl>
