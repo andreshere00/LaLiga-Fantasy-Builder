@@ -6,6 +6,8 @@ from collections.abc import AsyncIterator
 from contextlib import asynccontextmanager
 from typing import Any
 
+from fantasy_observability import TracedRepository
+
 from fantasy_api.domain.errors import NotFoundError
 from fantasy_api.repositories.application_database import ApplicationDatabase
 from fantasy_api.schemas.scouting import (
@@ -20,6 +22,8 @@ from fantasy_api.schemas.scouting import (
 
 class ScoutingRepository(ApplicationDatabase):
     """Own a separate application pool; never fall back to volatile storage."""
+
+    __traced__ = ("due",)
 
     def __init__(self, database_url: str) -> None:
         super().__init__(database_url, "scouting")
@@ -58,8 +62,10 @@ class ScoutingRepository(ApplicationDatabase):
         return [(row["owner_id"], row["league_id"]) for row in rows]
 
 
-class ScoutingSession:
+class ScoutingSession(TracedRepository):
     """Repository operations scoped to one owner in an open transaction."""
+
+    __traced__ = ("add", "remove", "watch", "observe", "health", "read", "delete_account")
 
     def __init__(self, conn: Any, owner: str) -> None:
         self.conn = conn

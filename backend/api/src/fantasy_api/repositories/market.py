@@ -4,17 +4,32 @@ from __future__ import annotations
 
 from typing import Any
 
+from fantasy_observability import TracedRepository
+
 from fantasy_api.clients.laliga_fantasy import LaligaFantasyClient
 from fantasy_api.repositories.paths import competition_path
 
 
-class MarketRepository:
+class MarketRepository(TracedRepository):
     """Build competition league market paths and call the Fantasy HTTP client.
 
     Args:
         client: Shared Fantasy HTTP client.
         competition_id: Competition id in Fantasy paths (default ``1``).
     """
+
+    __traced__ = (
+        "create_bid",
+        "update_bid",
+        "cancel_bid",
+        "create_listing",
+        "create_immediate_sale",
+        "delete_listing",
+        "accept_offer",
+        "reject_offer",
+        "create_direct_offer",
+        "cancel_offer",
+    )
 
     def __init__(
         self,

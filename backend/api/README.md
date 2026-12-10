@@ -126,6 +126,24 @@ recorded, and errors still map to `UpstreamError` as before.
 
 `tests/test_client_tracing.py` fails when this list and the code disagree.
 
+Repositories trace only Fantasy writes and the methods that hold auto-market or scouting
+state. Read pass-throughs are covered by their client span. Each repository span is a
+DEBUG line and a child of its route span. The asyncpg instrumentation adds query spans
+with the statement only: no parameters and no rows. The wrapper never retries or catches,
+so a claimed auto-market write still runs once. `tests/test_repository_tracing.py` pins
+this list.
+
+| Repository | Traced methods |
+|------------|----------------|
+| `ApplicationDatabase` (and its subclasses) | `start`, `ready` |
+| `AutoMarketRepository`, `ScoutingRepository` | `due` |
+| `AutoMarketSession` | `claim`, `release`, `finish`, `note`, `health`, `arm`, `replace`, `resume`, `cancel`, `deactivate_if_idle`, `delete_account` |
+| `ScoutingSession` | `add`, `remove`, `watch`, `observe`, `health`, `read`, `delete_account` |
+| `AutoMarketWriter` | `list_player`, `accept_offer`, `place_bid`, `pay_clause` |
+| `MarketRepository` | `create_bid`, `update_bid`, `cancel_bid`, `create_listing`, `create_immediate_sale`, `delete_listing`, `accept_offer`, `reject_offer`, `create_direct_offer`, `cancel_offer` |
+| `BuyoutRepository` | `pay_buyout`, `increase_buyout`, `activate_shield` |
+| `TeamsRepository` | `put_lineup` |
+
 ## Tests
 
 ```bash
