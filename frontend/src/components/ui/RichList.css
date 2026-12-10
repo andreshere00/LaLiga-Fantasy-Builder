@@ -1297,6 +1297,16 @@ a.market-actions-item {
 .market-card:has(.player-portrait-link) .player-tile { z-index:auto; }
 .market-card .player-badge-link { z-index:9; }
 .market-data-row .market-card:has(.player-portrait-link):hover .player-tile { outline:1px solid var(--fb-control-line); }
+/* Hovering the portrait reveals a "Details" strip along its foot, so the click target says where it goes. */
+.market-card .player-portrait-link { display:flex; align-items:flex-end; }
+.player-portrait-hint {
+  width:100%; padding:3px 0; text-align:center;
+  background:color-mix(in srgb, var(--fb-tertiary) 78%, transparent); color:var(--fb-bg-start);
+  font:600 11px/1.3 var(--fb-font-body); letter-spacing:.02em;
+  opacity:0; transition:opacity var(--fb-motion-fast) var(--fb-ease-out);
+}
+.market-card .player-portrait-link:hover .player-portrait-hint { opacity:1; }
+@media (hover:none) { .player-portrait-hint { display:none; } }
 
 /* Market value trend: a rising or falling line before the change; colour repeats the shape. */
 .market-value-change:has(.market-value-trend) { display:inline-flex; align-items:center; gap:3px; }

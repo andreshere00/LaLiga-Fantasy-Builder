@@ -57,6 +57,7 @@ export function PlayerDetailsLink({
  * this one is left out of the tab order and the accessibility tree. The club crest stays above it.
  */
 export function PlayerPortraitLink({ playerId, returnTo }: { playerId: string; returnTo?: string }) {
+  useTranslation();
   return (
     <Link
       to={`/players/${encodeURIComponent(playerId)}`}
@@ -64,7 +65,11 @@ export function PlayerPortraitLink({ playerId, returnTo }: { playerId: string; r
       className="player-portrait-link"
       tabIndex={-1}
       aria-hidden="true"
+      title={t("Player details")}
       {...preloadHandlers(`/players/${playerId}`)}
-    />
+    >
+      {/* Hover hint: the portrait is a pointer shortcut to the details the name link also opens. */}
+      <span className="player-portrait-hint">{t("Details")}</span>
+    </Link>
   );
 }

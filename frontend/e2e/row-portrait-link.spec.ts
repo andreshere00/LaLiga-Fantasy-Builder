@@ -44,3 +44,24 @@ for (const route of ["/market", "/players"]) {
     expect(save.x).toBeGreaterThanOrEqual(photo.x + photo.width);
   });
 }
+
+for (const theme of ["light", "dark"]) {
+  for (const route of ["/market", "/players"]) {
+    test(`${route} portrait hover names its destination: ${theme}`, async ({ page }, info) => {
+      await mockApplication(page);
+      await page.emulateMedia({ reducedMotion: "no-preference" });
+      await page.addInitScript((value) => localStorage.setItem("lfb-theme", value), theme);
+      await page.setViewportSize({ width: 390, height: 900 });
+      await page.goto(route);
+      const row = page.locator(".market-data-row").first();
+      const card = row.locator(".market-card");
+      const hint = card.locator(".player-portrait-hint");
+      await expect(hint).toHaveCSS("opacity", "0");
+      await card.hover();
+      await expect(hint).toHaveCSS("opacity", "1");
+      await expect(hint).toHaveText("Details");
+      await expect(card.locator(".player-portrait-link")).toHaveAttribute("title", "Player details");
+      await page.screenshot({ path: info.outputPath(`portrait-hint-${theme}.png`), clip: (await row.boundingBox())! });
+    });
+  }
+}

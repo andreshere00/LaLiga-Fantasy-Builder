@@ -8,6 +8,8 @@ entry, not a claim that every optional provider or deployment gate is complete.
 
 ### Frontend
 
+- Hovering a player's portrait on Market and Players shows a **Details** strip along its foot,
+  so it is clear the photo opens the player's details.
 - On Market and Players cards the save bookmark no longer reaches over the portrait; its icon
   stays lined up with the position badge below.
 - The Market and Players titles sit on the page background itself; the page colour fades in

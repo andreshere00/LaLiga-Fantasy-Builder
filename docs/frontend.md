@@ -932,7 +932,8 @@ position · availability · ⏱ offer ends; value · trend · clause; the form c
 with seller and bids on the left and Options on the right. The save bookmark's icon sits on
 the column edge above the position badge, and its 44px target extends toward the name, never
 over the portrait. The column names stay as hidden
-text for assistive technology. Tapping a portrait opens the player's details (pointer only;
+text for assistive technology. Tapping a portrait opens the player's details; with a pointer, hovering it shows a
+**Details** strip along its foot and a "Player details" tooltip (pointer only;
 the name link is the keyboard path), and the club crest keeps its own link. On tablets and
 phones the toolbar puts search and the filters funnel on the first line and the tools and
 balance on the second; the balance box fits its amount, and the pending-offers count is a chip
