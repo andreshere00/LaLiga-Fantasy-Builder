@@ -88,6 +88,10 @@ services:
       - "127.0.0.1:${AUTH_PUBLISH_PORT}:${AUTH_SERVICE_PORT}"
     env_file: [./backend/auth/.env]
     environment:
+      APP_ENV: ${APP_ENV:-local}
+      OTEL_ENABLED: ${OTEL_ENABLED:-}
+      OTEL_EXPORTER_OTLP_ENDPOINT: ${OTEL_EXPORTER_OTLP_ENDPOINT:-}
+      OTEL_SERVICE_NAME: laliga-fantasy-builder-auth
       SCOUTING_SERVICE_TOKEN: ${SCOUTING_SERVICE_TOKEN:-local-scouting-worker-token}
       AUTO_MARKET_SERVICE_TOKEN: ${AUTO_MARKET_SERVICE_TOKEN:-}
       AUTH_JWKS_URL: http://identity:8003/auth/jwks
@@ -96,7 +100,6 @@ services:
       DATABASE_URL: ${DATABASE_URL:-postgresql://fantasy_vault:${VAULT_DB_PASSWORD:-vault_dev}@${POSTGRES_HOST:-postgres}:${POSTGRES_PORT:-5432}/${POSTGRES_DB:-fantasy_auth}}
       REDIS_URL: ${REDIS_URL:-redis://${REDIS_HOST:-redis}:${REDIS_PORT:-6379}/${REDIS_DB:-0}}
       MIGRATION_AUTO_APPLY: ${MIGRATION_AUTO_APPLY}
-      OTEL_EXPORTER_OTLP_ENDPOINT: ${OTEL_EXPORTER_OTLP_ENDPOINT}
       INTERNAL_SERVICE_TOKEN: ${INTERNAL_SERVICE_TOKEN}
     depends_on:
       identity:
@@ -120,6 +123,10 @@ services:
       - "127.0.0.1:${API_PUBLISH_PORT}:${API_SERVICE_PORT}"
     env_file: [./backend/api/.env]
     environment:
+      APP_ENV: ${APP_ENV:-local}
+      OTEL_ENABLED: ${OTEL_ENABLED:-}
+      OTEL_EXPORTER_OTLP_ENDPOINT: ${OTEL_EXPORTER_OTLP_ENDPOINT:-}
+      OTEL_SERVICE_NAME: laliga-fantasy-builder-api
       SCOUTING_DATABASE_URL: postgresql://fantasy_api:${APP_DB_PASSWORD:-app_dev}@postgres:5432/fantasy_app
       SCOUTING_SERVICE_TOKEN: ${SCOUTING_SERVICE_TOKEN:-local-scouting-worker-token}
       AUTH_JWKS_URL: ${AUTH_JWKS_URL:-http://identity:8003/auth/jwks}
@@ -152,6 +159,10 @@ services:
     healthcheck:
       disable: true
     environment:
+      APP_ENV: ${APP_ENV:-local}
+      OTEL_ENABLED: ${OTEL_ENABLED:-}
+      OTEL_EXPORTER_OTLP_ENDPOINT: ${OTEL_EXPORTER_OTLP_ENDPOINT:-}
+      OTEL_SERVICE_NAME: laliga-fantasy-builder-scouting-worker
       SCOUTING_DATABASE_URL: postgresql://fantasy_api:${APP_DB_PASSWORD:-app_dev}@postgres:5432/fantasy_app
       SCOUTING_SERVICE_TOKEN: ${SCOUTING_SERVICE_TOKEN:-local-scouting-worker-token}
       AUTH_INTERNAL_BASE_URL: http://auth:8000
@@ -173,6 +184,10 @@ services:
     healthcheck:
       disable: true
     environment:
+      APP_ENV: ${APP_ENV:-local}
+      OTEL_ENABLED: ${OTEL_ENABLED:-}
+      OTEL_EXPORTER_OTLP_ENDPOINT: ${OTEL_EXPORTER_OTLP_ENDPOINT:-}
+      OTEL_SERVICE_NAME: laliga-fantasy-builder-auto-market-worker
       AUTO_MARKET_DATABASE_URL: ${AUTO_MARKET_DATABASE_URL:?Set AUTO_MARKET_DATABASE_URL}
       AUTO_MARKET_SERVICE_TOKEN: ${AUTO_MARKET_SERVICE_TOKEN:?Set AUTO_MARKET_SERVICE_TOKEN}
       AUTH_INTERNAL_BASE_URL: http://auth:8000
@@ -194,6 +209,10 @@ services:
     read_only: true
     tmpfs: [/tmp]
     environment:
+      APP_ENV: ${APP_ENV:-local}
+      OTEL_ENABLED: ${OTEL_ENABLED:-}
+      OTEL_EXPORTER_OTLP_ENDPOINT: ${OTEL_EXPORTER_OTLP_ENDPOINT:-}
+      OTEL_SERVICE_NAME: laliga-fantasy-builder-radar
       SCRAPING_BASE_URL: ${SCRAPING_BASE_URL:-http://scraping:8002}
       SCRAPING_SERVICE_TOKEN: ${SCRAPING_SERVICE_TOKEN}
       RADAR_DATASET_ROOT: ""
@@ -211,6 +230,10 @@ services:
         observability: ./backend/observability
     env_file: [./backend/scraping/.env]
     environment:
+      APP_ENV: ${APP_ENV:-local}
+      OTEL_ENABLED: ${OTEL_ENABLED:-}
+      OTEL_EXPORTER_OTLP_ENDPOINT: ${OTEL_EXPORTER_OTLP_ENDPOINT:-}
+      OTEL_SERVICE_NAME: laliga-fantasy-builder-scraping
       SCRAPING_SERVICE_TOKEN: ${SCRAPING_SERVICE_TOKEN}
       SCRAPING_SERVICE_PORT: ${SCRAPING_SERVICE_PORT:-8002}
       SCRAPING_EXPOSE_DOCS: ${SCRAPING_EXPOSE_DOCS:-false}

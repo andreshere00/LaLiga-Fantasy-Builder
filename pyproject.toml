@@ -60,6 +60,13 @@ test -f backend/scraping/.env || cp backend/scraping/.env.example backend/scrapi
 docker compose --profile apps up --build
 """
 
+[tool.poe.tasks.up-otel]
+help = "Like up, plus the local OTel collector; every Python service exports traces and logs to it"
+shell = """
+OTEL_ENABLED=true OTEL_EXPORTER_OTLP_ENDPOINT=http://otel-collector:4318 \\
+  docker compose --profile apps --profile otel up --build
+"""
+
 [tool.poe.tasks.dev]
 help = "Run auth, API, scraping, and Vite on the host with Better Auth"
 cmd = "bash scripts/dev-local.sh"

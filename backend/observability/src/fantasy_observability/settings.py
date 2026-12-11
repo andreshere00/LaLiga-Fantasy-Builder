@@ -58,6 +58,14 @@ class ObservabilitySettings(BaseSettings):
     log_max_line_chars: int = Field(default=400, ge=32)
     otel_attribute_value_length_limit: int = Field(default=256, ge=16)
 
+    @field_validator("otel_enabled", "otel_service_name", mode="before")
+    @classmethod
+    def _blank_is_unset(cls, value: object) -> object:
+        """Treat an empty environment value (``OTEL_ENABLED=``) as unset."""
+        if isinstance(value, str) and not value.strip():
+            return None
+        return value
+
     @field_validator("log_level")
     @classmethod
     def _upper_level(cls, value: str) -> str:

@@ -9,7 +9,13 @@ from fantasy_observability.settings import AppEnv, LogFormat, ObservabilitySetti
 
 @pytest.fixture(autouse=True)
 def _clean_env(monkeypatch: pytest.MonkeyPatch) -> None:
-    for name in ("APP_ENV", "OTEL_ENABLED", "OTEL_EXPORTER_OTLP_ENDPOINT", "LOG_LEVEL"):
+    for name in (
+        "APP_ENV",
+        "OTEL_ENABLED",
+        "OTEL_EXPORTER_OTLP_ENDPOINT",
+        "OTEL_SERVICE_NAME",
+        "LOG_LEVEL",
+    ):
         monkeypatch.delenv(name, raising=False)
 
 
@@ -75,6 +81,20 @@ def test_otlp_base_endpoint_blank_is_none() -> None:
     # Assert
     assert settings.otel_exporter_otlp_endpoint is None
     assert settings.otlp_base_endpoint is None
+
+
+def test_settings_blank_env_values_are_unset(monkeypatch: pytest.MonkeyPatch) -> None:
+    # Arrange
+    monkeypatch.setenv("OTEL_ENABLED", "")
+    monkeypatch.setenv("OTEL_SERVICE_NAME", " ")
+
+    # Act
+    settings = ObservabilitySettings()
+
+    # Assert
+    assert settings.otel_enabled is None
+    assert settings.otel_service_name is None
+    assert settings.export_enabled is False
 
 
 def test_log_level_lowercase_is_normalised() -> None:
