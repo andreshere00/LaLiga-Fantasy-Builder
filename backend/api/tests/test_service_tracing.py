@@ -25,7 +25,7 @@ from fantasy_observability.tracing import is_traced
 
 EXPECTED_METHODS = {
     AutoMarketService: {"arm", "update", "renew", "cancel", "delete_account"},
-    AutoMarketExecutor: {"evaluate"},
+    AutoMarketExecutor: {"evaluate", "_write"},
     MarketService: {
         "create_bid",
         "update_bid",

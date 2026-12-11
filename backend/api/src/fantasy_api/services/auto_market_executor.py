@@ -8,7 +8,7 @@ from dataclasses import dataclass, field
 from datetime import UTC, datetime, timedelta
 
 import httpx
-from fantasy_observability import TracedService
+from fantasy_observability import TracedService, annotate
 
 from fantasy_api.clients.scouting_auth import ScoutingAuthClient
 from fantasy_api.domain.errors import ApiError, NeedsReauthError, NotFoundError, UpstreamError
@@ -38,6 +38,29 @@ OFFICIAL_LISTING = ("marketPlayerLeague", "market_player")
 MAX_BACKOFF_SECONDS = 3600
 
 logger = logging.getLogger(__name__)
+audit_logger = logging.getLogger("fantasy_api.audit.auto_market")
+
+
+def _audit(rule_id: int, action: str, claim: str, outcome: str) -> None:
+    """Record one armed-rule write on the running span and in one audit line; never raise."""
+    try:
+        annotate(
+            {
+                "auto_market.rule_id": rule_id,
+                "auto_market.action": action,
+                "auto_market.claim": claim,
+                "auto_market.outcome": outcome,
+            }
+        )
+        audit_logger.info(
+            "auto_market_write rule=%s action=%s claim=%s outcome=%s",
+            rule_id,
+            action,
+            claim,
+            outcome,
+        )
+    except Exception:  # noqa: S110 - observability must never stop a tick
+        pass
 
 
 def failure_reason(stage: str, exc: Exception) -> str:
@@ -161,7 +184,7 @@ def parse_instant(value: str | None) -> datetime | None:
 class AutoMarketExecutor(TracedService):
     """Run bounded passes; a rule performs at most one write per pass, claimed before it is sent."""
 
-    __traced__ = ("evaluate",)
+    __traced__ = ("evaluate", "_write")
 
     def __init__(
         self,
@@ -640,6 +663,7 @@ class AutoMarketExecutor(TracedService):
         rule = item.rule
         async with self._repository.session(owner) as session:
             if not await session.claim(rule.id, rule.state, item.version):
+                _audit(rule.id, action, "lost", "skipped")
                 return
         claimed = item.version + 1
         try:
@@ -655,6 +679,7 @@ class AutoMarketExecutor(TracedService):
                     await session.finish(
                         rule.id, claimed, "failed", action, "failed", amount=amount, reason=category
                     )
+            _audit(rule.id, action, "won", "released" if definitive else "failed")
             if definitive:
                 raise
             return
@@ -670,6 +695,7 @@ class AutoMarketExecutor(TracedService):
                     amount=amount,
                     reason="interrupted",
                 )
+            _audit(rule.id, action, "won", "unknown")
             return
         async with self._repository.session(owner) as session:
             await session.finish(
@@ -682,3 +708,4 @@ class AutoMarketExecutor(TracedService):
                 listed_price=listed_price,
                 accept_floor=accept_floor,
             )
+        _audit(rule.id, action, "won", "ok")
