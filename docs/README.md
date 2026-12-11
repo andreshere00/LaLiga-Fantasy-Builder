@@ -30,6 +30,7 @@ logical database and new runtime values; follow the
 | [Architecture](architecture.md) | Services, login path, CRS, trust boundaries, errors |
 | [System architecture](../ARCHITECTURE.md) | Backend, frontend, and Google Cloud topology |
 | [Terraform deployment](../infra/gcp/README.md) | Provision the GCP VM, network, private backups, registry, secrets, and runtime |
+| [Logging and tracing](deployment/observability.md) | Line format, environment, local `otel` profile, Cloud Trace and Cloud Logging, which methods to trace, conformance and security rules |
 | [Google Cloud deployment assessment](deployment/google-cloud-cost-architecture.md) | Cost comparison and architecture for four concurrent users; trial, sizing, and production preparation |
 | [Frontend](frontend.md) | Lineup, market, players, and Teams UI, data loading, actions, details, and product screenshot gallery |
 | [Spanish and English localization](frontend-localization-plan.md) | Deterministic UI/data translations, selective GTranslate for scraped injury/news prose, and Options language control |
