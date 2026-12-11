@@ -79,3 +79,12 @@ def test_redaction_filter_bad_format_args_keeps_raw_message() -> None:
 
     # Assert
     assert record.getMessage() == "value %d"
+
+
+def test_redact_text_bearer_route_with_status_is_kept() -> None:
+    # Arrange
+    line = "GET /internal/laliga/bearer 200"
+
+    # Act / Assert
+    assert redact_text(line) == line
+    assert redact_text("Bearer 200abc") == f"Bearer {REDACTED}"

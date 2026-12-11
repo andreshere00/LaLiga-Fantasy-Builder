@@ -6,9 +6,11 @@ from collections.abc import AsyncIterator
 from contextlib import asynccontextmanager
 from typing import Any
 
+from fantasy_observability.asgi import RequestContextMiddleware
 from fastapi import FastAPI, Request
 from fastapi.exceptions import RequestValidationError
 from fastapi.responses import JSONResponse
+from opentelemetry import trace
 
 from fantasy_auth.api import internal_credentials, pairings
 from fantasy_auth.api.deps import (
@@ -19,7 +21,6 @@ from fantasy_auth.api.deps import (
 )
 from fantasy_auth.api.middleware import (
     ManualCallbackBodyLimitMiddleware,
-    RedactedAccessLogMiddleware,
     SecurityHeadersMiddleware,
     install_cors,
 )
@@ -39,7 +40,7 @@ from fantasy_auth.domain.errors import (
     SessionError,
     ValidationError,
 )
-from fantasy_auth.observability import configure_logging, configure_tracing, get_tracer
+from fantasy_auth.observability import configure
 from fantasy_auth.startup import StartupError, log_vault_key_status, resolve_vault_key
 
 
@@ -76,7 +77,7 @@ async def _lifespan(app: FastAPI) -> AsyncIterator[None]:
     container: AppContainer | None = getattr(app.state, "container", None)
     pg_pool = None
     redis = None
-    tracer = get_tracer()
+    tracer = trace.get_tracer("fantasy_auth")
     try:
         with tracer.start_as_current_span("auth.startup") as span:
             _, used_dev = resolve_vault_key(settings)
@@ -117,8 +118,6 @@ def create_app(
         Configured FastAPI app.
     """
     cfg = settings or get_settings()
-    configure_logging(cfg)
-
     app = FastAPI(
         title=cfg.app_name,
         version="0.7.0",
@@ -129,11 +128,12 @@ def create_app(
         app.state.container = container
         set_container(container)
 
-    configure_tracing(cfg, app=app)
+    configure(cfg, app=app)
     install_cors(app, cfg.cors_origins)
-    app.add_middleware(RedactedAccessLogMiddleware)
     app.add_middleware(SecurityHeadersMiddleware)
     app.add_middleware(ManualCallbackBodyLimitMiddleware)
+    # Outermost: binds the request id and logs one access line, also for a 413.
+    app.add_middleware(RequestContextMiddleware)
 
     app.include_router(internal_credentials.router)
     app.include_router(pairings.router)

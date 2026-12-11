@@ -6,6 +6,7 @@ from typing import Any
 from urllib.parse import urlencode
 
 import httpx
+from fantasy_observability import TracedClient
 from pydantic import ValidationError
 
 from fantasy_auth.adapters.schemas import B2CTokenResponse
@@ -13,7 +14,7 @@ from fantasy_auth.domain.errors import InvalidGrant, ProviderError
 from fantasy_auth.domain.tokens import TokenBundle, normalize_bundle
 
 
-class HttpxB2CClient:
+class HttpxB2CClient(TracedClient):
     """Outbound B2C client using httpx.
 
     Args:
@@ -25,6 +26,8 @@ class HttpxB2CClient:
         clock_now: Callable returning Unix seconds (injectable for tests).
         transport: Optional httpx transport (for mocking).
     """
+
+    __traced__ = ("exchange_code", "refresh")
 
     def __init__(
         self,

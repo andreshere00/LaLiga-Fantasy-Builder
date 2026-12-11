@@ -54,7 +54,7 @@ class Settings(BaseSettings):
     otel_service_name: str = "laliga-fantasy-builder-auth"
     otel_exporter_otlp_endpoint: str | None = None
     log_level: str = "INFO"
-    log_json: bool = True
+    log_json: bool = False
     migration_auto_apply: bool = False
 
     # Cross-service internal JWT + service credential

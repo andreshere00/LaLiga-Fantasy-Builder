@@ -21,6 +21,7 @@ from fantasy_auth.adapters.b2c_httpx import HttpxB2CClient
 from fantasy_auth.adapters.pkce import generate_state, generate_verifier, s256_challenge
 from fantasy_auth.api.schemas import PairingCompleteRequest, PairingCompleteResponse
 from fantasy_auth.config import get_settings
+from fantasy_auth.observability import configure_cli
 
 
 class PairingHelperError(RuntimeError):
@@ -211,6 +212,7 @@ def main(argv: list[str] | None = None) -> int:
     Returns:
         Process exit code.
     """
+    configure_cli()
     parser = argparse.ArgumentParser(
         description=(
             "LaLiga Fantasy Builder — local PKCE pairing helper for " "LaLiga B2C authorization"

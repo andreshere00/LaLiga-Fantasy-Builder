@@ -12,7 +12,8 @@ _REDACT_KEYS = re.compile(
     r"client_secret|code_verifier|service[-_]token|cookie)",
     re.IGNORECASE,
 )
-_BEARER = re.compile(r"(?i)\bbearer\s+[A-Za-z0-9._~+/=-]+")
+# A bare number after "bearer" is a status code (``GET /laliga/bearer 200``), not a token.
+_BEARER = re.compile(r"(?i)\bbearer\s+(?![0-9]+\b)[A-Za-z0-9._~+/=-]+")
 _JWT = re.compile(r"\beyJ[A-Za-z0-9_-]{5,}\.[A-Za-z0-9_-]{5,}\.[A-Za-z0-9_-]*")
 _KEY_VALUE = re.compile(
     r"(?i)\b(authorization|access_token|id_token|refresh_token|client_secret|code_verifier|"

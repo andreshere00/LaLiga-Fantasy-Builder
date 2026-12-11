@@ -11,6 +11,7 @@ from pydantic import ValidationError
 
 from fantasy_auth.api.schemas import PairingCreateResponse
 from fantasy_auth.cli import helper as laliga_helper
+from fantasy_auth.observability import configure_cli
 
 
 def main(argv: list[str] | None = None) -> int:
@@ -25,6 +26,7 @@ def main(argv: list[str] | None = None) -> int:
     Returns:
         Process exit code.
     """
+    configure_cli()
     parser = argparse.ArgumentParser(
         description=(
             "LaLiga Fantasy Builder — create pairing and complete LaLiga PKCE " "in one command"
