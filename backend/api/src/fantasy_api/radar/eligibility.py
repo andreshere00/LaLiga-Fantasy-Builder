@@ -5,6 +5,7 @@ from __future__ import annotations
 import re
 from typing import TYPE_CHECKING
 
+from fantasy_observability import traced
 from pydantic import BaseModel, ConfigDict, Field, model_validator
 
 from fantasy_api.radar.views import comparison_index, coverage_summary, publication_id
@@ -56,6 +57,7 @@ class RadarEligibility(BaseModel):
         return None
 
 
+@traced(level="DEBUG", layer="domain")
 def filter_publication(dataset: PublishedDataset, policy: RadarEligibility) -> PublishedDataset:
     """Filter served snapshots and rebuild coverage/index with hash-bound eligibility."""
     from fantasy_api.radar.releases import PublishedDataset

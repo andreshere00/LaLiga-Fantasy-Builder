@@ -7,6 +7,7 @@ from datetime import UTC, datetime, timedelta
 from pathlib import Path
 from typing import Any
 
+from fantasy_observability import traced
 from pydantic import BaseModel, ConfigDict
 
 from fantasy_api.clients.scraping import ScrapingClient
@@ -36,6 +37,7 @@ class IngestionTask(BaseModel):
         return content_id(self.model_dump(mode="json"))
 
 
+@traced(level="DEBUG", layer="domain")
 def plan_tasks(
     catalog: CatalogInventory,
     registry: IdentityRegistry,
@@ -158,6 +160,7 @@ def _checked_import(task: IngestionTask, snapshot: RadarSnapshot) -> RadarSnapsh
     return snapshot.model_copy(update={"snapshot_id": semantic_snapshot_id(snapshot)})
 
 
+@traced(level="DEBUG", layer="domain")
 async def fetch_tasks(
     tasks: list[IngestionTask],
     work_dir: Path,
@@ -255,6 +258,7 @@ async def fetch_tasks(
     return dict(counts)
 
 
+@traced(level="DEBUG", layer="domain")
 def compile_dataset(
     catalog: CatalogInventory,
     registry: IdentityRegistry,

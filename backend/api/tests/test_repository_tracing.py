@@ -59,6 +59,14 @@ EXPECTED = {
 }
 
 
+def _ancestors(span: Any, by_id: dict[int, Any]) -> list[int]:
+    ids: list[int] = []
+    while span.parent is not None and span.parent.span_id in by_id:
+        ids.append(span.parent.span_id)
+        span = by_id[span.parent.span_id]
+    return ids
+
+
 def _writer(handler: Any) -> tuple[AutoMarketWriter, LaligaFantasyClient]:
     client = LaligaFantasyClient(
         origin="https://fantasy.test", transport=httpx.MockTransport(handler)
@@ -98,12 +106,15 @@ def test_put_lineup_repository_span_is_child_of_route_span(
 
     # Assert
     assert response.status_code == 200
-    spans = {span.attributes.get("layer"): span for span in span_exporter.get_finished_spans()}
-    route, repository, client_span = spans["route"], spans["repository"], spans["client"]
-    assert repository.parent.span_id == route.context.span_id
-    assert client_span.parent.span_id == repository.context.span_id
+    finished = span_exporter.get_finished_spans()
+    by_id = {span.context.span_id: span for span in finished}
+    (route,) = [s for s in finished if s.attributes.get("layer") == "route"]
+    (repository,) = [s for s in finished if s.attributes.get("layer") == "repository"]
+    (put_json,) = [s for s in finished if s.name.endswith("LaligaFantasyClient.put_json")]
+    assert put_json.parent.span_id == repository.context.span_id
+    assert route.context.span_id in _ancestors(repository, by_id)
     assert repository.name.endswith("TeamsRepository.put_lineup")
-    assert LALIGA_BEARER not in str([dict(s.attributes) for s in spans.values()])
+    assert LALIGA_BEARER not in str([dict(s.attributes) for s in finished])
 
 
 async def test_place_bid_wrapped_write_is_sent_once(span_exporter: Any) -> None:

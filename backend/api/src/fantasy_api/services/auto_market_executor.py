@@ -8,6 +8,7 @@ from dataclasses import dataclass, field
 from datetime import UTC, datetime, timedelta
 
 import httpx
+from fantasy_observability import TracedService
 
 from fantasy_api.clients.scouting_auth import ScoutingAuthClient
 from fantasy_api.domain.errors import ApiError, NeedsReauthError, NotFoundError, UpstreamError
@@ -157,8 +158,10 @@ def parse_instant(value: str | None) -> datetime | None:
     return moment.astimezone(UTC) if moment.tzinfo else None
 
 
-class AutoMarketExecutor:
+class AutoMarketExecutor(TracedService):
     """Run bounded passes; a rule performs at most one write per pass, claimed before it is sent."""
+
+    __traced__ = ("evaluate",)
 
     def __init__(
         self,

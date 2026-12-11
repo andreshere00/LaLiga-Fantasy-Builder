@@ -9,6 +9,8 @@ from itertools import count, cycle
 from threading import Event
 from typing import NamedTuple
 
+from fantasy_observability import traced
+
 from fantasy_api.domain.lineup_builder.formations import FormationSpec
 from fantasy_api.domain.lineup_builder.planning import (
     plan_trades,
@@ -133,6 +135,7 @@ def _improves_replaced(
     return True
 
 
+@traced(level="DEBUG", layer="domain")
 def search_candidates(
     players: list[ScoredPlayer],
     owned: list[ScoredPlayer],

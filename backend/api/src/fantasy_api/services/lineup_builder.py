@@ -8,6 +8,8 @@ from datetime import UTC, datetime
 from threading import Event
 from uuid import uuid4
 
+from fantasy_observability import TracedService
+
 from fantasy_api.domain.errors import (
     BuilderError,
     NeedsReauthError,
@@ -34,12 +36,14 @@ from fantasy_api.services.lineup_builder_explanations import (
 )
 
 
-class LineupBuilderService:
+class LineupBuilderService(TracedService):
     """Bound source retrieval, concurrency and planning CPU work.
 
     Args:
         repository: Typed server-snapshot adapter.
     """
+
+    __traced__ = ("build",)
 
     def __init__(
         self, repository: LineupBuilderRepository, explanation: ExplanationProvider | None = None
