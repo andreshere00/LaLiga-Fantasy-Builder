@@ -3,6 +3,7 @@
 from typing import Any
 
 import httpx
+from fantasy_observability import TracedClient, http_event_hooks
 from pydantic import SecretStr
 
 from fantasy_api.domain.errors import UpstreamError
@@ -10,7 +11,7 @@ from fantasy_api.domain.errors import UpstreamError
 FOOTBALL_ORIGIN = "https://v3.football.api-sports.io"
 
 
-class FootballClient:
+class FootballClient(TracedClient):
     """Fetch documented football API methods using a server-owned provider key.
 
     Args:
@@ -18,6 +19,8 @@ class FootballClient:
         timeout_seconds: Timeout for each request.
         transport: Optional transport for offline tests.
     """
+
+    __traced__ = ("get_rows",)
 
     def __init__(
         self,
@@ -28,6 +31,7 @@ class FootballClient:
     ) -> None:
         self._api_key = api_key
         self._http = httpx.AsyncClient(
+            event_hooks=http_event_hooks(),
             base_url=FOOTBALL_ORIGIN,
             timeout=timeout_seconds,
             transport=transport,

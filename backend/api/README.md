@@ -108,6 +108,24 @@ mark it as an error for 5xx responses; upstream bodies are never recorded. OTLP 
 off unless `OTEL_ENABLED=true` or `APP_ENV=production`, and the lifespan flushes it on
 shutdown. The workers and CLIs are wired separately.
 
+Outbound clients are `TracedClient`s: each listed method logs one INFO completion line
+and opens a CLIENT span. Their httpx clients use `http_event_hooks()`, so the span carries
+the host, method, path template (`/api/v4/leagues/{id}`, no query string) and status.
+Bearers, JWTs, service tokens, `Authorization` headers, ids and upstream bodies are never
+recorded, and errors still map to `UpstreamError` as before.
+
+| Client | Traced methods |
+|--------|----------------|
+| `LaligaFantasyClient` | `get_json`, `get_public_json`, `put_json`, `post_json`, `delete_json` |
+| `AuthCredentialsClient` | `get_laliga_bearer` |
+| `ScoutingAuthClient` | `create`, `create_write`, `revoke`, `redeem` |
+| `ScrapingClient` | `get_json` |
+| `FootballClient` | `get_rows` |
+| `OpenWeatherClient` | `forecast` |
+| `OpenAIExplanationProvider` | `explain` |
+
+`tests/test_client_tracing.py` fails when this list and the code disagree.
+
 ## Tests
 
 ```bash
