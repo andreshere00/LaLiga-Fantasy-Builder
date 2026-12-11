@@ -1,5 +1,6 @@
 """Exercise deployment boundaries without credentials, cloud calls, or a Docker daemon."""
 
+import base64
 import configparser
 import json
 import os
@@ -100,6 +101,11 @@ finished(data + body)
 
 # ---- Mocks, fixtures & helpers ---- #
 
+# A fake key shape only: no private key material.
+OTEL_KEY = base64.b64encode(
+    json.dumps({"type": "service_account", "client_email": "otel@example.invalid"}).encode()
+).decode()
+
 
 class RuntimeTests(unittest.TestCase):
     """Verify failure handling and the rendered container security boundary."""
@@ -148,7 +154,7 @@ class RuntimeTests(unittest.TestCase):
         """Create a saved active configuration that failed updates must preserve."""
         previous = self.config / "releases" / "previous"
         previous.mkdir(parents=True)
-        for name in ["runtime", "identity", "auth", "api", "scraping"]:
+        for name in ["runtime", "identity", "auth", "api", "scraping", "otel"]:
             (previous / f"{name}.env").write_text("PREVIOUS=configuration\n")
         (self.config / "current").symlink_to(previous, target_is_directory=True)
         return previous
@@ -166,6 +172,7 @@ class RuntimeTests(unittest.TestCase):
         )
         for name in ["identity", "auth", "api", "scraping"]:
             (payloads / f"{name}.env").write_text("CANDIDATE=configuration\n")
+        (payloads / "otel.env").write_text(f"OTEL_WRITER_KEY_BASE64={OTEL_KEY}\n")
         self.command("flock", "exit 0")
         self.command("fantasybuilder-metadata-guard", "exit 0")
         (self.bin / "fantasybuilder-fetch-secrets").symlink_to(self.script("fetch-secrets"))
@@ -301,6 +308,28 @@ class RuntimeTests(unittest.TestCase):
             all(path.read_text() == "PREVIOUS=configuration\n" for path in previous.glob("*.env"))
         )
         self.assertEqual((self.config / "current").resolve(), previous)
+
+    def test_fetch_secrets_invalid_collector_key_fails_the_release(self) -> None:
+        """A payload that is not a service account key must stop the release before startup."""
+        for bad in ["not base64!", base64.b64encode(b'{"type": "authorized_user"}').decode()]:
+            with self.subTest(value=bad):
+                candidate = Path(tempfile.mkdtemp(dir=self.folder))
+                self.command(
+                    "gcloud",
+                    'for arg in "$@"; do\n'
+                    '  case "$arg" in --out-file=*) output="${arg#--out-file=}" ;; esac\n'
+                    "done\n"
+                    f'printf "OTEL_WRITER_KEY_BASE64={bad}\\n" > "$output"',
+                )
+                result = subprocess.run(
+                    ["bash", str(self.script("fetch-secrets")), str(candidate)],
+                    env=self.env,
+                    capture_output=True,
+                    text=True,
+                )
+                self.assertNotEqual(result.returncode, 0)
+                self.assertIn("OTEL_WRITER_KEY_BASE64", result.stderr)
+                self.assertFalse((candidate / "otel-writer.json").exists())
 
     def test_release_validation_failure_keeps_previous_configuration(self) -> None:
         """Invalid configuration must not replace a usable boot configuration."""
@@ -457,8 +486,10 @@ class RuntimeTests(unittest.TestCase):
         self.assertEqual(result.returncode, 0, result.stderr.decode())
         current = (self.config / "current").resolve()
         self.assertNotEqual(current, previous)
-        for name in ["runtime", "identity", "auth", "api", "scraping"]:
+        for name in ["runtime", "identity", "auth", "api", "scraping", "otel"]:
             self.assertEqual((current / f"{name}.env").stat().st_mode & 0o777, 0o600)
+        self.assertEqual((current / "otel-writer.json").stat().st_mode & 0o777, 0o444)
+        self.assertEqual(json.loads((current / "otel-writer.json").read_text())["type"], "service_account")
         commands = self.log.read_text()
         self.assertLess(commands.index(" config "), commands.index(" pull"))
         self.assertLess(commands.index(" pull"), commands.index(" up "))
@@ -548,11 +579,45 @@ class RuntimeTests(unittest.TestCase):
     @unittest.skipUnless(
         shutil.which("docker"), "Docker CLI is needed to render Compose, not to run containers"
     )
+    def test_compose_render_collector_is_private_and_holds_the_only_gcp_key(self) -> None:
+        """Only the collector mounts the write-only key; Python services export to it."""
+        services = self.render_compose()["services"]
+        collector = services["otel-collector"]
+        self.assertNotIn("ports", collector)
+        self.assertNotIn("db", collector["networks"])
+        self.assertTrue(collector["read_only"])
+        self.assertEqual(
+            collector["environment"]["GOOGLE_APPLICATION_CREDENTIALS"],
+            "/etc/otelcol/credentials.json",
+        )
+        for name, service in services.items():
+            mounts = [str(volume.get("source", "")) for volume in service.get("volumes", [])]
+            holds_key = any(source.endswith("otel-writer.json") for source in mounts)
+            self.assertEqual(holds_key, name == "otel-collector", name)
+            self.assertNotIn("otel-collector", service.get("depends_on", {}), name)
+        python = ["auth", "api", "scouting-worker", "auto-market-worker", "radar-job", "scraping"]
+        for name in python:
+            environment = services[name]["environment"]
+            self.assertEqual(environment["APP_ENV"], "production", name)
+            self.assertEqual(
+                environment["OTEL_EXPORTER_OTLP_ENDPOINT"], "http://otel-collector:4318", name
+            )
+            self.assertTrue(set(services[name]["networks"]) & set(collector["networks"]), name)
+
+    @unittest.skipUnless(
+        shutil.which("docker"), "Docker CLI is needed to render Compose, not to run containers"
+    )
     def test_compose_render_limits_memory_for_every_service(self) -> None:
         """A leaking service must hit its own ceiling instead of starving the host."""
         services = self.render_compose()["services"]
         for name, service in services.items():
             self.assertGreater(int(service.get("mem_limit", 0)), 0, name)
+        always_on = [
+            service
+            for name, service in services.items()
+            if name not in {"identity-migrate", "radar-job"}
+        ]
+        self.assertLessEqual(sum(int(service["mem_limit"]) for service in always_on), 1792 << 20)
 
     def test_autoheal_unhealthy_container_is_restarted(self) -> None:
         """A hung container that Docker marks unhealthy is restarted under the operation lock."""
