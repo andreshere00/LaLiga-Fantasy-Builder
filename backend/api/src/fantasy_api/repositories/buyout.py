@@ -4,17 +4,21 @@ from __future__ import annotations
 
 from typing import Any
 
+from fantasy_observability import TracedRepository
+
 from fantasy_api.clients.laliga_fantasy import LaligaFantasyClient
 from fantasy_api.repositories.paths import competition_path
 
 
-class BuyoutRepository:
+class BuyoutRepository(TracedRepository):
     """Build competition league buyout paths and call the Fantasy HTTP client.
 
     Args:
         client: Shared Fantasy HTTP client.
         competition_id: Competition id in Fantasy paths (default ``1``).
     """
+
+    __traced__ = ("pay_buyout", "increase_buyout", "activate_shield")
 
     def __init__(
         self,

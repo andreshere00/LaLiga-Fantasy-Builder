@@ -7,12 +7,15 @@ from pathlib import Path
 from typing import Any
 
 import asyncpg
+from fantasy_observability import TracedRepository
 
 from fantasy_api.domain.errors import UpstreamError
 
 
-class ApplicationDatabase:
+class ApplicationDatabase(TracedRepository):
     """Own a separate application pool; never fall back to volatile storage."""
+
+    __traced__ = ("start", "ready")
 
     def __init__(self, database_url: str, label: str) -> None:
         self._url = database_url
