@@ -8,6 +8,7 @@ authors = [
 ]
 requires-python = ">=3.14"
 dependencies = [
+    "fantasy-observability[otlp,fastapi,httpx]",
     "cssselect>=1.2.0",
     "defusedxml>=0.7.1",
     "fastapi>=0.115.0",
@@ -53,6 +54,9 @@ typeCheckingMode = "basic"
 
 [tool.uv]
 package = true
+
+[tool.uv.sources]
+fantasy-observability = { path = "../observability", editable = true }
 
 [tool.uv.build-backend]
 module-name = "fantasy_scraping"

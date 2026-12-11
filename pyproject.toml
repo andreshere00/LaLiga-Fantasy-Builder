@@ -46,6 +46,7 @@ executionEnvironments = [
     { root = "backend/api", extraPaths = ["src"], venvPath = "backend/api", venv = ".venv", pythonVersion = "3.14" },
     { root = "backend/auth", extraPaths = ["src"], venvPath = "backend/auth", venv = ".venv", pythonVersion = "3.14" },
     { root = "backend/scraping", extraPaths = ["src"], venvPath = "backend/scraping", venv = ".venv", pythonVersion = "3.14" },
+    { root = "backend/observability", extraPaths = ["src"], venvPath = "backend/observability", venv = ".venv", pythonVersion = "3.14" },
 ]
 
 [tool.poe.tasks.up]
@@ -78,6 +79,7 @@ uv sync --group dev
 uv sync --directory backend/auth --group dev
 uv sync --directory backend/api --group dev
 uv sync --directory backend/scraping --group dev
+uv sync --directory backend/observability --group dev
 bun install --cwd backend/identity --frozen-lockfile
 bun install --cwd frontend --frozen-lockfile
 uv run pre-commit install
@@ -92,8 +94,16 @@ help = "Format Python sources with black"
 cmd = "black backend main.py"
 
 [tool.poe.tasks.test]
-help = "Run backend tests (auth/api ≥90%, scraping parser ≥80%)"
-sequence = ["_test-auth", "_test-api", "_test-scraping"]
+help = "Run backend tests (observability/auth/api ≥90%, scraping parser ≥80%)"
+sequence = ["_test-observability", "_test-auth", "_test-api", "_test-scraping"]
+
+[tool.poe.tasks._test-observability]
+cmd = """
+uv run --directory backend/observability pytest
+  --cov=src
+  --cov-report=term-missing
+  --cov-fail-under=90
+"""
 
 [tool.poe.tasks._test-auth]
 cmd = """

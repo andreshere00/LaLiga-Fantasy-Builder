@@ -26,6 +26,7 @@ SERVICES = {
     "api": ("src", "tests"),
     "auth": ("src", "tests"),
     "scraping": ("src", "tests", "tests/parser"),
+    "observability": ("src", "tests"),
 }
 FULL_SUITE_FILES = {"pyproject.toml", "uv.lock"}
 FRONTEND_CODE = {".ts", ".tsx", ".js", ".jsx", ".mts", ".mjs", ".css"}
@@ -44,6 +45,7 @@ GENERIC_DIRS = {
     "api",
     "auth",
     "scraping",
+    "observability",
     "src",
     "tests",
     "docs",

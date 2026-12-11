@@ -19,7 +19,8 @@ From the repo root, with auth on the Compose network:
 Standalone image:
 
 ```bash
-docker build -t laliga-fantasy-builder-api -f backend/api/Dockerfile backend/api
+docker build --build-context observability=backend/observability \
+  -t laliga-fantasy-builder-api -f backend/api/Dockerfile backend/api
 docker run --rm -p 8001:8001 --env-file backend/api/.env laliga-fantasy-builder-api
 ```
 

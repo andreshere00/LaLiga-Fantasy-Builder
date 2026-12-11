@@ -35,6 +35,7 @@ jobs:
           uv sync --directory backend/auth --group dev
           uv sync --directory backend/api --group dev
           uv sync --directory backend/scraping --group dev
+          uv sync --directory backend/observability --group dev
 
       - name: Lint
         run: uv run poe lint
@@ -107,13 +108,13 @@ jobs:
         run: docker buildx build --platform linux/amd64 --load -t "fantasybuilder/identity:$GITHUB_SHA" backend/identity
 
       - name: Build auth image
-        run: docker buildx build --platform linux/amd64 --load -t "fantasybuilder/auth:$GITHUB_SHA" backend/auth
+        run: docker buildx build --platform linux/amd64 --load --build-context observability=backend/observability -t "fantasybuilder/auth:$GITHUB_SHA" backend/auth
 
       - name: Build API image
-        run: docker buildx build --platform linux/amd64 --load -t "fantasybuilder/api:$GITHUB_SHA" backend/api
+        run: docker buildx build --platform linux/amd64 --load --build-context observability=backend/observability -t "fantasybuilder/api:$GITHUB_SHA" backend/api
 
       - name: Build scraping image
-        run: docker buildx build --platform linux/amd64 --load -t "fantasybuilder/scraping:$GITHUB_SHA" backend/scraping
+        run: docker buildx build --platform linux/amd64 --load --build-context observability=backend/observability -t "fantasybuilder/scraping:$GITHUB_SHA" backend/scraping
 
       - name: Build frontend image
         run: docker buildx build --platform linux/amd64 --load -t "fantasybuilder/frontend:$GITHUB_SHA" -f frontend/Dockerfile .
