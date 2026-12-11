@@ -6,6 +6,10 @@ entry, not a claim that every optional provider or deployment gate is complete.
 
 ## [Unreleased]
 
+### Observability
+
+- New shared package `backend/observability` (`fantasy_observability`): pipe-separated log lines with per-field caps, opt-in `Traced` classes and `@traced` with one span and one latency line per call, request-id middleware, traced FastAPI router, redaction filter and OTLP export that is on by default only in production.
+
 ## [0.7.15] - 2026-12-10
 
 ### Frontend
