@@ -1,6 +1,7 @@
 """Private opt-in player percentile source; no caller-supplied hosts or URLs."""
 
-from fastapi import APIRouter, Depends, Query, Request
+from fantasy_observability.asgi import TracedAPIRouter
+from fastapi import Depends, Query, Request
 
 from fantasy_scraping.providers.datamb.parser import DataMBPlayer
 from fantasy_scraping.scraper.errors import ScrapingError
@@ -15,7 +16,7 @@ class ProviderDisabledError(ScrapingError):
     detail = "DataMB provider is disabled"
 
 
-router = APIRouter(prefix="/internal/radar", dependencies=[Depends(require_service_token)])
+router = TracedAPIRouter(prefix="/internal/radar", dependencies=[Depends(require_service_token)])
 
 
 @router.get("/datamb", response_model=DataMBPlayer, tags=["internal"])

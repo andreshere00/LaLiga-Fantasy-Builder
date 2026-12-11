@@ -5,7 +5,8 @@ from __future__ import annotations
 import re
 from typing import Annotated
 
-from fastapi import APIRouter, Depends, HTTPException, Query, Request
+from fantasy_observability.asgi import TracedAPIRouter
+from fastapi import Depends, HTTPException, Query, Request
 
 from fantasy_scraping.parser.models.futbolfantasy import FutbolFantasyPlayer
 from fantasy_scraping.parser.service import ParserService
@@ -39,7 +40,7 @@ def get_player_document(
 ScraperDep = Annotated[ScraperService, Depends(get_scraper)]
 DocumentDep = Annotated[PlayerDocumentService, Depends(get_player_document)]
 
-router = APIRouter(
+router = TracedAPIRouter(
     prefix="/internal/players",
     dependencies=[Depends(require_service_token)],
 )

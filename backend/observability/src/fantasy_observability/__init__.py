@@ -24,7 +24,7 @@ from fantasy_observability.meta import (
 )
 from fantasy_observability.redaction import RedactionFilter, redact_text, redact_value
 from fantasy_observability.settings import AppEnv, LogFormat, ObservabilitySettings
-from fantasy_observability.tracing import no_trace, traced
+from fantasy_observability.tracing import annotate, no_trace, traced
 
 __all__ = [
     "AppEnv",
@@ -41,6 +41,7 @@ __all__ = [
     "TracedRepository",
     "TracedService",
     "TracedWorker",
+    "annotate",
     "configure_observability",
     "current_call",
     "current_request_id",

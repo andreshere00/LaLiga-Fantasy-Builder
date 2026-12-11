@@ -8,6 +8,8 @@ from collections.abc import AsyncIterator
 from contextlib import asynccontextmanager
 
 import uvicorn
+from fantasy_observability import flush
+from fantasy_observability.asgi import RequestContextMiddleware
 from fastapi import FastAPI, Request
 from fastapi.responses import JSONResponse
 from pydantic import BaseModel
@@ -18,6 +20,7 @@ from fantasy_scraping.api.radar import router as radar_router
 from fantasy_scraping.api.schemas import ErrorResponse
 from fantasy_scraping.api.standings import router as standings_router
 from fantasy_scraping.config import Settings, get_settings
+from fantasy_scraping.observability import configure
 from fantasy_scraping.parser.errors import ParserError
 from fantasy_scraping.providers.datamb.service import DataMBScraper, build_datamb_scraper
 from fantasy_scraping.scraper.cache import MemoryCache
@@ -125,6 +128,7 @@ def create_app(
             await radar_client.aclose()
         if official_client is not None:
             await official_client.aclose()
+        flush()
 
     serve_docs = cfg.debug or cfg.expose_docs
     app = FastAPI(
@@ -136,6 +140,9 @@ def create_app(
         openapi_url="/openapi.json" if serve_docs else None,
     )
     app.state.settings = cfg
+    # Binds or accepts X-Request-Id, joins the API's traceparent, logs one access line.
+    app.add_middleware(RequestContextMiddleware)
+    configure(cfg, app=app)
     app.state.get_service = get_service
     app.state.get_datamb_service = get_datamb_service
     app.state.get_standings_service = get_standings_service

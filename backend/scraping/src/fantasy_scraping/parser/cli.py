@@ -5,6 +5,7 @@ import sys
 from datetime import datetime
 
 from fantasy_scraping.models.page import PageKind, ScrapedPage, Source
+from fantasy_scraping.observability import configure_cli
 from fantasy_scraping.parser.errors import ParserError
 from fantasy_scraping.parser.hashing import canonical_json
 from fantasy_scraping.parser.service import ParserService
@@ -19,6 +20,7 @@ def main(argv: list[str] | None = None) -> int:
     Returns:
         Process status. ``0`` on success, ``2`` on a parse error.
     """
+    configure_cli()
     parser = argparse.ArgumentParser(prog="fantasy-parse")
     parser.add_argument("html_path")
     parser.add_argument("--url", required=True)

@@ -1,11 +1,12 @@
 """Token-protected official classification read for the API service."""
 
-from fastapi import APIRouter, Depends, Request
+from fantasy_observability.asgi import TracedAPIRouter
+from fastapi import Depends, Request
 
 from fantasy_scraping.security import require_service_token
 from fantasy_scraping.services.standings import OfficialStandingsSnapshot
 
-router = APIRouter(prefix="/internal/scrape", dependencies=[Depends(require_service_token)])
+router = TracedAPIRouter(prefix="/internal/scrape", dependencies=[Depends(require_service_token)])
 
 
 @router.get("/standings", response_model=OfficialStandingsSnapshot, tags=["internal"])

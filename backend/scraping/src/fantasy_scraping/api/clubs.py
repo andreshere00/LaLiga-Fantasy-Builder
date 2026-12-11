@@ -4,7 +4,8 @@ from __future__ import annotations
 
 from typing import Annotated
 
-from fastapi import APIRouter, Depends, Request
+from fantasy_observability.asgi import TracedAPIRouter
+from fastapi import Depends, Request
 
 from fantasy_scraping.parser.models.club_page import ClubNewsDocument, ClubPageDocument
 from fantasy_scraping.scraper.service import ScraperService
@@ -27,7 +28,7 @@ def get_club_document(
 
 DocumentDep = Annotated[ClubDocumentService, Depends(get_club_document)]
 
-router = APIRouter(prefix="/internal/clubs", dependencies=[Depends(require_service_token)])
+router = TracedAPIRouter(prefix="/internal/clubs", dependencies=[Depends(require_service_token)])
 
 
 @router.get("/{slug}/news", response_model=ClubNewsDocument)

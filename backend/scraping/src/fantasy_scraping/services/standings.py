@@ -7,6 +7,7 @@ from datetime import UTC, datetime
 from html.parser import HTMLParser
 from urllib.parse import urlsplit
 
+from fantasy_observability import TracedService
 from pydantic import AwareDatetime, BaseModel, ConfigDict, Field, StrictInt, model_validator
 
 from fantasy_scraping.scraper.errors import HostNotAllowedError, UnexpectedContentError
@@ -156,12 +157,14 @@ def parse_official_standings(html: str, fetched_at: datetime) -> OfficialStandin
             rows=rows,
             fetched_at=fetched_at,
         )
-    except (ValueError, TypeError, KeyError):
+    except ValueError, TypeError, KeyError:
         raise UnexpectedContentError("official standings returned invalid data") from None
 
 
-class OfficialStandingsScraper:
+class OfficialStandingsScraper(TracedService):
     """Retrieve the official table with a one-hour cache and single-flight refresh."""
+
+    __traced__ = ("get_standings",)
 
     def __init__(self, client: ScrapingHttpClient) -> None:
         self._client = client

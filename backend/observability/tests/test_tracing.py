@@ -13,6 +13,7 @@ from opentelemetry.trace import SpanKind, StatusCode
 from fantasy_observability.runtime import RUNTIME
 from fantasy_observability.testing import LogCapture
 from fantasy_observability.tracing import (
+    annotate,
     build_spec,
     describe_signature,
     is_traced,
@@ -317,6 +318,21 @@ def test_traced_completion_below_level_is_not_logged(pipe_logs: LogCapture) -> N
     assert not pipe_logs.lines
 
 
+async def test_annotate_inside_traced_call_sets_capped_attributes(span_exporter: Any) -> None:
+    # Arrange
+    @traced(kind="client", layer="client")
+    async def fetch() -> None:
+        annotate({"server.address": "h" * 500, "http.response.status_code": 200})
+
+    # Act
+    await fetch()
+
+    # Assert
+    (span,) = span_exporter.get_finished_spans()
+    assert span.attributes["http.response.status_code"] == 200
+    assert len(span.attributes["server.address"]) == RUNTIME.attribute_limit
+
+
 # ---- Error paths ---- #
 
 
@@ -491,3 +507,17 @@ def test_build_spec_nested_function_drops_locals() -> None:
     # Assert
     assert spec.name == "outer.inner"
     assert spec.completion_level == logging.INFO
+
+
+def test_annotate_without_tracer_or_span_is_a_no_op(span_exporter: Any) -> None:
+    # Arrange / Act
+    annotate({"server.address": "outside"})
+    previous = RUNTIME.tracer
+    RUNTIME.tracer = None
+    try:
+        annotate({"server.address": "no tracer"})
+    finally:
+        RUNTIME.tracer = previous
+
+    # Assert
+    assert span_exporter.get_finished_spans() == ()

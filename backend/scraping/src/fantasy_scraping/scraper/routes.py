@@ -2,7 +2,8 @@
 
 from typing import Annotated
 
-from fastapi import APIRouter, Depends, HTTPException, Query, Request
+from fantasy_observability.asgi import TracedAPIRouter
+from fastapi import Depends, HTTPException, Query, Request
 from pydantic import BaseModel, ConfigDict, Field
 
 from fantasy_scraping.models.page import PageKind
@@ -96,8 +97,8 @@ def get_service(request: Request) -> ScraperService:
 
 
 Service = Annotated[ScraperService, Depends(get_service)]
-router = APIRouter(prefix="/internal/scrape", dependencies=[Depends(require_service_token)])
-health_router = APIRouter(dependencies=[Depends(require_service_token)])
+router = TracedAPIRouter(prefix="/internal/scrape", dependencies=[Depends(require_service_token)])
+health_router = TracedAPIRouter(dependencies=[Depends(require_service_token)])
 
 
 async def _summary(service: ScraperService, *, refresh: bool) -> LinkedDataSummary:

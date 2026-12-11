@@ -18,7 +18,15 @@ from fantasy_observability.settings import LogFormat, ObservabilitySettings
 _LOGGER = logging.getLogger("fantasy_observability")
 _HANDLER_MARK = "_fantasy_observability_handler"
 _NOISY_LOGGERS = ("httpx", "httpcore", "hpack", "asyncio", "urllib3")
-HEALTH_PATHS = ("/health", "/healthz", "/ready", "/readyz", "/livez")
+HEALTH_PATHS = (
+    "/health",
+    "/health/live",
+    "/health/ready",
+    "/healthz",
+    "/ready",
+    "/readyz",
+    "/livez",
+)
 
 
 @dataclass(slots=True)
