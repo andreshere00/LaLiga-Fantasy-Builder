@@ -4,6 +4,7 @@ from __future__ import annotations
 
 import re
 
+from fantasy_observability import traced
 from lxml.html import HtmlElement
 
 from fantasy_scraping.parser.dom.locators import node_text
@@ -13,6 +14,7 @@ from fantasy_scraping.parser.models.futbolfantasy import NewsItem
 from fantasy_scraping.parser.normalise.dates import date_dmy
 
 
+@traced(level="DEBUG", layer="parser")
 def extract_news(ctx: ExtractionContext) -> list[NewsItem]:
     """Read player news from ``#noticiasBox`` when present."""
     box = ctx.document.first("#noticiasBox")

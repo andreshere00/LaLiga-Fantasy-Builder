@@ -5,6 +5,7 @@ from __future__ import annotations
 from datetime import datetime
 from urllib.parse import urlparse
 
+from fantasy_observability import traced
 from lxml.html import HtmlElement, fromstring
 
 from fantasy_scraping.models.page import ScrapedPage
@@ -32,6 +33,7 @@ _KIND_BY_ICON: tuple[tuple[str, ClubNewsKind], ...] = (
 )
 
 
+@traced(level="DEBUG", layer="parser")
 def parse_club_news(page: ScrapedPage) -> ClubNewsDocument:
     """Parse every club changelog event on the page.
 

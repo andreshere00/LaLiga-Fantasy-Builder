@@ -2,6 +2,8 @@
 
 import re
 
+from fantasy_observability import traced
+
 from fantasy_scraping.parser.dom.locators import node_text
 from fantasy_scraping.parser.errors import NormaliseError, ParserSectionError
 from fantasy_scraping.parser.extractors.base import ExtractionContext, column_values, rows_of
@@ -11,6 +13,7 @@ from fantasy_scraping.parser.normalise.numbers import es_int
 from fantasy_scraping.parser.normalise.text import casefold_key
 
 
+@traced(level="DEBUG", layer="parser")
 def extract_injuries(ctx: ExtractionContext) -> InjuryHistory | None:
     """Read the body map and the history table.
 

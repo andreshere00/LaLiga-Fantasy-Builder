@@ -3,6 +3,8 @@
 import re
 from datetime import date
 
+from fantasy_observability import traced
+
 from fantasy_scraping.parser.extractors.base import (
     ExtractionContext,
     group_present,
@@ -18,6 +20,7 @@ from fantasy_scraping.parser.normalise.text import casefold_key, clean_text
 _BIRTH_IN_AGE = re.compile(r"\((\d{2}/\d{2}/\d{4})\)")
 
 
+@traced(level="DEBUG", layer="parser")
 def extract_personal(ctx: ExtractionContext) -> PersonalInfo | None:
     """Read the biography list. JSON-LD fills empty fields and is cross-checked.
 

@@ -6,6 +6,7 @@ import re
 from datetime import UTC
 from datetime import date as Date
 
+from fantasy_observability import traced
 from lxml.html import HtmlElement, fromstring
 
 from fantasy_scraping.models.page import ScrapedPage
@@ -46,6 +47,7 @@ _OUTCOME: dict[str, ClubOutcome] = {
 }
 
 
+@traced(level="DEBUG", layer="parser")
 def parse_club_page(page: ScrapedPage) -> ClubPageDocument:
     """Parse a saved club page.
 

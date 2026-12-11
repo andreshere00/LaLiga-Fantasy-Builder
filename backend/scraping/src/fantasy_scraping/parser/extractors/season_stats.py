@@ -2,6 +2,8 @@
 
 import re
 
+from fantasy_observability import traced
+
 from fantasy_scraping.parser.dom.locators import node_text
 from fantasy_scraping.parser.errors import NormaliseError, ParserSectionError
 from fantasy_scraping.parser.extractors.base import (
@@ -34,6 +36,7 @@ _GROUPS = {
 }
 
 
+@traced(level="DEBUG", layer="parser")
 def extract_season_stats(ctx: ExtractionContext) -> SeasonStats | None:
     """Read season totals. A missing stats root fails the core section.
 

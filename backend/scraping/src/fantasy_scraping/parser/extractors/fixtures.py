@@ -6,6 +6,7 @@ import re
 from datetime import date
 from typing import Any
 
+from fantasy_observability import traced
 from lxml.html import HtmlElement
 
 from fantasy_scraping.parser.dom.locators import node_text
@@ -46,6 +47,7 @@ _SHOT_PARTS = ("tiros-puerta", "tiros-palo", "tiros-bloqueados")
 _ICON_KINDS = {"goal", "assist", "penalty", "yellow_card", "red_card"}
 
 
+@traced(level="DEBUG", layer="parser")
 def extract_fixtures(
     ctx: ExtractionContext, *, is_goalkeeper: bool, club_badge: str | None = None
 ) -> list[FixtureRow]:

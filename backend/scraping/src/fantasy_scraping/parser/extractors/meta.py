@@ -2,6 +2,8 @@
 
 from urllib.parse import urlparse
 
+from fantasy_observability import traced
+
 from fantasy_scraping.parser.extractors.base import ExtractionContext, apply_rules, http_url
 from fantasy_scraping.parser.hashing import input_hash
 from fantasy_scraping.parser.models.common import PageMeta
@@ -10,6 +12,7 @@ from fantasy_scraping.parser.normalise.numbers import es_int
 from fantasy_scraping.parser.settings import ParserSettings
 
 
+@traced(level="DEBUG", layer="parser")
 def extract_meta(ctx: ExtractionContext, settings: ParserSettings) -> PageMeta:
     """Build page meta from the scraped page and the head of the document.
 

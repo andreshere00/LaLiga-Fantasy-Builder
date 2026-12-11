@@ -558,3 +558,33 @@ async def test_http_event_hooks_annotate_the_traced_span(span_exporter: Any) -> 
     assert span.attributes["http.response.status_code"] == 204
     assert "hidden-token" not in str(dict(span.attributes))
     assert "secret" not in str(dict(span.attributes))
+
+
+def test_package_light_import_skips_settings_and_opentelemetry() -> None:
+    # Arrange
+    import subprocess
+    import sys
+
+    script = (
+        "import sys; from fantasy_observability import Traced, traced; "
+        "heavy = [m for m in sys.modules if m.startswith(('opentelemetry', 'pydantic_settings'))]; "
+        "print(len(heavy), 'fantasy_observability.settings' in sys.modules)"
+    )
+
+    # Act
+    output = subprocess.run(
+        [sys.executable, "-c", script], check=True, capture_output=True, text=True
+    ).stdout
+
+    # Assert
+    assert output.split() == ["0", "False"]
+
+
+def test_package_unknown_attribute_raises() -> None:
+    # Arrange
+    import fantasy_observability
+
+    # Act / Assert
+    with pytest.raises(AttributeError):
+        _ = fantasy_observability.not_exported
+    assert "traced" in dir(fantasy_observability)

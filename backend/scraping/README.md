@@ -99,6 +99,17 @@ status, never the raw URL. The service token, headers and bodies are never logge
 leaves robots, rate limits, retries and the circuit breaker unchanged. `fantasy-scraper` and
 `fantasy-parse` log to stderr.
 
+The parser opens DEBUG spans (layer `parser`) only at its pipeline entry points:
+`ParserService.parse` and `parse_futbolfantasy`, the club page and club news parsers, and one
+span per extractor family (`extract_meta`, `extract_identity`, `extract_personal`,
+`extract_position`, `extract_platforms`, `extract_injury`, `extract_availability`, `extract_form`,
+`extract_start_probability`, `extract_injury_risk`, `extract_hierarchy`, `extract_bid`,
+`extract_market`, `extract_season_stats`, `extract_fantasy_points`, `extract_fixtures`,
+`extract_matches`, `extract_injuries`, `extract_news`). Nothing in `dom`, `normalise`, `markdown`,
+`models` or the extractor helpers is traced. A player page yields about 20 spans. At the default
+INFO level the parser logs no lines. Spans hold names and timings only, never page content,
+player names or HTML.
+
 ## OpenAPI
 
 Internal review only (not a public product API):
