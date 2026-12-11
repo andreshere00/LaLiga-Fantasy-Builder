@@ -1,6 +1,7 @@
 """Authenticated endpoints that arm, change and cancel automatic market rules."""
 
-from fastapi import APIRouter, Header, Query
+from fantasy_observability.asgi import TracedAPIRouter
+from fastapi import Header, Query
 
 from fantasy_api.api.deps import get_container, get_current_user
 from fantasy_api.domain.errors import UpstreamError
@@ -15,7 +16,7 @@ from fantasy_api.schemas.common import ErrorResponse
 from fantasy_api.schemas.scouting import Identifier
 from fantasy_api.services.auto_market import AutoMarketService
 
-router = APIRouter(
+router = TracedAPIRouter(
     prefix="/auto-market",
     tags=["auto-market"],
     responses={

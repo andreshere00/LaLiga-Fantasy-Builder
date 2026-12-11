@@ -2,7 +2,8 @@
 
 from __future__ import annotations
 
-from fastapi import APIRouter, Header, Path
+from fantasy_observability.asgi import TracedAPIRouter
+from fastapi import Header, Path
 
 from fantasy_api.api.deps import get_container, get_current_user
 from fantasy_api.api.payload import as_model, as_model_list
@@ -20,7 +21,7 @@ from fantasy_api.schemas.market import (
 )
 from fantasy_api.schemas.payload import as_market_snapshot, as_player_team_offers
 
-router = APIRouter(prefix="/market", tags=["market"])
+router = TracedAPIRouter(prefix="/market", tags=["market"])
 
 _AUTH_HEADER = Header(
     default=None,

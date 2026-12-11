@@ -5,6 +5,7 @@ from __future__ import annotations
 import json
 
 import httpx
+from fantasy_observability.asgi import outbound_headers
 from pydantic import BaseModel, ConfigDict, StrictInt, StrictStr, ValidationError
 
 from fantasy_api.domain.errors import NeedsReauthError, UpstreamError
@@ -68,6 +69,7 @@ class AuthCredentialsClient:
             "Authorization": f"Bearer {internal_jwt}",
             "X-Service-Token": self._service_token,
             "Accept": "application/json",
+            **outbound_headers(),
         }
         response = await self._http.get(url, headers=headers)
 

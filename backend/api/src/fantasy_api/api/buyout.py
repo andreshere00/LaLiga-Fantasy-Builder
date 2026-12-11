@@ -2,7 +2,8 @@
 
 from __future__ import annotations
 
-from fastapi import APIRouter, Header, Path
+from fantasy_observability.asgi import TracedAPIRouter
+from fastapi import Header, Path
 
 from fantasy_api.api.deps import get_container, get_current_user
 from fantasy_api.api.payload import as_model
@@ -15,7 +16,7 @@ from fantasy_api.schemas.buyout import (
     ShieldWrite,
 )
 
-router = APIRouter(prefix="/buyout", tags=["buyout"])
+router = TracedAPIRouter(prefix="/buyout", tags=["buyout"])
 
 _AUTH_HEADER = Header(
     default=None,

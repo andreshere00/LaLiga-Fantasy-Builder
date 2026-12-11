@@ -8,6 +8,7 @@ from collections.abc import Mapping
 from typing import Any
 
 import httpx
+from fantasy_observability.asgi import outbound_headers
 from pydantic import SecretStr
 
 from fantasy_api.domain.errors import UpstreamError
@@ -76,6 +77,7 @@ class ScrapingClient:
         headers = {
             "Accept": "application/json",
             "X-Service-Token": self._token.get_secret_value(),
+            **outbound_headers(),
         }
         try:
             response = await self._http.get(
