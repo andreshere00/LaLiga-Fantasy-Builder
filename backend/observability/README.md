@@ -138,6 +138,15 @@ best of five runs of 200 000 calls):
 | Traced, completion line below the log level | 0.81 µs |
 | Traced, completion line written | 11.16 µs |
 
+## Wiring
+
+`backend/api`, `backend/auth` and `backend/scraping` declare
+`fantasy-observability = { path = "../observability", editable = true }` under
+`[tool.uv.sources]`, so their `uv.lock` pins it and `uv sync --locked` works. The Dockerfiles copy
+the named build context `observability` to `/observability` before `uv sync --locked`; Compose
+sets it with `additional_contexts` and CI with `--build-context observability=backend/observability`.
+`poe lint`, `poe format`, `poe test`, pre-commit and CI cover this package.
+
 ## Development
 
 ```bash

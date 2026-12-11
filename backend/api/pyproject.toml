@@ -6,8 +6,9 @@ readme = "README.md"
 authors = [
     { name = "Andrés Herencia" }
 ]
-requires-python = ">=3.12"
+requires-python = ">=3.14"
 dependencies = [
+    "fantasy-observability[otlp,fastapi,httpx,asyncpg]",
     "asyncpg>=0.30.0",
     "fastapi>=0.115.0",
     "httpx>=0.28.0",
@@ -62,6 +63,9 @@ typeCheckingMode = "basic"
 
 [tool.uv]
 package = true
+
+[tool.uv.sources]
+fantasy-observability = { path = "../observability", editable = true }
 
 [tool.uv.build-backend]
 module-name = "fantasy_api"

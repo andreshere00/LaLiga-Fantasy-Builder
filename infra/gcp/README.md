@@ -220,9 +220,9 @@ RELEASE=$(git rev-parse --short HEAD)
 gcloud auth configure-docker "$REGISTRY_HOST"
 
 docker buildx build --platform linux/amd64 --push -t "$REGISTRY/identity:$RELEASE" backend/identity
-docker buildx build --platform linux/amd64 --push -t "$REGISTRY/auth:$RELEASE" backend/auth
-docker buildx build --platform linux/amd64 --push -t "$REGISTRY/api:$RELEASE" backend/api
-docker buildx build --platform linux/amd64 --push -t "$REGISTRY/scraping:$RELEASE" backend/scraping
+docker buildx build --platform linux/amd64 --push --build-context observability=backend/observability -t "$REGISTRY/auth:$RELEASE" backend/auth
+docker buildx build --platform linux/amd64 --push --build-context observability=backend/observability -t "$REGISTRY/api:$RELEASE" backend/api
+docker buildx build --platform linux/amd64 --push --build-context observability=backend/observability -t "$REGISTRY/scraping:$RELEASE" backend/scraping
 docker buildx build --platform linux/amd64 --push -t "$REGISTRY/frontend:$RELEASE" -f frontend/Dockerfile .
 ```
 
