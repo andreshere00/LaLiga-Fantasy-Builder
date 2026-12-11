@@ -7,8 +7,10 @@ import sys
 import httpx
 
 from fantasy_api.cli.common import add_common_cli_args, api_get, path_segment, resolve_jwt
+from fantasy_api.observability import cli_command
 
 
+@cli_command("fantasy-scouting")
 def main(argv: list[str] | None = None) -> int:
     """Print application favorites and persistent alerts without changing read status."""
     parser = argparse.ArgumentParser(description="Read saved favorites and scouting alerts")

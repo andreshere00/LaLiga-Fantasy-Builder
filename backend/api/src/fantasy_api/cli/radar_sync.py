@@ -13,6 +13,7 @@ from fantasy_api.clients.laliga_fantasy import LaligaFantasyClient
 from fantasy_api.clients.scraping import ScrapingClient
 from fantasy_api.config import get_settings
 from fantasy_api.domain.errors import UpstreamError
+from fantasy_api.observability import cli_command
 from fantasy_api.radar.audits import SupplyAudits
 from fantasy_api.radar.catalog import CatalogInventory, build_inventory, inventory_report
 from fantasy_api.radar.discovery import DiscoveryManifest, discovery_report, madrid_day_start
@@ -280,6 +281,7 @@ def _weekly(args: argparse.Namespace) -> dict:
     )
 
 
+@cli_command("fantasy-radar-sync")
 def main(argv: list[str] | None = None) -> int:
     """Run an explicit job and print a safe machine-readable result or sanitized failure."""
     args = _parser().parse_args(argv)

@@ -7,6 +7,7 @@ import sys
 import httpx
 
 from fantasy_api.cli.common import add_common_cli_args, api_get, path_segment, resolve_jwt
+from fantasy_api.observability import cli_command
 
 
 def _positive_id(value: str) -> int:
@@ -25,6 +26,7 @@ def _season(value: str) -> int:
     return year
 
 
+@cli_command("fantasy-standings")
 def main(argv: list[str] | None = None) -> int:
     """Print a complete club classification through a read-only API method.
 

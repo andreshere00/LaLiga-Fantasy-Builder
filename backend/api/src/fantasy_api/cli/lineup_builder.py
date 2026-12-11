@@ -9,9 +9,11 @@ import httpx
 from pydantic import ValidationError
 
 from fantasy_api.cli.common import add_common_cli_args, api_build, path_segment, resolve_jwt
+from fantasy_api.observability import cli_command
 from fantasy_api.schemas.lineup_builder import BuildPreferences
 
 
+@cli_command("fantasy-lineup-builder")
 def main(argv: list[str] | None = None) -> int:
     """Validate preferences, authenticate and print read-only build recommendations.
 
