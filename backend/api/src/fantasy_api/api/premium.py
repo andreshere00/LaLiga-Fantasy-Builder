@@ -4,7 +4,8 @@ from __future__ import annotations
 
 from dataclasses import asdict
 
-from fastapi import APIRouter, Header, Path
+from fantasy_observability.asgi import TracedAPIRouter
+from fastapi import Header, Path
 
 from fantasy_api.api.deps import get_container, get_current_user
 from fantasy_api.domain.premium import PremiumEntitlements, PremiumModule
@@ -16,7 +17,7 @@ from fantasy_api.schemas.premium import (
     PremiumModuleFlags,
 )
 
-router = APIRouter(tags=["premium"])
+router = TracedAPIRouter(tags=["premium"])
 
 
 @router.get(

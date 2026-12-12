@@ -4,6 +4,8 @@ from __future__ import annotations
 
 from collections.abc import Callable, Mapping
 
+from fantasy_observability import TracedService
+
 from fantasy_api.domain.errors import NotFoundError, UpstreamError
 from fantasy_api.domain.premium import PremiumEntitlements, required_lineup_modules
 from fantasy_api.schemas.leagues import FantasyLeague
@@ -14,7 +16,7 @@ from fantasy_api.services.payload import parse_payload
 PREMIUM_UNAVAILABLE = "premium_feature_unavailable"
 
 
-class PremiumService:
+class PremiumService(TracedService):
     """Resolve premium entitlements from the caller's own league list.
 
     Entitlements are read fresh on every call, because a league admin can switch a module
@@ -23,6 +25,8 @@ class PremiumService:
     Args:
         leagues: Leagues application service used to read the caller's leagues.
     """
+
+    __traced__ = ("get_entitlements",)
 
     def __init__(self, leagues: LeaguesService) -> None:
         self._leagues = leagues
