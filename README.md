@@ -6,6 +6,7 @@ data and user-confirmed writes with your linked account.
 
 | Topic | Doc |
 |-------|-----|
+| Changes in v0.8.x | [0.8.0](CHANGELOG.md#080---2026-12-12) |
 | Changes in v0.7.x | [0.7.15](CHANGELOG.md#0715---2026-12-10) · [0.7.14](CHANGELOG.md#0714---2026-12-10) · [0.7.13](CHANGELOG.md#0713---2026-12-09) · [0.7.12](CHANGELOG.md#0712---2026-12-06) · [0.7.11](CHANGELOG.md#0711---2026-12-06) · [0.7.10](CHANGELOG.md#0710---2026-12-06) · [0.7.9](CHANGELOG.md#079---2026-12-05) · [0.7.8](CHANGELOG.md#078---2026-12-05) · [0.7.7](CHANGELOG.md#077---2026-12-03) · [0.7.6](CHANGELOG.md#076---2026-12-01) · [0.7.5](CHANGELOG.md#075---2026-12-01) · [0.7.4](CHANGELOG.md#074---2026-12-01) · [0.7.3](CHANGELOG.md#073---2026-12-01) · [0.7.2](CHANGELOG.md#072---2026-12-01) · [0.7.1](CHANGELOG.md#071---2026-11-27) · [0.7.0](CHANGELOG.md#070---2026-11-24) |
 | Changes in v0.6.2 | [CHANGELOG.md](CHANGELOG.md#062---2026-11-17) |
 | Changes in v0.6.1 | [CHANGELOG.md](CHANGELOG.md#061---2026-11-13) |
@@ -191,6 +192,12 @@ uv run poe up
 - Verification and recovery emails arrive in each user's own inbox through Resend.
 - API docs: http://localhost:8001/docs.
 - Scraping health: http://localhost:8002/health/live.
+
+Logs: every Python service prints one line per event as
+`time | date | path | method | level | message | latency`. Locally nothing is
+exported. `uv run poe up-otel` also starts the local OpenTelemetry collector
+(profile `otel`) and sends traces and logs from auth, API, workers, radar and
+scraping to it; it prints them with its `debug` exporter.
 
 LaLiga linking offers the methods enabled by the server: an approved browser
 callback, optional [manual desktop pairing](docs/authentication/manual-browser-pairing.md),

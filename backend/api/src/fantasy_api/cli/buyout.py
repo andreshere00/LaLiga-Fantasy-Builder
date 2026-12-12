@@ -10,8 +10,10 @@ from typing import Any
 import httpx
 
 from fantasy_api.cli.common import add_common_cli_args, api_get, path_segment, resolve_jwt
+from fantasy_api.observability import cli_command
 
 
+@cli_command("fantasy-buyout")
 def main(argv: list[str] | None = None) -> int:
     """Use an application Bearer JWT and print shield status (read-only).
 

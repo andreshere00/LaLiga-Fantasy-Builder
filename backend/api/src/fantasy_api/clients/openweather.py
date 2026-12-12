@@ -5,6 +5,7 @@ from __future__ import annotations
 import logging
 
 import httpx
+from fantasy_observability import TracedClient, http_event_hooks
 from pydantic import SecretStr, ValidationError
 
 from fantasy_api.domain.errors import UpstreamError
@@ -13,8 +14,10 @@ from fantasy_api.schemas.weather_provider import OpenWeatherForecast
 logger = logging.getLogger(__name__)
 
 
-class OpenWeatherClient:
+class OpenWeatherClient(TracedClient):
     """Fetch 5-day / 3-hour forecasts."""
+
+    __traced__ = ("forecast",)
 
     def __init__(
         self,
@@ -28,6 +31,7 @@ class OpenWeatherClient:
         self._base_url = base_url.rstrip("/")
         logging.getLogger("httpx").setLevel(logging.WARNING)
         self._http = httpx.AsyncClient(
+            event_hooks=http_event_hooks(),
             transport=transport,
             timeout=timeout_seconds,
         )

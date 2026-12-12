@@ -89,6 +89,21 @@ Do not proxy a route marked **Low** confidence or hosted on
   LaLiga tokens. `fantasy-scraper` and `fantasy-parse` must not disable robots,
   rate limits, or place Fantasy bids.
 
+## Logging and tracing
+
+Follow [logging and tracing](docs/deployment/observability.md).
+
+- New classes in the boundary layers use the Traced bases: `TracedClient` for outbound
+  HTTP, `TracedRepository` for storage and Fantasy writes, `TracedService` for use cases,
+  `TracedWorker` for ticks, `TracedAPIRouter` for routes. CLI entry points use `cli_command`.
+- Trace only important methods: entry points, process boundaries, state changes and
+  known expensive computations. Never getters, mappers, validators, helpers or parser
+  internals. Keep each request, tick, job or scrape at about 10 INFO lines.
+- Never record arguments, return values, tokens, `Authorization` headers, vault values or
+  raw upstream bodies, in spans or in lines. Instrumentation must not change behaviour.
+- After adding or removing a traced method, regenerate the service's
+  `tests/tracing_manifest.json` with `fantasy_observability.inventory` and commit it.
+
 ## Python
 
 - Python 3.14, PEP 8, black, ruff. Lines at most 100 characters.

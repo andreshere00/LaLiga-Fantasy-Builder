@@ -165,6 +165,15 @@
       "production": {"payload": "identity", "secret": "<prefix>-identity-env"},
       "consumers": ["identity"],
       "rotation": "Omit unused provider keys entirely rather than setting them blank."
+    },
+    {
+      "name": "OTEL_WRITER_KEY_BASE64",
+      "purpose": "Key of the write-only <prefix>-otel service account (Cloud Trace agent, Logging writer). The OpenTelemetry Collector uses it because containers cannot reach the VM identity.",
+      "origin": {"store": "gcloud", "where": "gcloud iam service-accounts keys create, base64 -w0, then delete the local file (see infra/gcp/examples/otel.env.example)"},
+      "local": [],
+      "production": {"payload": "otel", "secret": "<prefix>-otel-env"},
+      "consumers": ["otel-collector"],
+      "rotation": "Create a new key, upload a new otel-env version, deploy, then delete the old key with gcloud iam service-accounts keys delete."
     }
   ]
 }

@@ -4,7 +4,8 @@ from __future__ import annotations
 
 from typing import Annotated
 
-from fastapi import APIRouter, Header, Path, Query, Response
+from fantasy_observability.asgi import TracedAPIRouter
+from fastapi import Header, Path, Query, Response
 
 from fantasy_api.api.deps import get_container, get_current_user
 from fantasy_api.domain.errors import UpstreamError
@@ -27,7 +28,7 @@ from fantasy_api.schemas.player_stats import (
 )
 from fantasy_api.security.rate_limit import get_rate_limiter
 
-router = APIRouter(tags=["player-stats"])
+router = TracedAPIRouter(tags=["player-stats"])
 
 PlayerIdPath = Annotated[
     str,

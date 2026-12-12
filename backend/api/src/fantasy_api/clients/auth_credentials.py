@@ -5,6 +5,8 @@ from __future__ import annotations
 import json
 
 import httpx
+from fantasy_observability import TracedClient, http_event_hooks
+from fantasy_observability.asgi import outbound_headers
 from pydantic import BaseModel, ConfigDict, StrictInt, StrictStr, ValidationError
 
 from fantasy_api.domain.errors import NeedsReauthError, UpstreamError
@@ -26,7 +28,7 @@ class LaligaBearer(BaseModel):
     token_type: StrictStr = "Bearer"
 
 
-class AuthCredentialsClient:
+class AuthCredentialsClient(TracedClient):
     """Fetch short-lived LaLiga bearers from the auth service.
 
     Args:
@@ -34,6 +36,8 @@ class AuthCredentialsClient:
         service_token: Shared ``X-Service-Token`` value.
         transport: Optional httpx transport for tests.
     """
+
+    __traced__ = ("get_laliga_bearer",)
 
     def __init__(
         self,
@@ -44,7 +48,9 @@ class AuthCredentialsClient:
     ) -> None:
         self._base_url = base_url.rstrip("/")
         self._service_token = service_token
-        self._http = httpx.AsyncClient(transport=transport, timeout=30.0)
+        self._http = httpx.AsyncClient(
+            event_hooks=http_event_hooks(), transport=transport, timeout=30.0
+        )
 
     async def aclose(self) -> None:
         """Close the shared HTTP client."""
@@ -68,6 +74,7 @@ class AuthCredentialsClient:
             "Authorization": f"Bearer {internal_jwt}",
             "X-Service-Token": self._service_token,
             "Accept": "application/json",
+            **outbound_headers(),
         }
         response = await self._http.get(url, headers=headers)
 

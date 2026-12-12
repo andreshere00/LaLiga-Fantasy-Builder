@@ -80,6 +80,13 @@ jobs:
       - name: OpenAPI
         run: bash scripts/check-openapi-alignment.sh
 
+      - name: Tracing conformance
+        run: |
+          uv run --directory backend/observability pytest -q tests/test_inventory.py
+          uv run --directory backend/auth pytest -q tests/test_tracing_manifest.py
+          uv run --directory backend/api pytest -q tests/test_tracing_manifest.py
+          uv run --directory backend/scraping pytest -q tests/test_tracing_manifest.py
+
       - name: Test
         env:
           AUTH_TEST_DATABASE_URL: postgresql://identity:test-only@localhost:5432/identity_test

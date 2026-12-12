@@ -11,6 +11,8 @@ from typing import Any
 from urllib.parse import urlsplit
 from zoneinfo import ZoneInfo
 
+from fantasy_observability import TracedService
+
 from fantasy_api.api.payload import as_model_list
 from fantasy_api.config import Settings
 from fantasy_api.domain.clubs import ClubDirectory, load_alias_map
@@ -358,8 +360,10 @@ def _optional_label(value: object) -> str | None:
     return str(value) if value is not None else None
 
 
-class PlayerStatsService:
+class PlayerStatsService(TracedService):
     """Build player stats segment responses."""
+
+    __traced__ = ("detail",)
 
     def __init__(
         self,

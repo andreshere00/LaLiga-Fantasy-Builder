@@ -12,6 +12,7 @@ from contextlib import contextmanager
 from pathlib import Path
 from typing import Any
 
+from fantasy_observability import traced
 from pydantic import BaseModel, ConfigDict, Field, model_validator
 
 from fantasy_api.radar.audits import SupplyAudits
@@ -164,6 +165,7 @@ def publisher_lock(root: Path) -> Iterator[None]:
             fcntl.flock(stream, fcntl.LOCK_UN)
 
 
+@traced(level="DEBUG", layer="domain")
 def load_release(root: Path, release_id: str | None = None) -> PublishedDataset:
     """Pin a current release once, then validate hashes and all views without network I/O."""
     if release_id is None:
@@ -195,6 +197,7 @@ def load_release(root: Path, release_id: str | None = None) -> PublishedDataset:
     )
 
 
+@traced(level="DEBUG", layer="domain")
 def publish_release(root: Path, dataset: PublishedDataset) -> str:
     """Validate a release on disk before atomically changing the durable current pointer."""
     if dataset.provenance is None:
@@ -226,6 +229,7 @@ def publish_release(root: Path, dataset: PublishedDataset) -> str:
                 shutil.rmtree(temporary)
 
 
+@traced(level="DEBUG", layer="domain")
 def rollback_release(root: Path, release_id: str) -> None:
     """Promote only a fully validated existing release, with the same writer lock."""
     with publisher_lock(root):

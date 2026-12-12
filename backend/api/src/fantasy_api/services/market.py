@@ -4,18 +4,33 @@ from __future__ import annotations
 
 from typing import Any
 
+from fantasy_observability import TracedService
+
 from fantasy_api.clients.auth_credentials import AuthCredentialsClient
 from fantasy_api.repositories.market import MarketRepository
 from fantasy_api.services.laliga import with_laliga_bearer
 
 
-class MarketService:
+class MarketService(TracedService):
     """Orchestrate LaLiga bearer fetch and market repository calls.
 
     Args:
         credentials: Auth private credentials client.
         repository: Market repository.
     """
+
+    __traced__ = (
+        "create_bid",
+        "update_bid",
+        "cancel_bid",
+        "create_listing",
+        "create_immediate_sale",
+        "delete_listing",
+        "accept_offer",
+        "reject_offer",
+        "create_direct_offer",
+        "cancel_offer",
+    )
 
     def __init__(
         self,

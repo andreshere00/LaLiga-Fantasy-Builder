@@ -4,6 +4,7 @@ import json
 from typing import Protocol
 
 import httpx
+from fantasy_observability import TracedClient, http_event_hooks
 from pydantic import BaseModel, ConfigDict, Field, ValidationError
 
 from fantasy_api.config import Settings
@@ -47,7 +48,7 @@ class _Explanations(BaseModel):
     explanations: list[_Explanation] = Field(max_length=20)
 
 
-class OpenAIExplanationProvider:
+class OpenAIExplanationProvider(TracedClient):
     """Responses API adapter, disabled unless model and key are server-configured.
 
     Args:
@@ -55,11 +56,15 @@ class OpenAIExplanationProvider:
         transport: Optional provider mock transport for tests.
     """
 
+    __traced__ = ("explain",)
+
     def __init__(
         self, settings: Settings, *, transport: httpx.AsyncBaseTransport | None = None
     ) -> None:
         self._settings = settings
-        self._client = httpx.AsyncClient(timeout=15, transport=transport)
+        self._client = httpx.AsyncClient(
+            event_hooks=http_event_hooks(), timeout=15, transport=transport
+        )
 
     async def aclose(self) -> None:
         """Close the process-lifetime provider client."""

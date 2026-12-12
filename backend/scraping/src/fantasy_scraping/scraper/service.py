@@ -7,6 +7,8 @@ from collections.abc import Mapping, Sequence
 from datetime import UTC, datetime
 from importlib import resources
 
+from fantasy_observability import TracedService
+
 from fantasy_scraping.models.page import PageKind, ScrapedPage
 from fantasy_scraping.scraper.cache import PageCache, route_key
 from fantasy_scraping.scraper.downloader import PageDownloader
@@ -81,8 +83,20 @@ def current_season(now: datetime | None = None) -> str:
     return f"{start}-{(start + 1) % 100:02d}"
 
 
-class ScraperService:
+class ScraperService(TracedService):
     """Resolves players to routes and downloads their pages."""
+
+    __traced__ = (
+        "get_linked_data",
+        "resolve_player_route",
+        "download_player_page",
+        "scrape_competition_pages",
+        "scrape_player",
+        "scrape_players",
+        "download_club",
+        "download_club_news",
+        "probe",
+    )
 
     def __init__(
         self,

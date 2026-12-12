@@ -6,6 +6,8 @@ from collections import OrderedDict
 from datetime import UTC, datetime
 from urllib.parse import urlsplit
 
+from fantasy_observability import TracedService
+
 from fantasy_scraping.providers.datamb.parser import DataMBPlayer, parse_player
 from fantasy_scraping.scraper.errors import HostNotAllowedError, ScrapingError
 from fantasy_scraping.scraper.http_client import ScrapingHttpClient
@@ -33,8 +35,10 @@ def allowed_url(url: str) -> str:
     return url
 
 
-class DataMBScraper:
+class DataMBScraper(TracedService):
     """Download one reviewed profile at a time, caching at most 256 snapshots for 12 hours."""
+
+    __traced__ = ("get_player",)
 
     def __init__(self, client: ScrapingHttpClient) -> None:
         self._client = client

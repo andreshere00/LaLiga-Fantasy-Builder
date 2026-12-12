@@ -10,6 +10,7 @@ from pathlib import Path
 from pydantic import ValidationError
 
 from fantasy_scraping.models.page import PageKind
+from fantasy_scraping.observability import configure_cli
 from fantasy_scraping.scraper.errors import InvalidRequestError, ScrapingError
 from fantasy_scraping.scraper.models import ScrapeOptions
 from fantasy_scraping.scraper.remote import RemoteError, RemoteScraper
@@ -139,6 +140,7 @@ def main(argv: Sequence[str] | None = None) -> int:
     Returns:
         Process exit code: 0 on success, 1 on a scraping error.
     """
+    configure_cli()
     args = _parser().parse_args(argv)
     try:
         result = _remote(args) if args.service_url else asyncio.run(_local(args))

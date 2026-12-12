@@ -5,12 +5,16 @@ from __future__ import annotations
 import secrets
 from typing import Any
 
+from fantasy_observability import TracedService
+
 from fantasy_auth.domain.errors import NeedsReauth
 from fantasy_auth.ports.repos import ConnectionRepo
 
 
-class ScoutingGrants:
+class ScoutingGrants(TracedService):
     """Resolve opaque grants inside Auth; never trust a service-supplied owner."""
+
+    __traced__ = ("create", "resolve", "revoke", "revoke_all")
 
     def __init__(self, connections: ConnectionRepo, pool: Any = None) -> None:
         self._connections = connections

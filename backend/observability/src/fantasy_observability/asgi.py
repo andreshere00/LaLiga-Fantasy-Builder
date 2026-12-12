@@ -53,6 +53,27 @@ def _route_template(scope: Scope) -> str:
     return template if isinstance(template, str) else scope.get("path", "")
 
 
+def _join_caller_trace(scope: Scope) -> object | None:
+    """Make the caller's W3C trace context current, so traced routes join its trace."""
+    traceparent = _header(scope, b"traceparent")
+    if not traceparent:
+        return None
+    from opentelemetry import context, propagate
+
+    carrier = {"traceparent": traceparent}
+    tracestate = _header(scope, b"tracestate")
+    if tracestate:
+        carrier["tracestate"] = tracestate
+    return context.attach(propagate.extract(carrier))
+
+
+def _leave_caller_trace(token: object) -> None:
+    """Restore the context that was current before :func:`_join_caller_trace`."""
+    from opentelemetry import context
+
+    context.detach(token)  # type: ignore[arg-type]
+
+
 class RequestContextMiddleware:
     """Bind a request id, echo it, and log one access line with the latency.
 
@@ -92,6 +113,7 @@ class RequestContextMiddleware:
             return
         request_id = accept_request_id(_header(scope, b"x-request-id"))
         token = bind_request_id(request_id)
+        caller_trace = _join_caller_trace(scope)
         status = 500
         started = perf_counter()
 
@@ -114,6 +136,8 @@ class RequestContextMiddleware:
             if self.access_log and scope.get("path") not in self.skip_paths:
                 self._log_access(scope, status, (perf_counter() - started) * 1000)
             reset_request_id(token)
+            if caller_trace is not None:
+                _leave_caller_trace(caller_trace)
 
     @staticmethod
     def _log_access(scope: Scope, status: int, latency_ms: float) -> None:

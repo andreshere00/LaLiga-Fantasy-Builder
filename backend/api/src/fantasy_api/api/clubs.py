@@ -2,14 +2,15 @@
 
 from typing import Annotated
 
-from fastapi import APIRouter, Header, Path
+from fantasy_observability.asgi import TracedAPIRouter
+from fastapi import Header, Path
 
 from fantasy_api.api.deps import get_container, get_current_user
 from fantasy_api.openapi import ERROR_RESPONSES
 from fantasy_api.schemas.clubs import ClubDossier, ClubIndex, RosterStats
 from fantasy_api.schemas.common import ErrorResponse
 
-router = APIRouter(tags=["clubs"])
+router = TracedAPIRouter(tags=["clubs"])
 
 
 @router.get(

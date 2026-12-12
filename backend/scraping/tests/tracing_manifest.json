@@ -1,0 +1,75 @@
+{
+  "fantasy_scraping.parser.extractors.club_news": [
+    "parse_club_news"
+  ],
+  "fantasy_scraping.parser.extractors.club_page": [
+    "parse_club_page"
+  ],
+  "fantasy_scraping.parser.extractors.fantasy_points": [
+    "extract_fantasy_points"
+  ],
+  "fantasy_scraping.parser.extractors.fixtures": [
+    "extract_fixtures"
+  ],
+  "fantasy_scraping.parser.extractors.identity": [
+    "extract_identity"
+  ],
+  "fantasy_scraping.parser.extractors.injuries": [
+    "extract_injuries"
+  ],
+  "fantasy_scraping.parser.extractors.market": [
+    "extract_market"
+  ],
+  "fantasy_scraping.parser.extractors.matches": [
+    "extract_matches"
+  ],
+  "fantasy_scraping.parser.extractors.meta": [
+    "extract_meta"
+  ],
+  "fantasy_scraping.parser.extractors.news": [
+    "extract_news"
+  ],
+  "fantasy_scraping.parser.extractors.personal": [
+    "extract_personal"
+  ],
+  "fantasy_scraping.parser.extractors.position": [
+    "extract_platforms",
+    "extract_position"
+  ],
+  "fantasy_scraping.parser.extractors.season_stats": [
+    "extract_season_stats"
+  ],
+  "fantasy_scraping.parser.extractors.status": [
+    "extract_availability",
+    "extract_bid",
+    "extract_form",
+    "extract_hierarchy",
+    "extract_injury",
+    "extract_injury_risk",
+    "extract_start_probability"
+  ],
+  "fantasy_scraping.parser.service.ParserService": [
+    "parse",
+    "parse_futbolfantasy"
+  ],
+  "fantasy_scraping.providers.datamb.service.DataMBScraper": [
+    "get_player"
+  ],
+  "fantasy_scraping.scraper.http_client.ScrapingHttpClient": [
+    "get"
+  ],
+  "fantasy_scraping.scraper.service.ScraperService": [
+    "download_club",
+    "download_club_news",
+    "download_player_page",
+    "get_linked_data",
+    "probe",
+    "resolve_player_route",
+    "scrape_competition_pages",
+    "scrape_player",
+    "scrape_players"
+  ],
+  "fantasy_scraping.services.standings.OfficialStandingsScraper": [
+    "get_standings"
+  ]
+}

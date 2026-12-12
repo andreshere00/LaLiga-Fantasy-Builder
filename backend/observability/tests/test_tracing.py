@@ -10,9 +10,11 @@ from typing import Any
 import pytest
 from opentelemetry.trace import SpanKind, StatusCode
 
+from fantasy_observability.http import http_event_hooks, url_template
 from fantasy_observability.runtime import RUNTIME
 from fantasy_observability.testing import LogCapture
 from fantasy_observability.tracing import (
+    annotate,
     build_spec,
     describe_signature,
     is_traced,
@@ -317,6 +319,21 @@ def test_traced_completion_below_level_is_not_logged(pipe_logs: LogCapture) -> N
     assert not pipe_logs.lines
 
 
+async def test_annotate_inside_traced_call_sets_capped_attributes(span_exporter: Any) -> None:
+    # Arrange
+    @traced(kind="client", layer="client")
+    async def fetch() -> None:
+        annotate({"server.address": "h" * 500, "http.response.status_code": 200})
+
+    # Act
+    await fetch()
+
+    # Assert
+    (span,) = span_exporter.get_finished_spans()
+    assert span.attributes["http.response.status_code"] == 200
+    assert len(span.attributes["server.address"]) == RUNTIME.attribute_limit
+
+
 # ---- Error paths ---- #
 
 
@@ -491,3 +508,83 @@ def test_build_spec_nested_function_drops_locals() -> None:
     # Assert
     assert spec.name == "outer.inner"
     assert spec.completion_level == logging.INFO
+
+
+def test_annotate_without_tracer_or_span_is_a_no_op(span_exporter: Any) -> None:
+    # Arrange / Act
+    annotate({"server.address": "outside"})
+    previous = RUNTIME.tracer
+    RUNTIME.tracer = None
+    try:
+        annotate({"server.address": "no tracer"})
+    finally:
+        RUNTIME.tracer = previous
+
+    # Assert
+    assert span_exporter.get_finished_spans() == ()
+
+
+def test_url_template_hides_ids_and_keeps_versions() -> None:
+    # Arrange / Act
+    template = url_template("/api/v4/leagues/123/teams/a1b2/lineup")
+
+    # Assert
+    assert template == "/api/v4/leagues/{id}/teams/{id}/lineup"
+    assert url_template("") == "/"
+
+
+async def test_http_event_hooks_annotate_the_traced_span(span_exporter: Any) -> None:
+    # Arrange
+    import httpx
+
+    transport = httpx.MockTransport(lambda request: httpx.Response(204))
+
+    @traced(level="INFO")
+    async def call() -> None:
+        async with httpx.AsyncClient(transport=transport, event_hooks=http_event_hooks()) as http:
+            await http.get(
+                "https://fantasy.test/api/v4/leagues/77?x=secret",
+                headers={"Authorization": "Bearer hidden-token"},
+            )
+
+    # Act
+    await call()
+
+    # Assert
+    (span,) = span_exporter.get_finished_spans()
+    assert span.attributes["server.address"] == "fantasy.test"
+    assert span.attributes["http.request.method"] == "GET"
+    assert span.attributes["url.template"] == "/api/v4/leagues/{id}"
+    assert span.attributes["http.response.status_code"] == 204
+    assert "hidden-token" not in str(dict(span.attributes))
+    assert "secret" not in str(dict(span.attributes))
+
+
+def test_package_light_import_skips_settings_and_opentelemetry() -> None:
+    # Arrange
+    import subprocess
+    import sys
+
+    script = (
+        "import sys; from fantasy_observability import Traced, traced; "
+        "heavy = [m for m in sys.modules if m.startswith(('opentelemetry', 'pydantic_settings'))]; "
+        "print(len(heavy), 'fantasy_observability.settings' in sys.modules)"
+    )
+
+    # Act
+    output = subprocess.run(
+        [sys.executable, "-c", script], check=True, capture_output=True, text=True
+    ).stdout
+
+    # Assert
+    assert output.split() == ["0", "False"]
+
+
+def test_package_unknown_attribute_raises() -> None:
+    # Arrange
+    import fantasy_observability
+
+    # Act / Assert
+    with pytest.raises(AttributeError):
+        _ = fantasy_observability.not_exported
+    assert "traced" in dir(fantasy_observability)

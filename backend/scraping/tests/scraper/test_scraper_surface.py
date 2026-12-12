@@ -5,6 +5,7 @@ import json
 import httpx
 import pytest
 from conftest import FakeSite
+from fantasy_observability import shutdown
 from fastapi.testclient import TestClient
 from pydantic import SecretStr, ValidationError
 
@@ -256,6 +257,8 @@ def test_cli_service_url_uses_remote_client(
 ) -> None:
     monkeypatch.setenv("SCRAPING_SERVICE_TOKEN", "tok")
     app = create_app(Settings(scraping_service_token=SecretStr("tok")), service)
+    # The app and the CLI share this process; let the CLI install its own stderr logging.
+    shutdown()
     http = TestClient(app)
 
     class PatchedRemote(RemoteScraper):

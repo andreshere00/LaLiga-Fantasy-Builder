@@ -5,6 +5,8 @@ from __future__ import annotations
 from contextlib import suppress
 from datetime import UTC, datetime
 
+from fantasy_observability import TracedService
+
 from fantasy_api.clients.auth_credentials import AuthCredentialsClient
 from fantasy_api.clients.scouting_auth import ScoutingAuthClient
 from fantasy_api.domain.errors import NeedsReauthError, NotFoundError, UpstreamError
@@ -24,8 +26,10 @@ def _own_manager(league: FantasyLeague) -> str | None:
     return str(manager.id) if manager is not None and manager.id is not None else None
 
 
-class AutoMarketService:
+class AutoMarketService(TracedService):
     """Scope every operation to the verified subject; arming is the user's confirmation."""
+
+    __traced__ = ("arm", "update", "renew", "cancel", "delete_account")
 
     def __init__(
         self,

@@ -5,7 +5,8 @@ from __future__ import annotations
 import re
 from urllib.parse import parse_qs, parse_qsl, urlparse
 
-from fastapi import APIRouter, Request, Response
+from fantasy_observability.asgi import TracedAPIRouter
+from fastapi import Request, Response
 from fastapi.responses import RedirectResponse
 from pydantic import BaseModel
 
@@ -27,7 +28,7 @@ from fantasy_auth.api.schemas import (
 from fantasy_auth.domain.errors import AuthError, PairingError
 from fantasy_auth.ports.repos import BrowserPairingRecord
 
-router = APIRouter(tags=["laliga"])
+router = TracedAPIRouter(tags=["laliga"])
 
 BINDING_COOKIE = "lfb_laliga_bind"
 CALLBACK_PATH = "/laliga/callback"

@@ -29,6 +29,7 @@ from fantasy_auth.cli.browser_session.flows import (
 from fantasy_auth.cli.browser_session.http import connection_linked
 from fantasy_auth.cli.browser_session.identity import login_with_playwright
 from fantasy_auth.cli.browser_session.pairing import pair_laliga_with_playwright
+from fantasy_auth.observability import configure_cli
 
 # Back-compat aliases used by CLI tests that patch this package.
 _connection_linked = connection_linked
@@ -42,6 +43,7 @@ _run_standings_analysis = run_standings_analysis
 
 def main(argv: list[str] | None = None) -> int:
     """Sign in interactively, optionally pair LaLiga, and run read analyses."""
+    configure_cli()
     args = parse_args(argv)
     try:
         jwt, linked = _bootstrap(args)

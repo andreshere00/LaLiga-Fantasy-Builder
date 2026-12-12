@@ -4,9 +4,10 @@ import asyncio
 import random
 from collections.abc import Callable
 from dataclasses import dataclass
-from urllib.parse import urljoin
+from urllib.parse import urljoin, urlsplit
 
 import httpx
+from fantasy_observability import TracedClient, annotate
 
 from fantasy_scraping.scraper.clock import Clock, SystemClock
 from fantasy_scraping.scraper.errors import (
@@ -62,8 +63,22 @@ class HttpResponse:
     etag: str | None = None
 
 
-class ScrapingHttpClient:
+def _request_attributes(url: str) -> dict[str, str]:
+    """Span attributes for one fetch: host, method and a path template without slugs or ids."""
+    parts = urlsplit(url)
+    segments = [segment for segment in parts.path.split("/") if segment]
+    template = "/" + "/".join(segments[:1] + ["{segment}"] * len(segments[1:]))
+    return {
+        "server.address": parts.hostname or "",
+        "http.request.method": "GET",
+        "url.template": template,
+    }
+
+
+class ScrapingHttpClient(TracedClient):
     """Cookieless async client with a fixed site allowlist and robots policy."""
+
+    __traced__ = ("get",)
 
     def __init__(
         self,
@@ -142,8 +157,13 @@ class ScrapingHttpClient:
             CircuitOpenError: The host circuit is open.
         """
         self._url_guard(url)
+        annotate(_request_attributes(url))
         await self._robots.ensure_allowed(url)
-        return await self._guarded(url, accept, max_bytes or self._settings.max_body_bytes, False)
+        response = await self._guarded(
+            url, accept, max_bytes or self._settings.max_body_bytes, False
+        )
+        annotate({"http.response.status_code": response.status})
+        return response
 
     async def aclose(self) -> None:
         """Close the underlying connection pool."""

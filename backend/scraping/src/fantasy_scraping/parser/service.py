@@ -5,6 +5,8 @@ from collections.abc import Callable, Sequence
 from typing import Literal, TypeVar
 from urllib.parse import urlparse
 
+from fantasy_observability import Traced
+
 from fantasy_scraping.models.page import PageKind, ScrapedPage, Source
 from fantasy_scraping.parser.consistency import apply_consistency
 from fantasy_scraping.parser.dom.document import parse_html
@@ -74,13 +76,16 @@ _DERIVE: tuple[tuple[str, str, str], ...] = (
 )
 
 
-class ParserService:
+class ParserService(Traced):
     """Turn saved FutbolFantasy HTML into a player model and Markdown.
 
     Args:
         rules: Rule repository. Defaults to the packaged TOML files.
         settings: Limits and version stamps. Not read from the environment.
     """
+
+    __traced__ = ("parse", "parse_futbolfantasy")
+    __trace_layer__ = "parser"
 
     def __init__(
         self,

@@ -2,7 +2,8 @@
 
 from __future__ import annotations
 
-from fastapi import APIRouter, Header, Path
+from fantasy_observability.asgi import TracedAPIRouter
+from fastapi import Header, Path
 
 from fantasy_api.api.deps import get_container, get_current_user
 from fantasy_api.api.payload import as_model, as_model_list
@@ -18,7 +19,7 @@ from fantasy_api.schemas.leagues import (
 )
 from fantasy_api.services.payload import parse_payload
 
-router = APIRouter(tags=["leagues"])
+router = TracedAPIRouter(tags=["leagues"])
 
 
 @router.get(

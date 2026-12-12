@@ -8,6 +8,7 @@ import os
 from typing import Any
 
 from cryptography.hazmat.primitives.ciphers.aead import AESGCM
+from fantasy_observability import Traced
 
 from fantasy_auth.domain.tokens import TokenBundle
 
@@ -15,7 +16,7 @@ ENVELOPE_VERSION = 1
 NONCE_SIZE = 12
 
 
-class AesGcmTokenVault:
+class AesGcmTokenVault(Traced):
     """Seal/open ``TokenBundle`` with AES-GCM and a versioned envelope.
 
     Envelope layout: ``version (1 byte) || nonce (12) || ciphertext+tag``.
@@ -26,6 +27,8 @@ class AesGcmTokenVault:
     Raises:
         ValueError: If the key is not 32 bytes.
     """
+
+    __traced__ = ("seal", "open")
 
     def __init__(self, key: bytes) -> None:
         if len(key) != 32:

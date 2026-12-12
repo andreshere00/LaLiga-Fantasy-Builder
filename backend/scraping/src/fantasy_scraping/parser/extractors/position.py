@@ -1,11 +1,14 @@
 """Position, demarcations and platform roles."""
 
+from fantasy_observability import traced
+
 from fantasy_scraping.parser.dom.locators import node_text
 from fantasy_scraping.parser.extractors.base import ExtractionContext, label_pairs
 from fantasy_scraping.parser.models.futbolfantasy import PlatformRole, PositionInfo
 from fantasy_scraping.parser.normalise.text import casefold_key, clean_text
 
 
+@traced(level="DEBUG", layer="parser")
 def extract_position(ctx: ExtractionContext) -> PositionInfo | None:
     """Read the main position, demarcations and whether a field map exists."""
     main_node = ctx.document.first(ctx.selector("position_main"))
@@ -41,6 +44,7 @@ def _main_from_personal(ctx: ExtractionContext) -> object:
     return None
 
 
+@traced(level="DEBUG", layer="parser")
 def extract_platforms(ctx: ExtractionContext) -> list[PlatformRole]:
     """Read platform role rows. A missing list is recorded in ``missing``."""
     rows = ctx.document.css(ctx.selector("platform_row"))

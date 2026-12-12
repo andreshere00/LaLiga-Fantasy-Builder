@@ -8,6 +8,8 @@ from collections.abc import Mapping
 from typing import Any
 
 import httpx
+from fantasy_observability import TracedClient, http_event_hooks
+from fantasy_observability.asgi import outbound_headers
 from pydantic import SecretStr
 
 from fantasy_api.domain.errors import UpstreamError
@@ -33,8 +35,10 @@ def _path_allowed(path: str) -> bool:
     return _CLUB_PATH.fullmatch(path) is not None
 
 
-class ScrapingClient:
+class ScrapingClient(TracedClient):
     """Call scraping internal routes with a service token."""
+
+    __traced__ = ("get_json",)
 
     def __init__(
         self,
@@ -47,6 +51,7 @@ class ScrapingClient:
         self._base_url = base_url.rstrip("/")
         self._token = service_token
         self._http = httpx.AsyncClient(
+            event_hooks=http_event_hooks(),
             transport=transport,
             timeout=timeout_seconds,
         )
@@ -76,6 +81,7 @@ class ScrapingClient:
         headers = {
             "Accept": "application/json",
             "X-Service-Token": self._token.get_secret_value(),
+            **outbound_headers(),
         }
         try:
             response = await self._http.get(

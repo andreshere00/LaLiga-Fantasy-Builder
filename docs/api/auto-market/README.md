@@ -168,6 +168,28 @@ and evaluates at most two concurrently; errors are logged without provider detai
 hold that token; the HTTP API does not. The token must differ from `INTERNAL_SERVICE_TOKEN`
 and `SCOUTING_SERVICE_TOKEN`; Auth refuses to start in production otherwise.
 
+### Audit trail
+
+Each tick is a root trace span (`AutoMarketTick.tick`) with one INFO line. Every write the
+worker attempts for an armed rule adds one `AutoMarketExecutor._write` span and one INFO line
+on the `fantasy_api.audit.auto_market` logger:
+
+```text
+auto_market_write rule=41 action=bid claim=won outcome=ok
+```
+
+| Field | Values |
+|-------|--------|
+| `action` | `list`, `accept_offer`, `bid`, `pay_clause` |
+| `claim` | `won`, or `lost` when another pass already claimed the rule (nothing is written) |
+| `outcome` | `ok`, `failed` (recorded, not retried), `released` (401/429 before any write, claim handed back), `unknown` (unexpected error, recorded and never retried), `skipped` (claim lost) |
+
+The same fields are span attributes (`auto_market.rule_id`, `auto_market.action`,
+`auto_market.claim`, `auto_market.outcome`). Amounts, player names, bearers and upstream bodies
+are never logged. The audit runs after the claim and the write have finished. It never changes
+their order, never retries, and a failure inside it is ignored. On SIGTERM the worker cancels
+its loop, closes the container, and flushes spans and logs before it exits.
+
 When the last live rule of a league ends by itself (executed, failed, expired), the worker
 stops reading that league and forgets the grant id. The Auth grant itself can only be revoked
 with your JWT, so it lapses after 30 days unless you cancel the rule, delete the account,

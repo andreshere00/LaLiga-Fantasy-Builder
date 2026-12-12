@@ -5,6 +5,8 @@ from __future__ import annotations
 import asyncio
 from dataclasses import replace
 
+from fantasy_observability import TracedService
+
 from fantasy_auth.domain.errors import InvalidGrant, NeedsReauth, OwnershipError
 from fantasy_auth.domain.tokens import is_expired, merge_refresh
 from fantasy_auth.ports.b2c import B2CClient
@@ -12,7 +14,7 @@ from fantasy_auth.ports.repos import Clock, ConnectionRecord, ConnectionRepo, Re
 from fantasy_auth.ports.vault import TokenVault
 
 
-class CredentialProvider:
+class CredentialProvider(TracedService):
     """Provide a valid LaLiga bearer for an application user.
 
     Concurrent callers share one in-flight refresh per user via an
@@ -27,6 +29,8 @@ class CredentialProvider:
         allow_id_token_fallback: Fallback policy for refresh merge.
         refresh_lock: Optional distributed lock for multi-replica refresh.
     """
+
+    __traced__ = ("get_valid_bearer_token", "get_valid_bearer", "retry_after_unauthorized")
 
     def __init__(
         self,

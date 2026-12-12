@@ -2,7 +2,8 @@
 
 from collections.abc import AsyncIterator
 
-from fastapi import APIRouter, Header
+from fantasy_observability.asgi import TracedAPIRouter
+from fastapi import Header
 from fastapi.responses import StreamingResponse
 
 from fantasy_api.api.deps import get_container, get_current_user
@@ -15,7 +16,7 @@ from fantasy_api.schemas.lineup_builder import (
     BuildStreamEvent,
 )
 
-router = APIRouter(tags=["lineup-builder"])
+router = TracedAPIRouter(tags=["lineup-builder"])
 
 
 @router.post(

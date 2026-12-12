@@ -89,13 +89,24 @@ return values are never recorded.** Sync, async, generator and async-generator c
 and class methods are supported; `inspect.signature` and `__wrapped__` are preserved, so FastAPI
 dependency injection and CLIs keep working.
 
+Inside a traced call, `annotate({"server.address": host, "http.response.status_code": 200})`
+adds a few safe attributes to its span (strings are cut to the attribute cap). It does nothing
+without an active span. Never pass arguments, bodies, raw URLs with ids, or tokens.
+
+For outbound httpx calls, pass `httpx.AsyncClient(event_hooks=http_event_hooks())`. The span of
+the traced method that sends a request then gets `server.address`, `http.request.method`,
+`url.template` (segments with digits become `{id}`, `v4` stays; no query string) and
+`http.response.status_code`. Headers and bodies are never read.
+
 ### FastAPI
 
 ```python
 from fantasy_observability.asgi import RequestContextMiddleware, TracedAPIRouter, outbound_headers
 
 router = TracedAPIRouter()  # every route endpoint traced at INFO, health paths excluded
-app.add_middleware(RequestContextMiddleware)  # X-Request-Id in and out, one access line
+# Health paths: /health, /health/live, /health/ready, /healthz, /ready, /readyz, /livez
+app.add_middleware(RequestContextMiddleware)  # X-Request-Id in and out, one access line,
+                                              # joins an incoming traceparent
 httpx.get(url, headers=outbound_headers())  # forwards X-Request-Id and traceparent
 ```
 

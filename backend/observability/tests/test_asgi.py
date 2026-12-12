@@ -42,6 +42,7 @@ def read_sync() -> dict[str, str]:
 
 
 @router.get("/health")
+@router.get("/health/live")
 def health() -> dict[str, str]:
     return {"status": "ok"}
 
@@ -161,9 +162,11 @@ def test_middleware_skips_access_line_for_health(pipe_logs: LogCapture) -> None:
 
     # Act
     response = client.get("/health")
+    live = client.get("/health/live")
 
     # Assert
     assert response.headers["x-request-id"]
+    assert live.status_code == 200
     assert not [line for line in pipe_logs.lines if "GET /health" in line]
 
 
@@ -200,6 +203,40 @@ def test_outbound_headers_carry_request_id_and_traceparent(span_exporter: Any) -
 def test_outbound_headers_without_context_are_empty() -> None:
     # Arrange / Act / Assert
     assert outbound_headers() == {}
+
+
+async def test_middleware_joins_caller_trace_context() -> None:
+    # Arrange
+    trace_id = "0af7651916cd43dd8448eb211c80319c"
+    traceparent = f"00-{trace_id}-b7ad6b7169203331-01"
+    seen: dict[str, Any] = {}
+
+    async def app(scope: Any, receive: Any, send: Any) -> None:
+        seen["context"] = trace.get_current_span().get_span_context()
+        await send({"type": "http.response.start", "status": 204, "headers": []})
+        await send({"type": "http.response.body", "body": b""})
+
+    async def receive() -> dict[str, Any]:
+        return {"type": "http.request", "body": b""}
+
+    async def send(message: Any) -> None:
+        return None
+
+    middleware = RequestContextMiddleware(app, access_log=False)
+    scope = {
+        "type": "http",
+        "method": "GET",
+        "path": "/x",
+        "headers": [(b"traceparent", traceparent.encode()), (b"tracestate", b"k=v")],
+    }
+
+    # Act
+    await middleware(scope, receive, send)
+
+    # Assert
+    assert format(seen["context"].trace_id, "032x") == trace_id
+    assert format(seen["context"].span_id, "016x") == "b7ad6b7169203331"
+    assert trace.get_current_span().get_span_context().is_valid is False
 
 
 # ---- Error paths ---- #

@@ -90,6 +90,11 @@ browser-session automation and the scouting worker remain read-only for bids, cl
 and shields. The only unattended writes are those a user explicitly armed as an
 auto-market rule, executed once by `auto-market-worker`.
 
+Every Python process logs one pipe-separated line per event and traces its entry points,
+outbound calls, writes and use cases through the shared `fantasy_observability` package; one
+request keeps one trace across API, auth and scraping. See
+[logging and tracing](docs/deployment/observability.md).
+
 Detailed guides: [backend architecture](docs/architecture.md),
 [API domains](docs/api/README.md), [identity](backend/identity/README.md),
 [auth](backend/auth/README.md), and [scraping](docs/scraping/README.md).
@@ -137,11 +142,15 @@ See [frontend behavior and design](docs/frontend.md),
 
 ![Google Cloud deployment](docs/deployment/google-cloud-architecture.png)
 
+The image predates the OpenTelemetry Collector, a private container on the same VM that sends
+traces to Cloud Trace and logs to Cloud Logging. The
+[Mermaid source](docs/deployment/google-cloud-architecture.mmd) is current.
+
 The [Terraform module](infra/gcp/README.md) provisions one regular `e2-small`
 Compute Engine VM in `us-central1`, using a dedicated VPC/subnet, a reserved
 Standard Tier IPv4 address, and a 30 GiB standard persistent disk. Caddy terminates
 HTTPS, Nginx serves the frontend, and Docker Compose runs each backend and data
-service as a separate container. This preserves microservice boundaries while
+service as a separate container, plus an OpenTelemetry Collector. This preserves microservice boundaries while
 sharing the server's resources across four users.
 
 Only ports 80 and 443 accept public traffic. SSH uses IAP and OS Login. Backend
@@ -159,7 +168,9 @@ backup-object-create permissions. Its startup script is an object in a private b
 that instance metadata references by URL. Administrators may be configured explicitly through Terraform IAM
 members. Docker forwarding rules block container HTTP access to the VM metadata
 server so containers cannot obtain the host's Secret Manager identity. Metadata
-DNS is unaffected. No service-account keys are generated.
+DNS is unaffected. The only service-account key is the hand-made key of the write-only
+OpenTelemetry Collector identity, which sends traces to Cloud Trace and logs to Cloud Logging
+([tracing and logs](infra/gcp/README.md#tracing-and-logs)).
 
 ### Configuration, releases, and persistence
 

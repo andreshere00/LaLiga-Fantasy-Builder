@@ -39,8 +39,8 @@ run "private_backends_and_protected_storage" {
     error_message = "Backups must stay private, retained on destroy, and upload-only from the VM."
   }
   assert {
-    condition     = length(google_secret_manager_secret.environment) == 5 && alltrue([for secret in google_secret_manager_secret.environment : secret.deletion_protection])
-    error_message = "Keep the five service-separated secret containers protected."
+    condition     = length(google_secret_manager_secret.environment) == 6 && alltrue([for secret in google_secret_manager_secret.environment : secret.deletion_protection])
+    error_message = "Keep the six service-separated secret containers protected."
   }
   assert {
     condition     = length(google_billing_budget.app) == 0 && length(google_project_iam_member.operator) == 0 && length(google_service_account.image_publisher) == 0 && length(google_service_account.deployer) == 0 && length(google_project_iam_custom_role.secret_pruner) == 0 && length(google_iam_workload_identity_pool.github) == 0
@@ -241,4 +241,25 @@ run "reject_non_numeric_github_id" {
     }
   }
   expect_failures = [var.github_actions]
+}
+
+run "collector_writes_telemetry_with_its_own_narrow_identity" {
+  command = plan
+
+  assert {
+    condition     = contains(local.services, "cloudtrace.googleapis.com") && contains(local.services, "logging.googleapis.com")
+    error_message = "Cloud Trace and Cloud Logging must be enabled for the collector."
+  }
+  assert {
+    condition     = toset([for grant in google_project_iam_member.otel_writer : grant.role]) == toset(["roles/cloudtrace.agent", "roles/logging.logWriter"])
+    error_message = "The collector identity may only write traces and log entries."
+  }
+  assert {
+    condition     = google_service_account.otel_writer.account_id == "fantasybuilder-otel" && google_secret_manager_secret.environment["otel"].secret_id == "fantasybuilder-otel-env"
+    error_message = "The collector key lives only in its own secret, readable by the VM like the others."
+  }
+  assert {
+    condition     = strcontains(local.assets["/opt/fantasybuilder/otel-collector.yaml"].content, "googlecloud") && !strcontains(local.assets["/opt/fantasybuilder/compose.yml"].content, "4318:4318")
+    error_message = "The collector config ships with the host assets and its OTLP port is never published."
+  }
 }

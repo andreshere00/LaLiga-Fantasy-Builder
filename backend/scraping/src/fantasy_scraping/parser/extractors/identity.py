@@ -1,10 +1,13 @@
 """Header identity."""
 
+from fantasy_observability import traced
+
 from fantasy_scraping.parser.extractors.base import ExtractionContext, apply_rules
 from fantasy_scraping.parser.extractors.media import image_url
 from fantasy_scraping.parser.models.futbolfantasy import Identity
 
 
+@traced(level="DEBUG", layer="parser")
 def extract_identity(ctx: ExtractionContext) -> Identity:
     """Read the shirt number, name, position tag and badge.
 

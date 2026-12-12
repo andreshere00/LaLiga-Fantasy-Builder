@@ -2,14 +2,15 @@
 
 from __future__ import annotations
 
-from fastapi import APIRouter, Header, Path
+from fantasy_observability.asgi import TracedAPIRouter
+from fastapi import Header, Path
 
 from fantasy_api.api.deps import get_container, get_current_user
 from fantasy_api.api.payload import as_model
 from fantasy_api.openapi import ERROR_RESPONSES, LINEUP_WRITE_ERROR_RESPONSES
 from fantasy_api.schemas.teams import LineupWrite, TeamLineup, TeamMoney
 
-router = APIRouter(tags=["teams"])
+router = TracedAPIRouter(tags=["teams"])
 
 
 @router.get(

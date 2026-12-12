@@ -84,6 +84,32 @@ Restart the scraping service after updating its bundled alias inventory.
 Root `.env.template` lists Compose URLs; service-specific vars live in
 `.env.example`.
 
+## Logging and tracing
+
+`create_app` calls `fantasy_scraping.observability.configure`, which sets up the shared
+[`fantasy_observability`](../observability/README.md) package from `LOG_LEVEL`,
+`OTEL_SERVICE_NAME`, `OTEL_EXPORTER_OTLP_ENDPOINT` and the legacy `LOG_JSON`, plus `APP_ENV`,
+`OTEL_ENABLED`, `LOG_FORMAT` and the `LOG_MAX_*` caps. `RequestContextMiddleware` accepts the
+API's `X-Request-Id` and `traceparent`, so a scrape's spans join the API trace, and logs one
+access line per request; `/health/live` and `/health/ready` get none. Routers are traced.
+`ScraperService` entry points, the DataMB `get_player` fetch and the official standings fetch
+open service spans at DEBUG. Each `ScrapingHttpClient.get` opens a client span and logs one INFO
+line. The span carries the host, method, a path template such as `/jugadores/{segment}` and the
+status, never the raw URL. The service token, headers and bodies are never logged. Tracing
+leaves robots, rate limits, retries and the circuit breaker unchanged. `fantasy-scraper` and
+`fantasy-parse` log to stderr.
+
+The parser opens DEBUG spans (layer `parser`) only at its pipeline entry points:
+`ParserService.parse` and `parse_futbolfantasy`, the club page and club news parsers, and one
+span per extractor family (`extract_meta`, `extract_identity`, `extract_personal`,
+`extract_position`, `extract_platforms`, `extract_injury`, `extract_availability`, `extract_form`,
+`extract_start_probability`, `extract_injury_risk`, `extract_hierarchy`, `extract_bid`,
+`extract_market`, `extract_season_stats`, `extract_fantasy_points`, `extract_fixtures`,
+`extract_matches`, `extract_injuries`, `extract_news`). Nothing in `dom`, `normalise`, `markdown`,
+`models` or the extractor helpers is traced. A player page yields about 20 spans. At the default
+INFO level the parser logs no lines. Spans hold names and timings only, never page content,
+player names or HTML.
+
 ## OpenAPI
 
 Internal review only (not a public product API):

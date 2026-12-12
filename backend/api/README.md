@@ -96,6 +96,92 @@ Snapshots are cached for an hour. Live mode is unavailable (503). Both standings
 CLIs require only app login and remain read-only. The optional `api-football`
 source still requires a key with current-season access. See the feature guide.
 
+## Logging and tracing
+
+`create_app` calls `fantasy_api.observability.configure`, which sets up the shared
+[`fantasy_observability`](../observability/README.md) package from the API settings
+(`LOG_LEVEL`, `OTEL_SERVICE_NAME`, `OTEL_EXPORTER_OTLP_ENDPOINT`, legacy `LOG_JSON`) and
+from `APP_ENV`, `OTEL_ENABLED`, `LOG_FORMAT` and the `LOG_MAX_*` caps. Lines are pipe
+separated on stdout by default. `RequestContextMiddleware` accepts or replaces
+`X-Request-Id`, echoes it, and logs one access line per request with the route template,
+status and latency. Health checks get no access line. Every router is a `TracedAPIRouter`,
+so each route logs one completion line and opens a span, with no arguments or return
+values. The auth, scouting-grant and scraping clients forward `X-Request-Id` and the W3C
+trace context. The exception handlers set `error.type` on the active server span, and
+mark it as an error for 5xx responses; upstream bodies are never recorded. OTLP export is
+off unless `OTEL_ENABLED=true` or `APP_ENV=production`, and the lifespan flushes it on
+shutdown.
+
+Every `fantasy-*` CLI, including `fantasy-radar-sync`, wraps its `main` in
+`fantasy_api.observability.cli_command`. It logs on stderr (stdout stays the command's JSON or
+text output), opens one root span `cli.<command>` with one INFO completion line, and
+flushes before the process exits, also on an error. Its `service.name` defaults to
+`laliga-fantasy-builder-api-cli`. Export stays off locally, so a local run prints only
+stderr lines. The CLIs stay read-only.
+
+`fantasy-auto-market-worker` and `fantasy-scouting-worker` call
+`fantasy_api.observability.configure_worker`. Their `service.name` defaults to
+`laliga-fantasy-builder-auto-market-worker` and `laliga-fantasy-builder-scouting-worker`. Each
+tick is a root span with one INFO line. Pass failures are logged by type only, never with the
+exception. SIGTERM cancels the loop, then the worker flushes spans and logs. Auto-market
+writes add one audit line and span each; see the
+[auto-market audit trail](../../docs/api/auto-market/README.md#audit-trail).
+
+Outbound clients are `TracedClient`s: each listed method logs one INFO completion line
+and opens a CLIENT span. Their httpx clients use `http_event_hooks()`, so the span carries
+the host, method, path template (`/api/v4/leagues/{id}`, no query string) and status.
+Bearers, JWTs, service tokens, `Authorization` headers, ids and upstream bodies are never
+recorded, and errors still map to `UpstreamError` as before.
+
+| Client | Traced methods |
+|--------|----------------|
+| `LaligaFantasyClient` | `get_json`, `get_public_json`, `put_json`, `post_json`, `delete_json` |
+| `AuthCredentialsClient` | `get_laliga_bearer` |
+| `ScoutingAuthClient` | `create`, `create_write`, `revoke`, `redeem` |
+| `ScrapingClient` | `get_json` |
+| `FootballClient` | `get_rows` |
+| `OpenWeatherClient` | `forecast` |
+| `OpenAIExplanationProvider` | `explain` |
+
+`tests/test_client_tracing.py` fails when this list and the code disagree.
+
+Repositories trace only Fantasy writes and the methods that hold auto-market or scouting
+state. Read pass-throughs are covered by their client span. Each repository span is a
+DEBUG line and a child of its route span. The asyncpg instrumentation adds query spans
+with the statement only: no parameters and no rows. The wrapper never retries or catches,
+so a claimed auto-market write still runs once. `tests/test_repository_tracing.py` pins
+this list.
+
+| Repository | Traced methods |
+|------------|----------------|
+| `ApplicationDatabase` (and its subclasses) | `start`, `ready` |
+| `AutoMarketRepository`, `ScoutingRepository` | `due` |
+| `AutoMarketSession` | `claim`, `release`, `finish`, `note`, `health`, `arm`, `replace`, `resume`, `cancel`, `deactivate_if_idle`, `delete_account` |
+| `ScoutingSession` | `add`, `remove`, `watch`, `observe`, `health`, `read`, `delete_account` |
+| `AutoMarketWriter` | `list_player`, `accept_offer`, `place_bid`, `pay_clause` |
+| `MarketRepository` | `create_bid`, `update_bid`, `cancel_bid`, `create_listing`, `create_immediate_sale`, `delete_listing`, `accept_offer`, `reject_offer`, `create_direct_offer`, `cancel_offer` |
+| `BuyoutRepository` | `pay_buyout`, `increase_buyout`, `activate_shield` |
+| `TeamsRepository` | `put_lineup` |
+
+Services trace only the use cases that orchestrate several calls or write. The lineup-builder
+solver and the radar pipeline trace their entry points as DEBUG `domain` spans. Spans hold
+counts and outcome only: no lineup contents, player ids or amounts.
+`tests/test_service_tracing.py` pins this list.
+
+| Service or module | Traced |
+|-------------------|--------|
+| `AutoMarketService` | `arm`, `update`, `renew`, `cancel`, `delete_account` |
+| `AutoMarketExecutor` | `evaluate` |
+| `MarketService` | the ten market writes (`create_bid` … `cancel_offer`) |
+| `BuyoutService` | `pay_buyout`, `increase_buyout`, `activate_shield` |
+| `TeamsService` | `put_lineup` |
+| `ScoutingService` | `watch`, `refresh`, `evaluate` |
+| `LineupBuilderService` | `build` |
+| `PlayerStatsService` / `PlayerRadarService` / `ClubsService` | `detail` / `get_radar` / `get_dossier` |
+| `domain/lineup_builder` | `search_candidates`, `plan_trades` |
+| `services/radar_sync` | `plan_tasks`, `fetch_tasks`, `compile_dataset` |
+| `radar/eligibility`, `radar/releases` | `filter_publication`; `load_release`, `publish_release`, `rollback_release` |
+
 ## Tests
 
 ```bash

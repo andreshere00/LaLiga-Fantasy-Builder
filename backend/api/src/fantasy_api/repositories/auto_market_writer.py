@@ -2,6 +2,8 @@
 
 from __future__ import annotations
 
+from fantasy_observability import TracedRepository
+
 from fantasy_api.clients.laliga_fantasy import LaligaFantasyClient
 from fantasy_api.repositories.buyout import BuyoutRepository
 from fantasy_api.repositories.market import MarketRepository
@@ -9,8 +11,10 @@ from fantasy_api.schemas.buyout import PayBuyoutWrite
 from fantasy_api.schemas.market import AcceptOfferWrite, BidWrite, ListingWrite
 
 
-class AutoMarketWriter:
+class AutoMarketWriter(TracedRepository):
     """List, accept an offer, bid, or pay a clause. Nothing else: no shields or increases."""
+
+    __traced__ = ("list_player", "accept_offer", "place_bid", "pay_clause")
 
     def __init__(self, client: LaligaFantasyClient, competition_id: int) -> None:
         self._market = MarketRepository(client, competition_id=competition_id)

@@ -9,6 +9,7 @@ from datetime import datetime
 from typing import Any
 
 import asyncpg
+from fantasy_observability import TracedRepository
 
 from fantasy_api.domain.auto_market import WriteGrant
 from fantasy_api.domain.errors import NotFoundError, UpstreamError
@@ -92,6 +93,8 @@ class LiveRule:
 class AutoMarketRepository(ApplicationDatabase):
     """Own the application pool; rules never fall back to volatile storage."""
 
+    __traced__ = ("due",)
+
     def __init__(self, database_url: str) -> None:
         super().__init__(database_url, "auto-market")
 
@@ -114,8 +117,22 @@ class AutoMarketRepository(ApplicationDatabase):
         return [(row["owner_id"], row["league_id"]) for row in rows]
 
 
-class AutoMarketSession:
+class AutoMarketSession(TracedRepository):
     """Repository operations scoped to one owner in an open transaction."""
+
+    __traced__ = (
+        "claim",
+        "release",
+        "finish",
+        "note",
+        "health",
+        "arm",
+        "replace",
+        "resume",
+        "cancel",
+        "deactivate_if_idle",
+        "delete_account",
+    )
 
     def __init__(self, conn: Any, owner: str) -> None:
         self.conn = conn

@@ -5,7 +5,7 @@ from __future__ import annotations
 import functools
 import inspect
 import logging
-from collections.abc import AsyncGenerator, Callable, Generator
+from collections.abc import AsyncGenerator, Callable, Generator, Mapping
 from contextlib import nullcontext
 from dataclasses import dataclass, field
 from time import perf_counter
@@ -441,6 +441,30 @@ def _wrap_async_generator(func: Callable[..., Any], spec: TraceSpec) -> Callable
                 span.end()
 
     return wrapper
+
+
+def annotate(attributes: Mapping[str, str | int | float | bool]) -> None:
+    """Add attributes to the span of the running traced call.
+
+    Use it for a few safe, low-cardinality facts such as an upstream host or status.
+    Never pass arguments, bodies, URLs with ids or tokens. Strings are cut to
+    ``OTEL_ATTRIBUTE_VALUE_LENGTH_LIMIT``. Without an active, recording span it does
+    nothing.
+
+    Args:
+        attributes: Attribute names and values.
+    """
+    if RUNTIME.tracer is None:
+        return
+    from opentelemetry import trace
+
+    span = trace.get_current_span()
+    if not span.is_recording():
+        return
+    for key, value in attributes.items():
+        if isinstance(value, str):
+            value = truncate_right(value, RUNTIME.attribute_limit)
+        span.set_attribute(key, value)
 
 
 def is_traced(func: Any) -> bool:
