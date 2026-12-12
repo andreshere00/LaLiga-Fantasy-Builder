@@ -6,6 +6,22 @@ entry, not a claim that every optional provider or deployment gate is complete.
 
 ## [Unreleased]
 
+### Premium
+
+- New `GET /leagues/{league_id}/premium` returns which LaLiga Fantasy Premium modules the caller
+  may use in one of their leagues (formations, captain, bench, coach, loans, Ideal XI), the
+  formations they may field, and the loan and Ideal XI settings Fantasy reports. A module counts
+  as available only when the league is Premium and its flag is `true`; anything missing is off.
+  Entitlements are read fresh on every call, since the league admin can switch modules at any time.
+- `PUT /teams/{team_id}/lineup` now refuses, with 422 `premium_feature_unavailable` and no write
+  to Fantasy, a lineup that sets a captain, bench or coach, or uses a premium formation, when the
+  team's league does not offer that module. Lineups without premium fields are unchanged.
+- `fantasy-leagues` prints a read-only `Premium:` line per league with its enabled modules.
+- The lineup board and the lineup builder offer premium formations only when the league is
+  Premium and its formations module is on, the same rule the API enforces.
+- Saving a lineup sends the captain only when the league offers the captain module, so a
+  captain read back from Fantasy no longer blocks every save in leagues without it.
+
 ### Documentation
 
 - The PNG and SVG deployment diagram now show the OpenTelemetry Collector, Cloud Trace and Cloud Logging, and six secrets. They still omit the scouting and auto-market workers.

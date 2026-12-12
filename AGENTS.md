@@ -49,6 +49,7 @@ New LaLiga features go in `backend/api`: `api/` → `services/` →
 |--------|--------|------|-------|
 | Auto-market | `/auto-market` | JWT | Armed sell/buy rules in app storage; the worker executes them via a write grant that only a user request extends |
 | Leagues | `/leagues` | JWT + bearer | Reads |
+| Premium | `/leagues/{id}/premium` | JWT + bearer | Per-league entitlements from the caller's own leagues; a module is on only if `premium` and its flag are `true` (fail closed) |
 | Teams | `/teams` | JWT + bearer | Lineup PUT is a full replace |
 | Players | `/players` | Mixed | Catalog and market value are public; `/players/{id}/stats/*` needs JWT (scraped segments use scraping service). **`GET .../stats/detail`** aggregates segments; partial segment failure is **200** + `segment_errors` (see [Players API](docs/api/players/README.md)). |
 | Calendar | `/calendar` | JWT; public upstream | No LaLiga bearer |

@@ -16,6 +16,7 @@ from fantasy_api.services.lineup_builder import LineupBuilderService
 from fantasy_api.services.market import MarketService
 from fantasy_api.services.player_radar import PlayerRadarService
 from fantasy_api.services.player_stats import PlayerStatsService
+from fantasy_api.services.premium import PremiumService
 from fantasy_api.services.scouting import ScoutingService
 from fantasy_api.services.teams import TeamsService
 from fantasy_observability import traced_methods
@@ -44,6 +45,7 @@ EXPECTED_METHODS = {
     LineupBuilderService: {"build"},
     PlayerStatsService: {"detail"},
     PlayerRadarService: {"get_radar"},
+    PremiumService: {"get_entitlements"},
     ClubsService: {"get_dossier"},
 }
 EXPECTED_FUNCTIONS = {

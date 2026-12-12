@@ -97,6 +97,7 @@ import {
   unplayedFixtureScoreTooltip,
   unplayedFixtureScoreTooltipFallback,
 } from "./lineupMessages";
+import { hasPremiumModule } from "./premium";
 import { valueSeries } from "../market/model/valueSeries";
 import { useLeague } from "./LeagueProvider";
 import { squadPageSlice, useSquadPageSize } from "./squadPanel";
@@ -660,7 +661,7 @@ export function useLineupBoard(options: UseLineupBoardOptions = {}): LineupBoard
   }, [lineupPayload]);
 
   const formationOptions = useMemo(
-    () => formationSelectOptions(selected?.config?.premiumFeatures?.formations === true
+    () => formationSelectOptions(hasPremiumModule(selected, "formations")
       ? [...freeFormationCodes, ...DEFAULT_LINEUPS_AVAILABLE.premium] : freeFormationCodes, formationCode),
     [formationCode, freeFormationCodes, selected],
   );
@@ -1025,7 +1026,9 @@ export function useLineupBoard(options: UseLineupBoardOptions = {}): LineupBoard
         leagueKey,
         teamId: activeTeamId,
         week,
-        body: lineupWriteBody(draft, captainId),
+        body: lineupWriteBody(draft, captainId, {
+          isCaptainAvailable: hasPremiumModule(selected, "captain"),
+        }),
       });
     },
     saveDisabled:

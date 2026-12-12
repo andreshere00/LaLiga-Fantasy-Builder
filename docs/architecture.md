@@ -172,6 +172,7 @@ do not share a generic proxy class.
 | Scouting | `/scouting/...` | Application PostgreSQL; worker uses existing read repositories | GET + PUT/POST/DELETE (app records only) |
 | Auto-market | `/auto-market/...` | Application PostgreSQL; armed rules executed by a private worker | GET + POST/PUT/DELETE (app records only) |
 | Leagues | `/leagues/...` | `{CMP}/leagues/...` | GET (reads) |
+| Premium | `/leagues/{league_id}/premium` | `{CMP}/leagues` (caller's own list) | GET (entitlements, fail closed, read fresh) |
 | Lineup builder | `/lineup-builder/leagues/{league_id}/build` and `/build/stream` | Existing read-only services | POST planning only; JSON or request-scoped progress stream; JWT membership verified |
 | Teams | `/teams/...` | `{CMP}/teams/...` | GET + PUT (lineup write) |
 | Clubs | `/clubs`, `/clubs/{club_id}`, `/clubs/{club_id}/roster-stats` | Public teams-master, catalog, and calendar; private scraping club page | GET (internal JWT; no LaLiga bearer) |

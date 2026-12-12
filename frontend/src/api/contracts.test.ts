@@ -50,6 +50,6 @@ describe("endpoint contract coverage", () => {
       }
     }
 
-    expect(covered).toBe(69);
+    expect(covered).toBe(70);
   });
 });

@@ -12,7 +12,8 @@ Application API docs for `backend/api` (`fantasy_api`).
 - [Leagues](leagues/README.md) · [Teams](teams/README.md) ·
   [Clubs](clubs/README.md) ·
   [Players](players/README.md) · [Calendar](calendar/README.md) ·
-  [Market](market/README.md) · [Buyout](buyout/README.md)
+  [Market](market/README.md) · [Buyout](buyout/README.md) ·
+  [Premium](premium/README.md)
 - [Proxy endpoint pitfalls](proxy-endpoint-pitfalls.md)
 
 Auth: [Authentication](../authentication/authentication.md),

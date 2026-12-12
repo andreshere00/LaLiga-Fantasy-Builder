@@ -149,6 +149,9 @@
   "fantasy_api.services.player_stats.PlayerStatsService": [
     "detail"
   ],
+  "fantasy_api.services.premium.PremiumService": [
+    "get_entitlements"
+  ],
   "fantasy_api.services.radar_sync": [
     "compile_dataset",
     "fetch_tasks",

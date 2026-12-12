@@ -2640,6 +2640,114 @@
         ]
       }
     },
+    "/leagues/{league_id}/premium": {
+      "get": {
+        "tags": [
+          "premium"
+        ],
+        "summary": "Get premium entitlements for a league",
+        "description": "Read fresh from Fantasy on every call, failing closed: a module is available only when\nthe league is Premium and its flag is ``True``.",
+        "operationId": "get_premium_leagues__league_id__premium_get",
+        "parameters": [
+          {
+            "name": "league_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "description": "Fantasy league identifier.",
+              "title": "League Id"
+            },
+            "description": "Fantasy league identifier."
+          },
+          {
+            "name": "authorization",
+            "in": "header",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "description": "Bearer internal JWT issued by identity ``GET /auth/token``.",
+              "title": "Authorization"
+            },
+            "description": "Bearer internal JWT issued by identity ``GET /auth/token``."
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/PremiumEntitlementsResponse"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Unauthorized or LaLiga re-auth required.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "502": {
+            "description": "Auth or Fantasy upstream failure.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "503": {
+            "description": "Fantasy upstream unavailable.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "League is not in the caller's league list.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ]
+      }
+    },
     "/lineup-builder/leagues/{league_id}/build": {
       "post": {
         "tags": [
@@ -3055,7 +3163,7 @@
           "teams"
         ],
         "summary": "Replace the current team lineup",
-        "description": "Slot identifiers are ``playerTeamId`` values from the roster, not master\n``playerId`` values.",
+        "description": "Slot identifiers are ``playerTeamId`` values from the roster, not master\n``playerId`` values. A body with ``captain``, ``bench``, ``coach`` or a premium\nformation is checked against the team's league entitlements first and rejected with\n422 ``premium_feature_unavailable`` before any upstream write.",
         "operationId": "put_lineup_teams__team_id__lineup_put",
         "parameters": [
           {
@@ -3140,11 +3248,18 @@
             }
           },
           "422": {
-            "description": "Validation Error",
+            "description": "Invalid body, or ``premium_feature_unavailable``.",
             "content": {
               "application/json": {
                 "schema": {
-                  "$ref": "#/components/schemas/HTTPValidationError"
+                  "anyOf": [
+                    {
+                      "$ref": "#/components/schemas/ErrorResponse"
+                    },
+                    {
+                      "$ref": "#/components/schemas/HTTPValidationError"
+                    }
+                  ]
                 }
               }
             }
@@ -14699,6 +14814,58 @@
         "title": "PremiumConfigurations",
         "description": "Premium configuration block."
       },
+      "PremiumEntitlementsResponse": {
+        "properties": {
+          "league_id": {
+            "type": "string",
+            "title": "League Id"
+          },
+          "premium": {
+            "type": "boolean",
+            "title": "Premium"
+          },
+          "modules": {
+            "$ref": "#/components/schemas/PremiumModuleFlags"
+          },
+          "formations": {
+            "items": {
+              "type": "string"
+            },
+            "type": "array",
+            "title": "Formations"
+          },
+          "loan": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/PremiumLoanTerms"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "ideal": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/PremiumIdealTerms"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          }
+        },
+        "additionalProperties": true,
+        "type": "object",
+        "required": [
+          "league_id",
+          "premium",
+          "modules",
+          "formations"
+        ],
+        "title": "PremiumEntitlementsResponse",
+        "description": "Effective premium entitlements for one of the caller's leagues.\n\nA module is available only when the league is Premium and its flag is ``True``.\n``loan`` and ``ideal`` are objects exactly when their module is available, with ``None``\nfor each setting upstream omits."
+      },
       "PremiumFeatures": {
         "properties": {
           "formations": {
@@ -14772,6 +14939,117 @@
         "type": "object",
         "title": "PremiumFeatures",
         "description": "Premium feature toggles."
+      },
+      "PremiumIdealTerms": {
+        "properties": {
+          "reward": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Reward"
+          }
+        },
+        "additionalProperties": true,
+        "type": "object",
+        "title": "PremiumIdealTerms",
+        "description": "Ideal XI settings as Fantasy reports them."
+      },
+      "PremiumLoanTerms": {
+        "properties": {
+          "duration": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Duration"
+          },
+          "max_loans": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Max Loans"
+          },
+          "min_percentage": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Min Percentage"
+          },
+          "enable_conclude": {
+            "anyOf": [
+              {
+                "type": "boolean"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Enable Conclude"
+          }
+        },
+        "additionalProperties": true,
+        "type": "object",
+        "title": "PremiumLoanTerms",
+        "description": "Loan settings as Fantasy reports them; ``None`` means upstream omitted the value."
+      },
+      "PremiumModuleFlags": {
+        "properties": {
+          "formations": {
+            "type": "boolean",
+            "title": "Formations"
+          },
+          "captain": {
+            "type": "boolean",
+            "title": "Captain"
+          },
+          "bench": {
+            "type": "boolean",
+            "title": "Bench"
+          },
+          "coach": {
+            "type": "boolean",
+            "title": "Coach"
+          },
+          "loan": {
+            "type": "boolean",
+            "title": "Loan"
+          },
+          "ideal": {
+            "type": "boolean",
+            "title": "Ideal"
+          }
+        },
+        "additionalProperties": true,
+        "type": "object",
+        "required": [
+          "formations",
+          "captain",
+          "bench",
+          "coach",
+          "loan",
+          "ideal"
+        ],
+        "title": "PremiumModuleFlags",
+        "description": "Whether each premium module is available; ``False`` also covers unknown upstream."
       },
       "PrizeInformation": {
         "properties": {
@@ -17923,6 +18201,10 @@
     {
       "name": "leagues",
       "description": "LaLiga Fantasy league reads (standing, activity, teams). Thin authenticated proxies of competition league resources."
+    },
+    {
+      "name": "premium",
+      "description": "Premium league entitlements resolved from the caller's leagues, failing closed. Read fresh on every call; Fantasy enforces the rules."
     },
     {
       "name": "lineup-builder",

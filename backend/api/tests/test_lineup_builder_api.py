@@ -745,6 +745,34 @@ def test_build_lineup_mandatory_or_entitlement_conflict_is_explicit(
     assert result.json()["error"] == code
 
 
+@pytest.mark.parametrize(
+    ("premium", "formations_flag", "is_allowed"),
+    [(True, True, True), (False, True, False), (True, None, False)],
+)
+def test_build_lineup_premium_formation_follows_league_entitlement(
+    rsa_pems, premium, formations_flag, is_allowed
+) -> None:
+    league = {
+        "id": "league",
+        "premium": premium,
+        "team": {"id": "caller"},
+        "config": {
+            "features": {"buyoutClause": True},
+            "premiumFeatures": {"formations": formations_flag},
+        },
+    }
+    client, jwt, _ = _client(rsa_pems, response=[league])
+    with client:
+        result = client.post(
+            "/lineup-builder/leagues/league/build",
+            headers={"Authorization": f"Bearer {jwt}"},
+            json={"formations": ["3,3,4"]},
+        )
+    is_rejected = result.json().get("error") == "formation_unavailable"
+    assert is_rejected is not is_allowed
+    assert TEST_LALIGA_BEARER not in result.text
+
+
 @pytest.mark.parametrize("mandatory", [[], ["1"]])
 def test_build_lineup_standings_failure_returns_source_outage_before_player_evaluation(
     rsa_pems, mandatory

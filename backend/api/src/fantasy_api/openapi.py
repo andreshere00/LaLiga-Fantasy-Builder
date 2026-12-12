@@ -61,6 +61,13 @@ OPENAPI_TAGS: list[dict[str, str]] = [
         ),
     },
     {
+        "name": "premium",
+        "description": (
+            "Premium league entitlements resolved from the caller's leagues, failing closed. "
+            "Read fresh on every call; Fantasy enforces the rules."
+        ),
+    },
+    {
         "name": "lineup-builder",
         "description": "Read-only lineup recommendations and conditional market-value projections.",
     },
@@ -120,6 +127,32 @@ ERROR_RESPONSES: dict[int | str, dict[str, Any]] = {
     503: {
         "description": "Fantasy upstream unavailable.",
         "model": ErrorResponse,
+    },
+}
+
+PREMIUM_ERROR_RESPONSES: dict[int | str, dict[str, Any]] = {
+    **ERROR_RESPONSES,
+    404: {
+        "description": "League is not in the caller's league list.",
+        "model": ErrorResponse,
+    },
+}
+
+# The lineup PUT has two 422 bodies: FastAPI's request validation and the premium guard.
+LINEUP_WRITE_ERROR_RESPONSES: dict[int | str, dict[str, Any]] = {
+    **ERROR_RESPONSES,
+    422: {
+        "description": "Invalid body, or ``premium_feature_unavailable``.",
+        "content": {
+            "application/json": {
+                "schema": {
+                    "anyOf": [
+                        {"$ref": "#/components/schemas/ErrorResponse"},
+                        {"$ref": "#/components/schemas/HTTPValidationError"},
+                    ]
+                }
+            }
+        },
     },
 }
 
