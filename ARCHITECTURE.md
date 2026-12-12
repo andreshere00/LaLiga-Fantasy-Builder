@@ -142,9 +142,9 @@ See [frontend behavior and design](docs/frontend.md),
 
 ![Google Cloud deployment](docs/deployment/google-cloud-architecture.png)
 
-The image predates the OpenTelemetry Collector, a private container on the same VM that sends
-traces to Cloud Trace and logs to Cloud Logging. The
-[Mermaid source](docs/deployment/google-cloud-architecture.mmd) is current.
+The diagram includes the OpenTelemetry Collector, a private container on the same VM that sends
+traces to Cloud Trace and logs to Cloud Logging. It still omits the scouting and auto-market
+workers; the [Mermaid source](docs/deployment/google-cloud-architecture.mmd) is the fuller view.
 
 The [Terraform module](infra/gcp/README.md) provisions one regular `e2-small`
 Compute Engine VM in `us-central1`, using a dedicated VPC/subnet, a reserved

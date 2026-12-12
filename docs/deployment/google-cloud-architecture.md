@@ -3,8 +3,9 @@
 The current configured topology is shown below; the
 [Mermaid source](google-cloud-architecture.mmd) is the editable service graph.
 The older [SVG](google-cloud-architecture.svg) and [PNG](google-cloud-architecture.png)
-exports date from 27 October and omit the scouting worker, application database,
-automatic development activation and the OpenTelemetry collector. They are historical visual references.
+exports show the OpenTelemetry collector and the sixth secret, but date from 27 October
+in everything else: they omit the scouting worker, application database and automatic
+development activation. They are historical visual references.
 
 ```mermaid
 flowchart TB

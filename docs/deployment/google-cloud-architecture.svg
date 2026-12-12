@@ -1,12 +1,12 @@
-<svg xmlns="http://www.w3.org/2000/svg" width="2000" height="1730" viewBox="0 0 2000 1730" role="img" aria-labelledby="title description">
+<svg xmlns="http://www.w3.org/2000/svg" width="2000" height="1810" viewBox="0 0 2000 1810" role="img" aria-labelledby="title description">
 <title id="title">Fantasy Builder — current Google Cloud architecture</title>
-<desc id="description">Project dev-fantasybuilder in us-central1. One e2-small Compute Engine VM runs Docker Compose with Caddy, frontend, identity, auth, API, scraping, PostgreSQL, and Redis. Public ports 80 and 443 only; IAP and OS Login for SSH. Google Cloud Artifact Registry, Secret Manager, Cloud Storage backups, IAM, Workload Identity Federation, and a protected persistent disk support the host. GitHub main pushes publish images; operators activate releases separately. DNS is external. This describes configured topology, not verified live application health.</desc>
+<desc id="description">Project dev-fantasybuilder in us-central1. One e2-small Compute Engine VM runs Docker Compose with Caddy, frontend, identity, auth, API, scraping, PostgreSQL, Redis, and a private OpenTelemetry Collector that sends traces to Cloud Trace and logs to Cloud Logging. Public ports 80 and 443 only; IAP and OS Login for SSH. Google Cloud Artifact Registry, Secret Manager, Cloud Storage backups, IAM, Workload Identity Federation, and a protected persistent disk support the host. GitHub main pushes publish images; operators activate releases separately. DNS is external. This describes configured topology, not verified live application health.</desc>
 <defs>
 <marker id="web" markerWidth="9" markerHeight="9" refX="8" refY="4.5" orient="auto-start-reverse" markerUnits="userSpaceOnUse"><path d="M0 0 L9 4.5 L0 9Z" fill="#1a73e8"/></marker>
 <marker id="ops" markerWidth="9" markerHeight="9" refX="8" refY="4.5" orient="auto-start-reverse" markerUnits="userSpaceOnUse"><path d="M0 0 L9 4.5 L0 9Z" fill="#7e57c2"/></marker>
 <marker id="data" markerWidth="9" markerHeight="9" refX="8" refY="4.5" orient="auto-start-reverse" markerUnits="userSpaceOnUse"><path d="M0 0 L9 4.5 L0 9Z" fill="#188038"/></marker>
 <marker id="muted" markerWidth="9" markerHeight="9" refX="8" refY="4.5" orient="auto-start-reverse" markerUnits="userSpaceOnUse"><path d="M0 0 L9 4.5 L0 9Z" fill="#7b8794"/></marker>
-</defs><rect width="2000" height="1730" fill="#ffffff"/><g font-family="Arial, Helvetica, sans-serif">
+</defs><rect width="2000" height="1810" fill="#ffffff"/><g font-family="Arial, Helvetica, sans-serif">
 <text x="55" y="46" font-size="17" fill="#1a73e8" font-weight="700" text-anchor="start">
 <tspan x="55" dy="0">FANTASY BUILDER  /  CLOUD ARCHITECTURE</tspan>
 </text>
@@ -14,7 +14,7 @@
 <tspan x="55" dy="0">One host. Separate services. Controlled releases.</tspan>
 </text>
 <text x="55" y="132" font-size="20" fill="#5f6368" font-weight="400" text-anchor="start">
-<tspan x="55" dy="0">Configured topology · up to 4 concurrent users · 27 October 2026</tspan>
+<tspan x="55" dy="0">Configured topology · up to 4 concurrent users · 12 December 2026</tspan>
 </text>
 <rect x="1610" y="45" width="335" height="75" rx="12" fill="#e8f0fe" stroke="#e8f0fe" stroke-width="1.5"/>
 <text x="1633" y="75" font-size="23" fill="#1967d2" font-weight="600" text-anchor="start">
@@ -53,10 +53,10 @@
 <tspan x="962" dy="0">Operator</tspan>
 </text>
 <text x="962" y="246" font-size="18" fill="#3c4043" font-weight="400" text-anchor="start">
-<tspan x="962" dy="0">Uploads five secret versions</tspan>
+<tspan x="962" dy="0">Uploads six secret versions</tspan>
 <tspan x="962" dy="25.2">Runs VM deployment helper</tspan>
 </text>
-<rect x="40" y="345" width="1920" height="1120" rx="18" fill="#fafcff" stroke="#9aa0a6" stroke-width="1.5"/>
+<rect x="40" y="345" width="1920" height="1200" rx="18" fill="#fafcff" stroke="#9aa0a6" stroke-width="1.5"/>
 <text x="65" y="379" font-size="16" fill="#5f6368" font-weight="700" text-anchor="start">
 <tspan x="65" dy="0">GOOGLE CLOUD PROJECT</tspan>
 </text>
@@ -181,31 +181,43 @@
 <text x="150" y="868" font-size="17" fill="#5f6368" font-weight="600" text-anchor="start">
 <tspan x="150" dy="0">PRIVATE CONTAINER NETWORK · backend ports are not published on the host</tspan>
 </text>
-<rect x="150" y="1065" width="470" height="85" rx="12" fill="#e6f4ea" stroke="#a8dab5" stroke-width="1.5"/>
+<rect x="150" y="1065" width="440" height="85" rx="12" fill="#e6f4ea" stroke="#a8dab5" stroke-width="1.5"/>
 <text x="172" y="1100" font-size="23" fill="#202124" font-weight="600" text-anchor="start">
 <tspan x="172" dy="0">PostgreSQL 16</tspan>
 </text>
 <text x="172" y="1131" font-size="18" fill="#3c4043" font-weight="400" text-anchor="start">
 <tspan x="172" dy="0">Identity DB + vault DB · separate roles</tspan>
 </text>
-<rect x="835" y="1065" width="380" height="85" rx="12" fill="#e6f4ea" stroke="#a8dab5" stroke-width="1.5"/>
-<text x="857" y="1100" font-size="23" fill="#202124" font-weight="600" text-anchor="start">
-<tspan x="857" dy="0">Redis 7</tspan>
+<rect x="620" y="1065" width="240" height="85" rx="12" fill="#e6f4ea" stroke="#a8dab5" stroke-width="1.5"/>
+<text x="642" y="1100" font-size="23" fill="#202124" font-weight="600" text-anchor="start">
+<tspan x="642" dy="0">Redis 7</tspan>
 </text>
-<text x="857" y="1131" font-size="18" fill="#3c4043" font-weight="400" text-anchor="start">
-<tspan x="857" dy="0">Auth rate limiting · container</tspan>
+<text x="642" y="1131" font-size="18" fill="#3c4043" font-weight="400" text-anchor="start">
+<tspan x="642" dy="0">Auth rate limiting</tspan>
 </text>
 <path d="M285 985 V1065" fill="none" stroke="#188038" stroke-width="2.2" stroke-linejoin="round" stroke-linecap="round" marker-end="url(#data)"/>
 <path d="M1215 755 H1235 V1019 H550 V1065" fill="none" stroke="#188038" stroke-width="2.2" stroke-linejoin="round" stroke-linecap="round" marker-end="url(#data)"/>
-<text x="754" y="1009" font-size="16" fill="#137333" font-weight="400" text-anchor="start">
-<tspan x="754" dy="0">Identity DB connection</tspan>
+<text x="815" y="1009" font-size="16" fill="#137333" font-weight="400" text-anchor="start">
+<tspan x="815" dy="0">Identity DB connection</tspan>
 </text>
-<path d="M420 972 H455 V1042 H1025 V1065" fill="none" stroke="#188038" stroke-width="2.2" stroke-linejoin="round" stroke-linecap="round" marker-end="url(#data)"/>
+<path d="M420 972 H455 V1042 H740 V1065" fill="none" stroke="#188038" stroke-width="2.2" stroke-linejoin="round" stroke-linecap="round" marker-end="url(#data)"/>
 <text x="660" y="1033" font-size="16" fill="#137333" font-weight="400" text-anchor="start">
 <tspan x="660" dy="0">Auth → Redis</tspan>
 </text>
+<rect x="890" y="1065" width="325" height="85" rx="12" fill="#f3eefb" stroke="#d8c8eb" stroke-width="1.5"/>
+<text x="912" y="1100" font-size="23" fill="#202124" font-weight="600" text-anchor="start">
+<tspan x="912" dy="0">OTel Collector · 4318</tspan>
+</text>
+<text x="912" y="1131" font-size="18" fill="#3c4043" font-weight="400" text-anchor="start">
+<tspan x="912" dy="0">OTLP → Cloud Trace + Logging</tspan>
+</text>
+<path d="M790 985 V1052 H930 V1065" fill="none" stroke="#7b8794" stroke-width="2.2" stroke-linejoin="round" stroke-linecap="round" stroke-dasharray="7 6" marker-end="url(#muted)"/>
+<path d="M1100 985 V1065" fill="none" stroke="#7b8794" stroke-width="2.2" stroke-linejoin="round" stroke-linecap="round" stroke-dasharray="7 6" marker-end="url(#muted)"/>
+<text x="1112" y="1052" font-size="16" fill="#5f6368" font-weight="400" text-anchor="start">
+<tspan x="1112" dy="0">OTLP</tspan>
+</text>
 <text x="150" y="1175" font-size="17" fill="#5f6368" font-weight="400" text-anchor="start">
-<tspan x="150" dy="0">API → Auth / Scraping: service tokens · Auth / API → Identity: JWKS</tspan>
+<tspan x="150" dy="0">API → Auth / Scraping: service tokens · Auth / API → Identity: JWKS · Auth / API / Scraping → OTel: OTLP traces + logs</tspan>
 </text>
 <rect x="120" y="1220" width="1130" height="78" rx="12" fill="#fff" stroke="#a8c7fa" stroke-width="1.5"/>
 <image x="140" y="1240" width="44" height="44" href="data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHdpZHRoPSIyNHB4IiBoZWlnaHQ9IjI0cHgiIHZpZXdCb3g9IjAgMCAyNCAyNCI+PGRlZnM+PHN0eWxlPi5jbHMtMXtmaWxsOiM0Mjg1ZjQ7fS5jbHMtMntmaWxsOiNhZWNiZmE7fS5jbHMtM3tmaWxsOiM2NjlkZjY7fTwvc3R5bGU+PC9kZWZzPjx0aXRsZT5JY29uXzI0cHhfUGVyc2lzdGVudERpc2tfQ29sb3I8L3RpdGxlPjxnIGRhdGEtbmFtZT0iUHJvZHVjdCBJY29ucyI+PHBvbHlnb24gY2xhc3M9ImNscy0xIiBwb2ludHM9IjE2LjE3IDEzLjY3IDE2LjE3IDE4LjI1IDQuMDggMTguMjUgNC4wOCAyMiAxOS45MiAyMiAxOS45MiAxMy42NyAxNi4xNyAxMy42NyIvPjxwb2x5Z29uIGNsYXNzPSJjbHMtMiIgcG9pbnRzPSI3LjgzIDEwLjMzIDcuODMgNS43NSAxOS45MiA1Ljc1IDE5LjkyIDIgNC4wOCAyIDQuMDggMTAuMzMgNy44MyAxMC4zMyIvPjxwb2x5Z29uIGNsYXNzPSJjbHMtMyIgcG9pbnRzPSI5LjkyIDcuODMgOS45MiAxMi40MiA0LjA4IDEyLjQyIDQuMDggMTYuMTcgMTQuMDggMTYuMTcgMTQuMDggMTEuNTggMTkuOTIgMTEuNTggMTkuOTIgNy44MyA5LjkyIDcuODMiLz48L2c+PC9zdmc+"/>
@@ -253,7 +265,7 @@
 <tspan x="1472" dy="0">Secret Manager</tspan>
 </text>
 <text x="1472" y="836" font-size="18" fill="#3c4043" font-weight="400" text-anchor="start">
-<tspan x="1472" dy="0">5 dotenv secrets · operator uploads payloads</tspan>
+<tspan x="1472" dy="0">6 dotenv secrets · operator uploads payloads</tspan>
 <tspan x="1472" dy="25.2">Host reads during explicit activation</tspan>
 <tspan x="1472" dy="25.2">Reboots use the committed local snapshot</tspan>
 </text>
@@ -281,7 +293,7 @@
 <tspan x="1472" dy="0">IAM · dedicated VM identity</tspan>
 </text>
 <text x="1472" y="1191" font-size="18" fill="#3c4043" font-weight="400" text-anchor="start">
-<tspan x="1472" dy="0">Registry reader + five secret accessors</tspan>
+<tspan x="1472" dy="0">Registry reader + six secret accessors</tspan>
 <tspan x="1472" dy="25.2">Backup object creator · no key files</tspan>
 </text>
 <rect x="1390" y="1280" width="535" height="110" rx="12" fill="#fff" stroke="#dadce0" stroke-width="1.5"/>
@@ -300,10 +312,24 @@
 <text x="112" y="1410" font-size="19" fill="#3c4043" font-weight="400" text-anchor="start">
 <tspan x="112" dy="0">CI publishes images → operator uploads secrets → operator runs fantasybuilder-deploy</tspan>
 </text>
-<path d="M1270 1155 H1285 V1332 H1355 V1497" fill="none" stroke="#7b8794" stroke-width="2.2" stroke-linejoin="round" stroke-linecap="round" stroke-dasharray="7 6" marker-end="url(#muted)"/>
-<text x="1355" y="1450" font-size="16" fill="#5f6368" font-weight="400" text-anchor="start">
-<tspan x="1355" dy="0">Outbound HTTPS / SMTP</tspan>
+<path d="M1270 1155 H1285 V1332 H1355 V1577" fill="none" stroke="#7b8794" stroke-width="2.2" stroke-linejoin="round" stroke-linecap="round" stroke-dasharray="7 6" marker-end="url(#muted)"/>
+<text x="1347" y="1462" font-size="16" fill="#5f6368" font-weight="400" text-anchor="end">
+<tspan x="1347" dy="0">Outbound HTTPS / SMTP</tspan>
 </text>
+<rect x="1390" y="1415" width="535" height="110" rx="12" fill="#fff" stroke="#dadce0" stroke-width="1.5"/>
+<rect x="1410" y="1437" width="44" height="6" rx="2" fill="#4285f4"/>
+<rect x="1420" y="1449" width="30" height="6" rx="2" fill="#669df6"/>
+<rect x="1415" y="1461" width="36" height="6" rx="2" fill="#aecbfa"/>
+<rect x="1425" y="1473" width="22" height="6" rx="2" fill="#4285f4"/>
+<text x="1472" y="1450" font-size="23" fill="#202124" font-weight="600" text-anchor="start">
+<tspan x="1472" dy="0">Cloud Trace + Cloud Logging</tspan>
+</text>
+<text x="1472" y="1481" font-size="18" fill="#3c4043" font-weight="400" text-anchor="start">
+<tspan x="1472" dy="0">Written by the OTel Collector only</tspan>
+<tspan x="1472" dy="25.2">Write-only service account key · free tier</tspan>
+</text>
+<path d="M1215 1128 H1375 V1470 H1390" fill="none" stroke="#188038" stroke-width="2.2" stroke-linejoin="round" stroke-linecap="round" stroke-dasharray="7 6" marker-end="url(#data)"/>
+<g transform="translate(0,80)">
 <rect x="55" y="1500" width="1890" height="100" rx="12" fill="#f8f9fa" stroke="#dadce0" stroke-width="1.5"/>
 <text x="80" y="1533" font-size="17" fill="#5f6368" font-weight="600" text-anchor="start">
 <tspan x="80" dy="0">EXTERNAL SERVICES · reached by egress-enabled containers</tspan>
@@ -326,4 +352,5 @@
 <text x="55" y="1700" font-size="17" fill="#5f6368" font-weight="400" text-anchor="start">
 <tspan x="55" dy="0">Based on Terraform + production Compose; activation / live health not verified. Google Cloud icons: cloud.google.com/icons.</tspan>
 </text>
+</g>
 </g></svg>
