@@ -142,11 +142,15 @@ See [frontend behavior and design](docs/frontend.md),
 
 ![Google Cloud deployment](docs/deployment/google-cloud-architecture.png)
 
+The image predates the OpenTelemetry Collector, a private container on the same VM that sends
+traces to Cloud Trace and logs to Cloud Logging. The
+[Mermaid source](docs/deployment/google-cloud-architecture.mmd) is current.
+
 The [Terraform module](infra/gcp/README.md) provisions one regular `e2-small`
 Compute Engine VM in `us-central1`, using a dedicated VPC/subnet, a reserved
 Standard Tier IPv4 address, and a 30 GiB standard persistent disk. Caddy terminates
 HTTPS, Nginx serves the frontend, and Docker Compose runs each backend and data
-service as a separate container. This preserves microservice boundaries while
+service as a separate container, plus an OpenTelemetry Collector. This preserves microservice boundaries while
 sharing the server's resources across four users.
 
 Only ports 80 and 443 accept public traffic. SSH uses IAP and OS Login. Backend

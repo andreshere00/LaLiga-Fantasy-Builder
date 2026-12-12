@@ -3,8 +3,8 @@
 The current configured topology is shown below; the
 [Mermaid source](google-cloud-architecture.mmd) is the editable service graph.
 The older [SVG](google-cloud-architecture.svg) and [PNG](google-cloud-architecture.png)
-exports date from 27 October and omit the scouting worker, application database
-and automatic development activation. They are historical visual references.
+exports date from 27 October and omit the scouting worker, application database,
+automatic development activation and the OpenTelemetry collector. They are historical visual references.
 
 ```mermaid
 flowchart TB
@@ -18,10 +18,10 @@ flowchart TB
     subgraph gcp["Google Cloud · dev-fantasybuilder"]
       wif["Workload Identity Federation · opt-in<br/>repository + numeric ID + main workflow restricted"]
       iap["IAP + OS Login<br/>SSH 22 from IAP range only"]
-      iam["Dedicated VM service account<br/>registry reader · five secret accessors · backup object creator"]
+      iam["Dedicated VM service account<br/>registry reader · six secret accessors · backup object creator"]
       budget["Cloud Billing budget · optional<br/>50% / 90% / 100% alerts · not a spending cap"]
       registry["Artifact Registry<br/>untagged cleanup after 7 days; keep 3 recent<br/>tagged releases retired manually"]
-      secrets["Secret Manager · 5 secret containers<br/>payloads uploaded separately by operator"]
+      secrets["Secret Manager · 6 secret containers<br/>payloads uploaded separately by operator"]
       subgraph vpc["VPC · us-central1 · subnet 10.42.0.0/24 · zone us-central1-a"]
       subgraph vm["One e2-small Compute Engine VM · 2 GiB · Debian 12 · Docker Compose"]
         caddy["Caddy · HTTPS on 80/443"]
@@ -34,6 +34,7 @@ flowchart TB
           scraper["Scraping · 8002<br/>one worker · local cache + limiter"]
           pg[("PostgreSQL<br/>identity + vault + application DBs/roles")]
           redis[("Redis<br/>auth rate limits")]
+          otel["OpenTelemetry Collector · 4318<br/>OTLP/HTTP · write-only key · no published port"]
         end
         caddy -->|"/auth/*; replace client IP"| identity
         caddy -->|"other paths"| web
@@ -51,6 +52,10 @@ flowchart TB
         auth --> redis
         identity -->|"LaLiga integration"| auth
         auth -.->|"JWKS"| identity
+        api -.->|"traces + logs · OTLP"| otel
+        auth -.-> otel
+        scraper -.-> otel
+        worker -.-> otel
         api -.->|"JWKS"| identity
       end
       disk["30 GiB pd-standard Persistent Disk<br/>PostgreSQL volume + Caddy data + OS/images<br/>auto_delete=false · prevent_destroy"]
@@ -77,11 +82,14 @@ flowchart TB
     api --> laliga
     scraper --> ff["FutbolFantasy / official standings pages"]
     api --> weather["OpenWeather · optional"]
+    otel -->|"traces"| trace["Cloud Trace"]
+    otel -->|"logs, with trace ids"| cloudlog["Cloud Logging"]
 
     classDef edge fill:#eff6ff,stroke:#60a5fa,color:#0f172a;
     classDef data fill:#ecfdf5,stroke:#34d399,color:#064e3b;
     classDef ops fill:#f5f3ff,stroke:#a78bfa,color:#312e81;
     class caddy,web,identity,auth,api,scraper,worker edge;
+    class otel,trace,cloudlog ops;
     class pg,redis,disk,backup data;
     class ci,registry,admin,secrets ops;
 ```

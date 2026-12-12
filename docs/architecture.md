@@ -15,7 +15,8 @@ docker/            Identity database setup, HTTPS ingress and OTEL collector con
 ```
 
 Identity always uses PostgreSQL with its own role/database. The vault uses Postgres
-and Redis when `USE_MEMORY_STORE=false`. OpenTelemetry is optional.
+and Redis when `USE_MEMORY_STORE=false`. OpenTelemetry export is off locally and on in
+production; see [Logging and tracing](#logging-and-tracing).
 
 Nginx/Vite proxy `/auth` to identity, `/laliga` to Python auth and `/api` to the API.
 The browser uses one origin and keeps its application JWT only in memory.
@@ -35,6 +36,8 @@ flowchart LR
     LaligaApi[LaLigaFantasyAPI]
     Scraping[Scraping]
     FutbolFantasy[FutbolFantasy]
+    Otel[OTel Collector]
+    CloudTelemetry[Cloud Trace and Logging]
 
     Browser -->|Same origin| Web
     Web -->|Session cookie| IdP
@@ -49,6 +52,10 @@ flowchart LR
     Api -->|LaLiga bearer| LaligaApi
     Api -->|Service token| Scraping
     Scraping -->|HTTPS scrape| FutbolFantasy
+    Auth -.->|OTLP| Otel
+    Api -.->|OTLP| Otel
+    Scraping -.->|OTLP| Otel
+    Otel -.->|Production only| CloudTelemetry
     Auth --> Postgres
     Auth --> Redis
 ```
@@ -390,7 +397,8 @@ Run commands live in the [root README](../README.md).
   builds with Bun and serves static files plus `/auth`, `/laliga`, and `/api`
   proxies from Nginx.
 - Compose profile `apps` runs identity, auth, API, scraping, scouting-worker, auto-market-worker and frontend, with
-  PostgreSQL and Redis. Identity sends email through configured SMTP. `full` adds OTEL.
+  PostgreSQL and Redis. Identity sends email through configured SMTP. `full` and `otel` add the
+  OpenTelemetry Collector.
   Identity, Auth and API own separate logical databases and roles. The scouting
   and auto-market workers reuse the API image and application database without a published port.
 - API and auth share a private network for `/internal/*`. Scraping joins that
@@ -439,3 +447,18 @@ This is the only background path that writes to Fantasy, and it is narrower than
 
 See [automatic market rules](api/auto-market/README.md) for the contract, evaluation rules
 and failure semantics.
+
+## Logging and tracing
+
+Auth, API (with both workers and every CLI) and scraping log and trace through the shared
+`backend/observability` package (`fantasy_observability`); identity is out of scope. Tracing
+is opt-in per method: entry points, process boundaries, state changes and known expensive
+computations. A request carries one `trace_id` and one `X-Request-Id` across API, auth and
+scraping through the `traceparent` header, and writes about ten INFO lines at most.
+
+Export is OTLP/HTTP to an OpenTelemetry Collector on the private network. Locally the
+collector only prints what it receives (`uv run poe up-otel`). In production it writes traces
+to Cloud Trace and logs, with their trace ids, to Cloud Logging, using its own write-only
+service account key. Services never wait on the collector. Each service lists its traced
+methods in `tests/tracing_manifest.json`, which CI compares with the code. Details, settings
+and security rules: [logging and tracing](deployment/observability.md).
