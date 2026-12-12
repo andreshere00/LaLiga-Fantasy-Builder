@@ -6,6 +6,10 @@ entry, not a claim that every optional provider or deployment gate is complete.
 
 ## [Unreleased]
 
+### Documentation
+
+- The PNG and SVG deployment diagram now show the OpenTelemetry Collector, Cloud Trace and Cloud Logging, and six secrets. They still omit the scouting and auto-market workers.
+
 ## [0.8.0] - 2026-12-12
 
 ### Observability
