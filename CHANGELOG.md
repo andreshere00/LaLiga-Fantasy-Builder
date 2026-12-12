@@ -6,6 +6,8 @@ entry, not a claim that every optional provider or deployment gate is complete.
 
 ## [Unreleased]
 
+## [0.8.0] - 2026-12-12
+
 ### Observability
 
 - New shared package `backend/observability` (`fantasy_observability`): pipe-separated log lines with per-field caps, opt-in `Traced` classes and `@traced` with one span and one latency line per call, request-id middleware, traced FastAPI router, redaction filter and OTLP export that is on by default only in production.
@@ -27,6 +29,10 @@ entry, not a claim that every optional provider or deployment gate is complete.
 - `fantasy_observability.annotate` adds safe attributes to the span of the running traced call, and `RequestContextMiddleware` joins the caller's `traceparent`, so a service's spans share the calling service's trace even without the FastAPI instrumentation.
 - The API finally configures logging: `LOG_LEVEL` and the legacy `LOG_JSON` are read, pipe lines are the default, and every request gets an `X-Request-Id` (accepted or new, echoed) and one access line; health checks get none. Routers are traced, the exception handlers mark the server span with the error type, and the auth, scouting-grant and scraping clients forward `X-Request-Id` and `traceparent`. `OTEL_SERVICE_NAME` and `OTEL_EXPORTER_OTLP_ENDPOINT` join the API settings.
 - Redaction no longer mistakes a status code after `bearer` for a token, so `GET /internal/laliga/bearer 200` is logged as is.
+
+### Documentation
+
+- `docs/architecture.md` gains a "Logging and tracing" section and the collector in its system-context diagram. `ARCHITECTURE.md` and the Mermaid deployment diagram show the OpenTelemetry Collector, Cloud Trace and Cloud Logging and the sixth (`otel`) secret. The PNG and SVG exports predate the collector.
 
 ## [0.7.15] - 2026-12-10
 
