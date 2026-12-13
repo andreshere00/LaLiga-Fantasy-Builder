@@ -4,6 +4,7 @@ import { Button, buttonVariants } from "../../components/ui/Button";
 import { PulseRing } from "../../components/ui/PulseRing";
 import type { AuthStatus } from "../../auth/types";
 import { useAuth } from "../../auth/AuthProvider";
+import { GoalScene } from "./GoalScene";
 import "./GatePanel.css";
 
 type GateCopy = {
@@ -49,6 +50,7 @@ export function GatePanel({ status }: { status: Exclude<AuthStatus, "ready"> }) 
       {status === "loading" ? (
         <PulseRing label={t("Checking your session…")} />
       ) : null}
+      {status === "signed-out" ? <GoalScene /> : null}
       <h1>{t(copy.title)}</h1>
       <p>{t(copy.body)}</p>
       {copy.action === "login" ? (

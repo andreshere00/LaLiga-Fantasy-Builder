@@ -13,7 +13,7 @@ vi.mock("../../auth/AuthProvider", () => ({
   useAuth: () => ({ login: vi.fn(), reload: harness.reload, logout: harness.logout, connectLaliga: harness.connectLaliga }),
 }));
 
-function renderGate(status: "unlinked" | "needs-reauth" | "unavailable") {
+function renderGate(status: "signed-out" | "unlinked" | "needs-reauth" | "unavailable") {
   render(
     <MemoryRouter initialEntries={["/"]}>
       <Routes>
@@ -60,7 +60,25 @@ describe("GatePanel", () => {
     expect(screen.getByRole("button", { name: "Retry" })).toBeTruthy();
   });
 
+  it("goalScene_pressed_replaysTheShot", () => {
+    // Arrange
+    renderGate("signed-out");
+    const scene = screen.getByRole("button", { name: "Shoot again" });
+    const firstShot = scene.querySelector("svg");
+
+    // Act
+    fireEvent.click(scene);
+
+    // Assert
+    expect(scene.querySelector("svg")).not.toBe(firstShot);
+  });
+
   // ---- Edge cases ---- //
+
+  it("goalScene_signedInWithoutLaLiga_isHidden", () => {
+    renderGate("unlinked");
+    expect(screen.queryByRole("button", { name: "Shoot again" })).toBeNull();
+  });
 
   it.each([
     ["unlinked", "Tu sesión está activa. Conecta tu cuenta de LaLiga para continuar."],

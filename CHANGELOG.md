@@ -6,6 +6,10 @@ entry, not a claim that every optional provider or deployment gate is complete.
 
 ## [Unreleased]
 
+### Frontend
+
+- The sign-in gate plays a short penalty that ends in a goal. It plays once, replays when pressed and shows only the final frame under reduced motion.
+
 ### Legal
 
 - New Terms of Service (`/terms`) and Privacy Policy (`/privacy`) pages in English and Spanish, linked from the footer and from the sign-in and register screens ("By continuing, you agree to our…").

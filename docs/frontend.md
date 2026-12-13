@@ -312,7 +312,9 @@ short name under it, so clubs stay recognisable by two cues; the current club's 
 tinted and outlined, and the strip scrolls it into view on narrow screens.
 The query keeps `section`, `competition`, and `window` when they differ from
 Performance, LaLiga, and five matches. Refresh restores that URL. A signed-out
-visit uses the same sign-in gate as Market and Players.
+visit uses the same sign-in gate as Market and Players. Signed out, that gate opens with a
+decorative penalty (`features/gates/GoalScene.tsx`): it plays once in 2.6 seconds, replays when
+pressed and shows its final frame under reduced motion.
 While the club directory or the dossier loads, a `PulseRing` announces "Loading the club
 dossier." and each section that has not arrived is a `TeamSectionSkeleton`: the real
 heading and id (so deep links and the section bar still land) over skeleton blocks shaped
