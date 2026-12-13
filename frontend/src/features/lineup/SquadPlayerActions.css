@@ -147,6 +147,7 @@
 .player-action--details { --tone: var(--fb-purple); }
 .player-action--lineup { --tone: color-mix(in srgb, var(--fb-cyan) 75%, var(--fb-secondary)); }
 .player-action--danger { --tone: var(--fb-warning); }
+.player-action--premium { --tone: var(--fb-premium); }
 .player-action-icon {
   display: grid;
   place-items: center;

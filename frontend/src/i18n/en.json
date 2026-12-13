@@ -2319,5 +2319,9 @@
   "Cancel the rule for {{0}}? It will not raise the release clause.": "Cancel the rule for {{0}}? It will not raise the release clause.",
   "Premium": "Premium",
   "Premium league only": "Premium league only",
-  "Switched off by your league admin": "Switched off by your league admin"
+  "Switched off by your league admin": "Switched off by your league admin",
+  "Make captain": "Make captain",
+  "Already your captain": "Already your captain",
+  "Scores double when they play minutes": "Scores double when they play minutes",
+  "The matchday has started, so the captain is locked": "The matchday has started, so the captain is locked"
 }

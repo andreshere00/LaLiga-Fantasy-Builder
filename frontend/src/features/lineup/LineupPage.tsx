@@ -575,6 +575,11 @@ function LineupPageContent() {
                                     cardMenu
                                     ownPlayer={board.ownSquad}
                                     onSwap={board.editable ? () => board.selectPitchPlayer(group.role, player.id) : undefined}
+                                    captain={board.captainControl ? {
+                                      isCaptain: player.id === board.captainId,
+                                      blockedReason: board.captainControl.blockedReason,
+                                      onMake: () => board.captainControl?.makeCaptain(player.id),
+                                    } : undefined}
                                     opponentMarketOptions={(open, onClose) => (
                                       <LineupMarketOptions player={squadPlayer} open={open} onClose={onClose} />
                                     )}

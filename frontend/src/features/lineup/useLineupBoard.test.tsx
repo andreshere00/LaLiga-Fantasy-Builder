@@ -714,4 +714,79 @@ describe("useLineupBoard fixture standing", () => {
     expect(result.current.ranking.map((row) => row.name)).toEqual(["Me", "Rival"]);
     expect(result.current.errorMessage).toBeNull();
   });
+
+  // ---- Captain (premium) ---- //
+
+  function withEntitlements(premium: boolean, captain: boolean) {
+    api.getJson.mockImplementation((path: string) => path === paths.leaguePremium("league-a")
+      ? {
+        leagueId: "league-a", premium, formations: [],
+        modules: { formations: false, captain, bench: false, coach: false, loan: false, ideal: false },
+      }
+      : respond(path));
+  }
+
+  it("useLineupBoard_captainModuleOn_makeCaptainSetsArmbandAndSendsItOnSave", async () => {
+    withEntitlements(true, true);
+    const { result } = renderHook(() => useLineupBoard(), { wrapper: Wrapper });
+    await loadCallerBoard(result);
+    await waitFor(() => expect(result.current.captainControl).not.toBeNull());
+
+    act(() => result.current.captainControl?.makeCaptain("m1"));
+    act(() => result.current.captainControl?.makeCaptain("s1"));
+
+    expect(result.current.captainId).toBe("s1");
+    act(() => { result.current.saveLineup(); });
+    await waitFor(() => expect(api.putJson).toHaveBeenCalledWith(
+      paths.lineup("team-a"), "token", expect.objectContaining({ captain: "s1" }),
+    ));
+  });
+
+  it("useLineupBoard_captainModuleOff_offersNoControlAndSendsNoCaptainKey", async () => {
+    withEntitlements(true, false);
+    const { result } = renderHook(() => useLineupBoard(), { wrapper: Wrapper });
+    await loadCallerBoard(result);
+    await swapInBench(result);
+
+    expect(result.current.captainControl).toBeNull();
+    act(() => { result.current.saveLineup(); });
+    await waitFor(() => expect(api.putJson).toHaveBeenCalled());
+    expect(api.putJson.mock.calls[0]?.[2]).not.toHaveProperty("captain");
+  });
+
+  it("useLineupBoard_standardLeague_offersNoCaptainControl", async () => {
+    withEntitlements(false, true);
+    const { result } = renderHook(() => useLineupBoard(), { wrapper: Wrapper });
+    await loadCallerBoard(result);
+    await waitFor(() => expect(api.getJson).toHaveBeenCalledWith(
+      paths.leaguePremium("league-a"), "token", expect.anything(),
+    ));
+
+    expect(result.current.captainControl).toBeNull();
+  });
+
+  it("useLineupBoard_captainSwappedOutOfXi_clearsTheArmband", async () => {
+    withEntitlements(true, true);
+    const { result } = renderHook(() => useLineupBoard(), { wrapper: Wrapper });
+    await loadCallerBoard(result);
+    await waitFor(() => expect(result.current.captainControl).not.toBeNull());
+    act(() => result.current.captainControl?.makeCaptain("d1"));
+    expect(result.current.captainId).toBe("d1");
+
+    await swapInBench(result);
+
+    expect(result.current.captainId).toBeNull();
+  });
+
+  it("useLineupBoard_matchdayStarted_locksTheCaptain", async () => {
+    api.fixtureStarted = true;
+    withEntitlements(true, true);
+    const { result } = renderHook(() => useLineupBoard(), { wrapper: Wrapper });
+    await waitFor(() => expect(result.current.captainControl?.blockedReason)
+      .toBe("The matchday has started, so the captain is locked"));
+
+    act(() => result.current.captainControl?.makeCaptain("m1"));
+
+    expect(result.current.captainId).toBeNull();
+  });
 });

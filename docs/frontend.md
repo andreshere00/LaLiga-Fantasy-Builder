@@ -238,6 +238,15 @@ minutes, so a module the league admin switches off disappears without a reload.
   leagues show nothing extra.
 - Screens never read `league.config.premiumFeatures` directly; the lineup board uses the hook.
 
+### Captain (premium)
+
+When `usePremium().has("captain")` is on and the lineup is yours, the player options menu on the
+pitch shows a premium **Make captain** action (purple, crown). One captain at most: choosing
+another player moves the armband, and swapping the captain out of the starting XI or changing
+the formation so they leave it clears it. After the first kick-off of the matchday the action is
+disabled with the reason. The lineup write sends `captain` only when the module is on and the
+captain is in the XI, so a Standard league save never carries the key.
+
 ### Product captures
 
 Captured on 13 December 2026 (Europe/Madrid) from the running local React app.

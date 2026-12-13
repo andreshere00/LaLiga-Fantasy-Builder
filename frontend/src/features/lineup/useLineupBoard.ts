@@ -77,6 +77,7 @@ import {
 } from "./fixtureHighlight";
 import { fixtureScoreLinesByMasterId, type FixtureScoreLine } from "./fixtureScoreLines";
 import {
+  allDraftPlayerIds,
   applyFormationCode,
   applyPitchPick,
   draftFromGroups,
@@ -106,6 +107,14 @@ import {
   type TeamValueEvolutionSnapshot,
 } from "./teamValueEvolution";
 
+/** Why the captain cannot change: Fantasy locks the lineup at the first kick-off of the matchday. */
+const CAPTAIN_LOCKED_REASON = "The matchday has started, so the captain is locked";
+
+/** The captain stays only while still in the starting XI; picking them out of it clears the armband. */
+function captainKept(draft: LineupDraft, captainId: string | null): string | null {
+  return captainId && allDraftPlayerIds(draft).has(captainId) ? captainId : null;
+}
+
 export type LineupBoard = {
   titleName: string | null;
   ranking: RankingEntry[];
@@ -125,6 +134,8 @@ export type LineupBoard = {
   requestTeamValueHistory: () => void;
   groups: LineupGroup[];
   captainId: string | null;
+  /** Captain controls: null unless the league has the captain module and the lineup is yours. */
+  captainControl: { blockedReason: string | null; makeCaptain: (playerId: string) => void } | null;
   squad: SquadCard[];
   squadPicker: SquadCard[];
   squadPanelPlayers: SquadCard[];
@@ -867,6 +878,19 @@ export function useLineupBoard(options: UseLineupBoardOptions = {}): LineupBoard
     requestTeamValueHistory,
     groups,
     captainId,
+    captainControl: premium.has("captain") && editable
+      ? {
+        blockedReason: currentFixtureStarted ? CAPTAIN_LOCKED_REASON : null,
+        makeCaptain: (playerId: string) => {
+          if (!draft || currentFixtureStarted || activeTeamId == null || leagueKey.length === 0) return;
+          const sourceKey = lineupSourceKey(leagueKey, activeTeamId, week);
+          if (activeKeyRef.current !== sourceKey || !allDraftPlayerIds(draft).has(playerId)) return;
+          const stored: StoredDraft = { draft, dirty: true, captainId: playerId };
+          draftsRef.current.set(sourceKey, stored);
+          setActiveDraft(stored);
+        },
+      }
+      : null,
     squad,
     squadPicker,
     squadPanelPlayers: squadPageData.pageItems,
@@ -924,11 +948,8 @@ export function useLineupBoard(options: UseLineupBoardOptions = {}): LineupBoard
       if (!draft || !editable || activeTeamId == null || leagueKey.length === 0) return;
       const sourceKey = lineupSourceKey(leagueKey, activeTeamId, week);
       if (activeKeyRef.current !== sourceKey) return;
-      const stored: StoredDraft = {
-        draft: applyFormationCode(draft, squad, code),
-        dirty: true,
-        captainId,
-      };
+      const next = applyFormationCode(draft, squad, code);
+      const stored: StoredDraft = { draft: next, dirty: true, captainId: captainKept(next, captainId) };
       draftsRef.current.set(sourceKey, stored);
       setActiveDraft(stored);
     },
@@ -954,11 +975,8 @@ export function useLineupBoard(options: UseLineupBoardOptions = {}): LineupBoard
       if (activeTeamId == null || leagueKey.length === 0) return;
       const sourceKey = lineupSourceKey(leagueKey, activeTeamId, week);
       if (activeKeyRef.current !== sourceKey) return;
-      const stored: StoredDraft = {
-        draft: applyPitchPick(draft, pitchSelection, playerId, squad),
-        dirty: true,
-        captainId,
-      };
+      const next = applyPitchPick(draft, pitchSelection, playerId, squad);
+      const stored: StoredDraft = { draft: next, dirty: true, captainId: captainKept(next, captainId) };
       draftsRef.current.set(sourceKey, stored);
       setActiveDraft(stored);
       setPitchSelection(null);
@@ -969,7 +987,7 @@ export function useLineupBoard(options: UseLineupBoardOptions = {}): LineupBoard
       if (activeKeyRef.current !== sourceKey) return;
       const next = applyPitchPick(draft, selection, playerId, squad);
       if (next === draft) return;
-      const stored: StoredDraft = { draft: next, dirty: true, captainId };
+      const stored: StoredDraft = { draft: next, dirty: true, captainId: captainKept(next, captainId) };
       draftsRef.current.set(sourceKey, stored);
       setActiveDraft(stored);
       setPitchSelection(null);

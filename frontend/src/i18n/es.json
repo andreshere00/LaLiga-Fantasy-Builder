@@ -2319,5 +2319,9 @@
   "Cancel the rule for {{0}}? It will not raise the release clause.": "¿Cancelar la regla de {{0}}? No subirá la cláusula.",
   "Premium": "Premium",
   "Premium league only": "Solo en ligas Premium",
-  "Switched off by your league admin": "Desactivado por el administrador de tu liga"
+  "Switched off by your league admin": "Desactivado por el administrador de tu liga",
+  "Make captain": "Nombrar capitán",
+  "Already your captain": "Ya es tu capitán",
+  "Scores double when they play minutes": "Puntúa el doble si juega minutos",
+  "The matchday has started, so the captain is locked": "La jornada ya empezó, así que el capitán está bloqueado"
 }
