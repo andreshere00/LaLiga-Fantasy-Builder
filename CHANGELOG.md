@@ -19,6 +19,7 @@ entry, not a claim that every optional provider or deployment gate is complete.
 
 ### Documentation
 
+- The captures of the lineup, the lineup builder and the players table blur other managers' names (ranking, squad titles and owners).
 - `README.md` now leads with what the app does for a manager, including the lineup builder and automatic market rules. Technical setup moves below it, and the captures follow the reader's light or dark theme.
 - The sixteen product captures in `README.md` and the guides show the current design, taken on 13 December 2026.
 
