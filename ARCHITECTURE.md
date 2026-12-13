@@ -29,8 +29,8 @@ without exposing a port. It redeems explicit Auth-owned grants with a dedicated
 service token and holds LaLiga bearers only transiently; it never places bids or
 pays clauses. A second process, `auto-market-worker`, also reuses the API image. It
 redeems separate, expiring Auth write grants with its own service token and performs
-only the market write that a user armed in a rule: listing, accepting an offer, bidding
-or paying a clause. See the [scouting contract](docs/api/scouting/README.md) and the
+only the write that a user armed in a rule: listing, accepting an offer, bidding, paying
+a clause or raising the clause of their own player. See the [scouting contract](docs/api/scouting/README.md) and the
 [automatic market rules](docs/api/auto-market/README.md).
 
 ```mermaid

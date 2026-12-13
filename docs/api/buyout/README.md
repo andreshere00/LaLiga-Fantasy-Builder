@@ -47,7 +47,8 @@ forwards whatever the client supplies.
   activate in automated flows).
 - **Auto-market:** an [armed buy rule](../auto-market/README.md) may pay a release clause
   through `AutoMarketWriter` after the user confirmed it, only once the clause is unlocked
-  and the shield is confirmed inactive. It never increases clauses or activates shields.
+  and the shield is confirmed inactive. An armed raise rule may increase the clause of your
+  own player once, just before its protection ends. Nothing automatic activates shields.
 - **Frontend:** the [market screen](../../frontend.md#market-screen) calls
   `POST .../pay` after confirmation when a clause is unlocked. Lock countdowns
   use `buyoutClauseLockedEndTime` on market `playerTeam` or, when missing, on

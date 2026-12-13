@@ -47,7 +47,7 @@ New LaLiga features go in `backend/api`: `api/` → `services/` →
 
 | Domain | Prefix | Auth | Notes |
 |--------|--------|------|-------|
-| Auto-market | `/auto-market` | JWT | Armed sell/buy rules in app storage; the worker executes them via a write grant that only a user request extends |
+| Auto-market | `/auto-market` | JWT | Armed sell/buy/raise-clause rules in app storage; the worker executes them via a write grant that only a user request extends |
 | Leagues | `/leagues` | JWT + bearer | Reads |
 | Teams | `/teams` | JWT + bearer | Lineup PUT is a full replace |
 | Players | `/players` | Mixed | Catalog and market value are public; `/players/{id}/stats/*` needs JWT (scraped segments use scraping service). **`GET .../stats/detail`** aggregates segments; partial segment failure is **200** + `segment_errors` (see [Players API](docs/api/players/README.md)). |
@@ -79,9 +79,9 @@ Do not proxy a route marked **Low** confidence or hosted on
   confirmation dialog is that confirmation for the write it names (a list-only sell
   rule names listing the player again whenever the listing ends, until it ends). Only
   `fantasy-auto-market-worker`, holding an `auto_market_write` grant, may list a
-  player, accept an offer, place a bid or pay a clause, and only for an armed rule
-  that names that write. It must never increase clauses or activate shields, and its
-  writes are claimed first and never retried.
+  player, accept an offer, place a bid, pay a clause or increase the clause of the user's
+  own player, and only for an armed rule that names that write. It must never activate
+  shields, and its writes are claimed first and never retried.
 - Automated CLIs, `fantasy-browser-session` and the scouting worker must not place
   bids, pay clauses, increase clauses, or activate shields. Auth must not import
   `fantasy_api`. Auth must not import `fantasy_scraping`. Scraping holds no

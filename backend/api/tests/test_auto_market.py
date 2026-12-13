@@ -59,6 +59,20 @@ def buy(**changes):
     return body | changes
 
 
+def unlock_buy(**changes):
+    base = {"target": "clause", "playerTeamId": "s8", "triggerKind": "unlock"}
+    return buy(**base, triggerAmount=None, maxSpend=None) | changes
+
+
+def unlock_sell(**changes):
+    base = {"triggerKind": "unlock", "triggerPercent": None, "priceMode": "market_value"}
+    return sell(**base, hoursBefore=24) | changes
+
+
+def raise_clause(**changes):
+    return sell(side="raise", target="clause", triggerKind="unlock") | changes
+
+
 class FakeSession:
     """In-memory stand-in for the Postgres session with the same contract."""
 
@@ -181,6 +195,7 @@ class FakeRepository:
             bid_amount=w.bid_amount,
             max_spend=w.max_spend,
             list_now=w.lists_now,
+            hours_before=w.hours_before,
             state=r["state"],
             armed_at=datetime.now(UTC),
             expires_at=w.expires_at,
@@ -359,6 +374,22 @@ async def test_arm_buy_rule_with_clause_target_is_accepted_for_a_rival_player(ap
     assert (await client.post("/auto-market/leagues/l1/rules", json=body)).status_code == 201
 
 
+async def test_arm_unlock_rules_coexist_per_side_and_keep_their_fields(application):
+    client, _, _ = application
+    bodies = (unlock_buy(triggerPercent=0), unlock_sell(), raise_clause(triggerPercent=25))
+    for body in bodies:
+        response = await client.post("/auto-market/leagues/l1/rules", json=body)
+        assert response.status_code == 201, response.text
+    rules = (await client.get("/auto-market/leagues/l1/rules")).json()["rules"]
+    assert [(r["side"], r["triggerPercent"], r["hoursBefore"]) for r in rules] == [
+        ("raise", 25, None),
+        ("sell", None, 24),
+        ("buy", 0, None),
+    ]
+    rival = raise_clause(playerId="8", playerTeamId="s8")
+    assert (await client.post("/auto-market/leagues/l1/rules", json=rival)).status_code == 404
+
+
 async def test_replace_armed_rule_rebaselines_from_current_value(application):
     client, state, _ = application
     await client.post("/auto-market/leagues/l1/rules", json=sell())
@@ -451,6 +482,22 @@ async def test_rules_are_scoped_to_the_verified_subject_and_account_delete_revok
         buy(bidAmount=99_000_000),
         buy(triggerAmount=0),
         buy(triggerAmount=1_000_000_000),
+        unlock_buy(target="market"),
+        unlock_buy(triggerPercent=-1),
+        unlock_buy(maxSpend=5),
+        unlock_buy(hoursBefore=2),
+        unlock_sell(hoursBefore=None),
+        unlock_sell(hoursBefore=169),
+        unlock_sell(triggerPercent=5),
+        unlock_sell(priceMode="threshold"),
+        unlock_sell(listNow=True),
+        sell(hoursBefore=3),
+        raise_clause(triggerPercent=None),
+        raise_clause(triggerPercent=0),
+        raise_clause(target="market"),
+        raise_clause(triggerKind="relative"),
+        raise_clause(maxSpend=5),
+        raise_clause(playerTeamId=None),
         {"side": "hold"},
     ],
 )
@@ -709,6 +756,33 @@ async def test_postgres_rules_enforce_one_live_rule_cancel_idle_and_owner_scope(
         await session.arm("l1", "Liga", GRANT, write, "Pedri", 100_000_000)
         await session.delete_account()
         assert (await session.rules("l1")).rules == []
+
+
+async def test_postgres_unlock_rules_round_trip_a_zero_cap_hours_and_the_raise_action(repository):
+    async with repository.session("alice") as session:
+        for body in (unlock_buy(triggerPercent=0), unlock_buy(playerId="9"), unlock_sell()):
+            write = AutoRuleWrite.model_validate(body)
+            await session.arm("l1", "Liga", GRANT, write, "Gavi", 90_000_000)
+        raised = AutoRuleWrite.model_validate(raise_clause())
+        rule_id = await session.arm("l1", "Liga", GRANT, raised, "Pedri", 100_000_000)
+        rules = (await session.rules("l1")).rules
+        assert [(r.side, r.trigger_percent, r.hours_before) for r in rules] == [
+            ("raise", 5, None),
+            ("sell", None, 24),
+            ("buy", None, None),
+            ("buy", 0, None),
+        ]
+        await session.replace(
+            "l1",
+            rules[1].id,
+            AutoRuleWrite.model_validate(unlock_sell(hoursBefore=6)),
+            "Pedri",
+            100_000_000,
+        )
+        assert (await session.rules("l1")).rules[1].hours_before == 6
+        await session.claim(rule_id, "armed", 1)
+        await session.finish(rule_id, 2, "executed", "raise_clause", "ok", amount=105)
+        assert (await session.executions("l1", 1)).executions[0].action == "raise_clause"
 
 
 async def test_postgres_claim_is_version_guarded_and_finish_records_once(repository):

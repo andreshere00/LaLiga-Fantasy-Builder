@@ -25,7 +25,9 @@ from fantasy_api.services.auto_market_rules import (
     best_offer,
     bid_amount,
     bid_limit,
+    clause_limit,
     listing_price,
+    raised_clause,
     threshold_reached,
 )
 
@@ -70,6 +72,28 @@ def clause_rule(**changes) -> AutoRule:
 
 def market_rule(**changes) -> AutoRule:
     return clause_rule(**({"target": "market", "player_team_id": None} | changes))
+
+
+def unlock_buy(**changes) -> AutoRule:
+    base = dict(trigger_kind="unlock", trigger_amount=None, trigger_percent=0, max_spend=None)
+    return clause_rule(**(base | changes))
+
+
+def unlock_sell(**changes) -> AutoRule:
+    base = dict(trigger_kind="unlock", trigger_percent=None, price_mode="market_value")
+    return rule(**(base | {"threshold_amount": 100_000_000, "hours_before": 24} | changes))
+
+
+def raise_rule(**changes) -> AutoRule:
+    base = dict(side="raise", target="clause", trigger_kind="unlock", trigger_percent=10)
+    return rule(**(base | changes))
+
+
+def own_cards(unlocks_in: timedelta | None, clause: int | None = 120_000_000) -> dict:
+    cards = world()["cards"]
+    locked = (NOW + unlocks_in).isoformat() if unlocks_in is not None else None
+    cards["7"] |= {"buyoutClause": clause, "buyoutClauseLockedEndTime": locked}
+    return cards
 
 
 class MemorySession:
@@ -394,7 +418,117 @@ async def test_evaluate_buy_clause_unknown_card_shield_is_confirmed_through_the_
     assert len(state["writes"]) == 1
 
 
+def test_clause_limit_rounds_down_and_raised_clause_rounds_up():
+    assert clause_limit(1_000_001, 10) == 1_100_001
+    assert clause_limit(100, 0) == 100 and clause_limit(100, None) is None
+    assert raised_clause(1_000_001, 10) == 1_100_002
+
+
+async def test_evaluate_buy_at_unlock_pays_within_the_market_limit_or_without_one():
+    for percent in (5, None):
+        repo, state, _ = await run(unlock_buy(trigger_percent=percent))
+        ((method, path, body),) = state["writes"]
+        assert method == "POST" and path.endswith("/buyout/s8/pay")
+        assert body == {"buyoutClauseToPay": 92_000_000} and repo.state() == "executed"
+
+
+async def test_evaluate_sell_before_unlock_lists_at_value_once_inside_the_lead_time():
+    repo, state, _ = await run(unlock_sell(), cards=own_cards(timedelta(hours=24)))
+    ((_, path, body),) = state["writes"]
+    assert path.endswith("/market/sell") and body == {"playerId": "s7", "salePrice": 106_000_000}
+    stored = repo.rules[1]["rule"]
+    assert (stored.state, stored.accept_floor) == ("listed", 106_000_000)
+
+
+async def test_evaluate_raise_increases_the_clause_once_just_before_the_unlock():
+    repo, state, executor = await run(raise_rule(), cards=own_cards(timedelta(minutes=15)))
+    ((method, path, body),) = state["writes"]
+    assert method == "POST" and path.endswith("/buyout/s7/increase")
+    assert body == {"buyoutClause": 132_000_000}
+    assert repo.state() == "executed"
+    assert repo.log == [(1, "raise_clause", "ok", None, 132_000_000)]
+
+
+async def test_evaluate_raise_card_without_clause_reads_it_from_the_roster():
+    slot = {
+        "playerTeamId": "s7",
+        "buyoutClause": 120_000_000,
+        "buyoutClauseLockedEndTime": (NOW + timedelta(minutes=5)).isoformat(),
+        "playerMaster": {"id": "7"},
+    }
+    team = {"teamMoney": 200_000_000, "players": [slot]}
+    _, state, _ = await run(raise_rule(), team=team)
+    assert state["writes"][0][2] == {"buyoutClause": 132_000_000}
+
+
 # ---- Error paths ---- #
+
+
+async def test_evaluate_buy_at_unlock_over_limit_without_cash_or_locked_never_pays():
+    broke = {"teamMoney": 91_000_000, "teamValue": 500_000_000, "playersNumber": 20}
+    for buy_rule, changes, reason in (
+        (unlock_buy(), {}, "over_market_limit"),
+        (unlock_buy(trigger_percent=4.54), {}, "over_market_limit"),
+        (unlock_buy(trigger_percent=None), {"team": broke}, "insufficient_funds"),
+    ):
+        repo, state, _ = await run(buy_rule, **changes)
+        assert state["writes"] == [] and repo.state() == "armed" and repo.log[0][3] == reason
+    cards = world()["cards"]
+    cards["8"]["buyoutClauseLockedEndTime"] = (NOW + timedelta(minutes=2)).isoformat()
+    repo, state, _ = await run(unlock_buy(trigger_percent=None), cards=cards)
+    assert state["writes"] == []
+    assert repo.league["next_check"] == NOW + timedelta(minutes=2, seconds=5)
+
+
+async def test_evaluate_own_unlock_rules_outside_the_lead_wait_and_wake_in_time():
+    for own_rule, lead in (
+        (unlock_sell(hours_before=3), timedelta(hours=3)),
+        (raise_rule(), timedelta(minutes=15)),
+    ):
+        early = own_cards(lead + timedelta(minutes=2))
+        repo, state, _ = await run(own_rule, cards=early)
+        assert state["writes"] == [] and repo.state() == "armed" and repo.log == []
+        assert repo.league["next_check"] == NOW + timedelta(minutes=2)
+        repo, state, _ = await run(own_rule, cards=own_cards(None))
+        assert state["writes"] == [] and repo.log[0][3] == "unlock_unknown"
+
+
+async def test_evaluate_raise_without_cash_clause_ownership_or_clauses_never_writes():
+    soon = own_cards(timedelta(minutes=5))
+    rival = own_cards(timedelta(minutes=5))
+    rival["7"]["managerId"] = "2"
+    leagues = world()["leagues"]
+    leagues[0]["config"] = {"features": {"buyoutClause": False}}
+    for changes, reason, state_after in (
+        ({"cards": soon, "team": {"teamMoney": 11_999_999}}, "insufficient_funds", "armed"),
+        ({"cards": soon, "team": {}}, "balance_unavailable", "armed"),
+        ({"cards": own_cards(timedelta(minutes=5), None)}, "clause_unknown", "armed"),
+        ({"cards": soon, "leagues": leagues}, "clauses_disabled", "armed"),
+        ({"cards": rival}, "left_squad", "failed"),
+    ):
+        repo, state, _ = await run(raise_rule(), **changes)
+        assert state["writes"] == [] and repo.log[0][3] == reason
+        assert repo.state() == state_after
+
+
+async def test_evaluate_second_clause_in_a_pass_uses_the_cash_left_by_the_first():
+    cards = world()["cards"]
+    cards["9"] = cards["8"] | {"playerTeamId": "s9", "playerMaster": {"id": "9", "marketValue": 1}}
+    second = unlock_buy(id=2, player_id="9", player_team_id="s9", trigger_percent=None)
+    repository = MemoryRepository(unlock_buy(trigger_percent=None), second)
+    state = world(cards=cards, team={"teamMoney": 100_000_000, "teamValue": 1, "playersNumber": 20})
+    executor = build(repository, state)
+    pay = executor._writer.pay_clause
+
+    async def spend(*args):
+        await pay(*args)
+        state["team"]["teamMoney"] -= 92_000_000
+
+    executor._writer.pay_clause = spend
+    await executor.evaluate("alice", LEAGUE)
+    assert len(state["writes"]) == 1
+    assert (repository.state(1), repository.state(2)) == ("executed", "armed")
+    assert repository.log[-1][3] == "insufficient_funds"
 
 
 async def test_evaluate_sell_below_threshold_or_player_gone_never_lists():
@@ -791,6 +925,6 @@ async def test_evaluate_roster_fallback_proves_ownership_when_membership_has_no_
     assert state["writes"] == [] and repo.state() == "failed"
 
 
-def test_writer_exposes_only_the_four_confirmed_writes():
+def test_writer_exposes_only_the_five_confirmed_writes():
     public = {name for name in dir(AutoMarketWriter) if not name.startswith("_")}
-    assert public == {"list_player", "accept_offer", "place_bid", "pay_clause"}
+    assert public == {"list_player", "accept_offer", "place_bid", "pay_clause", "raise_clause"}
