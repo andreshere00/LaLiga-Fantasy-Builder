@@ -22,6 +22,10 @@ entry, not a claim that every optional provider or deployment gate is complete.
 - Saving a lineup sends the captain only when the league offers the captain module, so a
   captain read back from Fantasy no longer blocks every save in leagues without it.
 
+### Documentation
+
+- The sixteen product captures in `README.md` and the guides show the current design, taken on 13 December 2026.
+
 ## [0.8.1] - 2026-12-13
 
 ### Auto market

@@ -134,7 +134,7 @@ deployment configuration. See
 ## Screenshots
 
 These sixteen captures were taken from the signed-in application in a browser on
-9 November 2026 (Europe/Madrid), with real league and player data, and cover the
+13 December 2026 (Europe/Madrid), with real league and player data, and cover the
 Lineup, Market, Players and Teams tabs plus player details and the lineup builder.
 Values and availability can change. See the
 [capture notes](docs/frontend.md#product-captures).
