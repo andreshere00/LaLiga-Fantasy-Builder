@@ -25,6 +25,11 @@ entry, not a claim that every optional provider or deployment gate is complete.
 
 - The PNG and SVG deployment diagram now show the OpenTelemetry Collector, Cloud Trace and Cloud Logging, and six secrets. They still omit the scouting and auto-market workers.
 
+### Frontend
+
+- With reduced motion on, dialogs and sheets open in place instead of appearing 24px off and jumping.
+- **Make offer** in the lineup builder starts from the player's current market value. It used the value saved with the build, which could be below the minimum and leave **Send offer** disabled.
+
 ## [0.8.0] - 2026-12-12
 
 ### Observability
