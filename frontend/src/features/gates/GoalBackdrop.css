@@ -1,7 +1,10 @@
-/* In the flow below the sign-in panel, so it never sits under it or gets cropped. */
+/* Always below the panel, never under it, so it cannot be cropped or hidden. */
 .app-main:has(.goal-backdrop) { display:flex; flex-direction:column; }
-.goal-backdrop { flex:none; width:min(72%,760px); height:auto; margin:24px auto; opacity:.85; pointer-events:none; }
+/* Free height goes equally above the panel and below the scene, so the pair sits in the vertical middle. */
+.app-main:has(.goal-backdrop) :is(.gate,.gate-layout) { margin-block:auto 0; }
+.goal-backdrop { flex:none; width:min(72%,760px); height:auto; margin:24px auto auto; opacity:.85; pointer-events:none; }
 .goal-backdrop path, .goal-backdrop rect, .goal-backdrop circle { stroke-linecap:round; stroke-linejoin:round; }
+@media (min-width:1000px) { .goal-backdrop { width:min(36%,420px); } }
 .goal-backdrop-ground { stroke:var(--fb-line); stroke-width:2; }
 .goal-backdrop-net path { stroke:var(--fb-control-line); stroke-width:1; opacity:.55; }
 .goal-backdrop-frame, .goal-backdrop-frame-back { fill:none; stroke:var(--fb-secondary); }
