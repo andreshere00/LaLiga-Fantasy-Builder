@@ -325,8 +325,15 @@ for (const source of ["market", "opponents"] as const) {
     const dialog = page.getByRole("dialog", { name: "Build lineup" });
     await dialog.getByRole("checkbox", { name: source === "market"
       ? "Consider players on the market" : "Consider opponent players" }).check();
-    await expect(dialog.getByText("Enable purchase recommendations to include market or opponent players in proposed lineups.")).toBeVisible();
-    await dialog.getByRole("checkbox", { name: "Allow purchase recommendations" }).check();
+    // Purchases start allowed, so the hint only appears once they are switched off.
+    const allowPurchases = dialog.getByRole("checkbox", { name: "Allow purchase recommendations" });
+    const purchasesHint = dialog.getByText("Enable purchase recommendations to include market or opponent players in proposed lineups.");
+    await expect(allowPurchases).toBeChecked();
+    await expect(purchasesHint).toHaveCount(0);
+    await allowPurchases.uncheck();
+    await expect(purchasesHint).toBeVisible();
+    await allowPurchases.check();
+    await expect(purchasesHint).toHaveCount(0);
     await dialog.getByRole("button", { name: "Build", exact: true }).click();
     const candidates = dialog.locator(".lineup-builder-candidate");
     await expect(candidates).toHaveCount(1);
