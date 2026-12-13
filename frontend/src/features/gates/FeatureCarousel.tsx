@@ -1,5 +1,13 @@
 import { useRef, useState, type KeyboardEvent } from "react";
 import { t, useTranslation } from "../../i18n";
+import lineupDark from "../../assets/gate/lineup-dark.jpg";
+import lineupLight from "../../assets/gate/lineup-light.jpg";
+import marketDark from "../../assets/gate/market-dark.jpg";
+import marketLight from "../../assets/gate/market-light.jpg";
+import rulesDark from "../../assets/gate/rules-dark.jpg";
+import rulesLight from "../../assets/gate/rules-light.jpg";
+import teamsDark from "../../assets/gate/teams-dark.jpg";
+import teamsLight from "../../assets/gate/teams-light.jpg";
 import "./FeatureCarousel.css";
 
 const SLIDES = [
@@ -7,30 +15,37 @@ const SLIDES = [
     kicker: "Lineup",
     title: "Starting XI suggestions",
     body: "The builder scores your players and suggests a lineup. You decide what to save.",
+    alt: "Lineup screen with the starting eleven on the pitch",
+    light: lineupLight,
+    dark: lineupDark,
   },
   {
     kicker: "Market",
     title: "Market with context",
     body: "Players for sale, price and time left, next to their form, value and injuries.",
+    alt: "Market screen listing players for sale with form and value",
+    light: marketLight,
+    dark: marketDark,
   },
   {
     kicker: "Automatic rules",
     title: "Rules that run in the background",
     body: "Sell, buy or raise a release clause. A rule only runs after you confirm it, even with the site closed.",
+    alt: "Players screen with the Auto market button",
+    light: rulesLight,
+    dark: rulesDark,
   },
   {
     kicker: "Players and teams",
     title: "Data for every player and club",
     body: "Averages, form, fixtures and recent results in one place.",
-  },
-  {
-    kicker: "Notice",
-    title: "Strictly personal and limited use",
-    body: "A personal project: not commercial, not open to the general public and not affiliated with LaLiga.",
+    alt: "Team screen with results, recent form and upcoming matches",
+    light: teamsLight,
+    dark: teamsDark,
   },
 ] as const;
 
-/** Short, text-only tour of the app shown to signed-out visitors; swipe, buttons, dots or arrow keys. */
+/** Short tour of the app shown to signed-out visitors; swipe, buttons, dots or arrow keys. */
 export function FeatureCarousel() {
   useTranslation();
   const track = useRef<HTMLUListElement>(null);
@@ -64,9 +79,18 @@ export function FeatureCarousel() {
         {SLIDES.map((slide, position) => (
           <li key={slide.title} className="feature-carousel-slide" aria-roledescription="slide"
             aria-label={t("Slide {{0}} of {{1}}", { 0: position + 1, 1: SLIDES.length })}>
-            <p className="feature-carousel-kicker">{t(slide.kicker)}</p>
-            <h2>{t(slide.title)}</h2>
-            <p>{t(slide.body)}</p>
+            {/* Both themes are listed; CSS hides one, and a hidden lazy image is never fetched. */}
+            <img className="feature-carousel-shot feature-carousel-shot--light" src={slide.light}
+              alt={t(slide.alt)} width={1000} height={517}
+              loading={position === 0 ? "eager" : "lazy"} />
+            <img className="feature-carousel-shot feature-carousel-shot--dark" src={slide.dark}
+              alt={t(slide.alt)} width={1000} height={517}
+              loading={position === 0 ? "eager" : "lazy"} />
+            <div className="feature-carousel-text">
+              <p className="feature-carousel-kicker">{t(slide.kicker)}</p>
+              <h2>{t(slide.title)}</h2>
+              <p>{t(slide.body)}</p>
+            </div>
           </li>
         ))}
       </ul>

@@ -314,9 +314,11 @@ The query keeps `section`, `competition`, and `window` when they differ from
 Performance, LaLiga, and five matches. Refresh restores that URL. A signed-out
 visit uses the same sign-in gate as Market and Players. Signed out, that gate adds a **Create account** button
 beside **Log in**, the Terms of Service and Privacy Policy consent note, a line explaining
-which to pick, a text-only carousel (`features/gates/FeatureCarousel.tsx`) of five short
-slides (lineup, market, automatic rules, players and teams, and the strictly personal and
-limited use notice; scroll-snap swipe, arrow buttons, dots and Left/Right keys, no autoplay),
+a one-line note on linking LaLiga after sign-up, a strictly personal use note, a value-led
+title, and a carousel (`features/gates/FeatureCarousel.tsx`) of four slides (lineup, market,
+automatic rules, players and teams), each with a blurred product capture from
+`src/assets/gate/` in the active theme (scroll-snap swipe, arrow buttons, dots and Left/Right
+keys, no autoplay). From 1000px the panel and the carousel sit side by side,
 and a faint scene (`features/gates/GoalBackdrop.tsx`, outside the
 panel) of a side-on player kicking a ball into a drawn goal; reduced motion shows it still.
 While the club directory or the dossier loads, a `PulseRing` announces "Loading the club

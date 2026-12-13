@@ -21,8 +21,8 @@ const COPY: Record<Exclude<AuthStatus, "ready">, GateCopy> = {
     body: "Checking your session...",
   },
   "signed-out": {
-    title: "Sign in",
-    body: "Log in to operate within LaLiga Fantasy application by using a web interface.",
+    title: "Your LaLiga Fantasy team, with data",
+    body: "Lineup, market and stats in one place.",
     action: "login",
   },
   unlinked: {
@@ -49,6 +49,7 @@ export function GatePanel({ status }: { status: Exclude<AuthStatus, "ready"> }) 
 
   return (
     <>
+    <div className={status === "signed-out" ? "gate-layout" : undefined}>
     <section className="gate">
       {status === "loading" ? (
         <PulseRing label={t("Checking your session…")} />
@@ -65,8 +66,9 @@ export function GatePanel({ status }: { status: Exclude<AuthStatus, "ready"> }) 
       ) : null}
       {status === "signed-out" ? (
         <>
-          <p className="gate-hint">{t("Log in if you already have an account. Create one if you are new: you sign up first and link your LaLiga account afterwards.")}</p>
+          <p className="gate-hint">{t("You link your LaLiga account after you sign up.")}</p>
           <LegalConsent />
+          <p className="gate-hint">{t("A personal project for strictly personal and limited use. Not affiliated with LaLiga.")}</p>
         </>
       ) : null}
       {copy.action === "laliga" ? (
@@ -84,6 +86,7 @@ export function GatePanel({ status }: { status: Exclude<AuthStatus, "ready"> }) 
       ) : null}
     </section>
     {status === "signed-out" ? <FeatureCarousel /> : null}
+    </div>
     {status === "signed-out" ? <GoalBackdrop /> : null}
     </>
   );

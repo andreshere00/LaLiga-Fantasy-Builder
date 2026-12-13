@@ -70,16 +70,17 @@ describe("GatePanel", () => {
     expect(screen.getByRole("link", { name: "Privacy Policy" }).getAttribute("href")).toBe("/privacy");
   });
 
-  it("signedOut_showsFeatureCarouselWithPersonalUseNotice", () => {
+  it("signedOut_showsFeatureCarouselAndPersonalUseNote", () => {
     // Arrange
     renderGate("signed-out");
 
     // Act
-    fireEvent.click(screen.getByRole("button", { name: "Go to slide 5" }));
+    fireEvent.click(screen.getByRole("button", { name: "Go to slide 4" }));
 
     // Assert
-    expect(screen.getByRole("heading", { name: "Strictly personal and limited use" })).toBeTruthy();
+    expect(screen.getByRole("heading", { name: "Data for every player and club" })).toBeTruthy();
     expect(screen.getByRole("button", { name: "Next slide" }).hasAttribute("disabled")).toBe(true);
+    expect(screen.getByText(/strictly personal and limited use/)).toBeTruthy();
   });
 
   it("carouselArrowKeys_moveBetweenSlides", () => {

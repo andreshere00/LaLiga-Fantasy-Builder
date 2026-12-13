@@ -8,7 +8,7 @@ entry, not a claim that every optional provider or deployment gate is complete.
 
 ### Frontend
 
-- The signed-out gate shows a short carousel under the panel (lineup, market, automatic rules, players and teams, and a strictly personal and limited use notice). It moves with swipe, arrow buttons, dots or the arrow keys, never advances on its own, and is available in English and Spanish.
+- The signed-out gate leads with a value-led title, a shorter explanation and full-width Log in and Create account buttons, and shows a four-slide carousel with product captures (names blurred) beside the panel from 1000px. The strictly personal and limited use note moved from the last slide to the panel. The carousel moves with swipe, arrow buttons, dots or the arrow keys, never advances on its own, and is available in English and Spanish.
 - The signed-out gate has a faint scene below the panel of a side-on player kicking a ball into a drawn goal (a still frame under reduced motion), a **Create account** button next to **Log in** with a line saying which to pick, and the Terms of Service and Privacy Policy note.
 
 ### Legal
