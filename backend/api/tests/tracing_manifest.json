@@ -67,7 +67,8 @@
     "accept_offer",
     "list_player",
     "pay_clause",
-    "place_bid"
+    "place_bid",
+    "raise_clause"
   ],
   "fantasy_api.repositories.buyout.BuyoutRepository": [
     "activate_shield",

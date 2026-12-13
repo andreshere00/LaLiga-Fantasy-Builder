@@ -25,7 +25,9 @@ from fantasy_api.services.auto_market_rules import (
     best_offer,
     bid_amount,
     bid_limit,
+    clause_limit,
     listing_price,
+    raised_clause,
     threshold_reached,
 )
 
@@ -34,6 +36,8 @@ LISTED_INTERVAL = timedelta(minutes=1)
 INTERRUPTED_AFTER = timedelta(minutes=10)
 LISTING_GRACE = timedelta(minutes=10)
 UNLOCK_MARGIN = timedelta(seconds=5)
+# Early enough for a few retries after a rate limit, and still just before the unlock.
+RAISE_LEAD = timedelta(minutes=15)
 OFFICIAL_LISTING = ("marketPlayerLeague", "market_player")
 MAX_BACKOFF_SECONDS = 3600
 
@@ -164,6 +168,23 @@ class PassContext:
             for slot in roster
         )
 
+    async def own_clause(
+        self, card: LeaguePlayer, entry: str | None
+    ) -> tuple[int | None, datetime | None]:
+        """Return the clause and unlock time of an own entry, from its card or else the roster."""
+        clause, locked = card.buyout_clause, card.buyout_clause_locked_end_time
+        if clause is None or locked is None:
+            roster = (await self.team()).players or []
+            slot = next((each for each in roster if each.player_team_id == entry), None)
+            if slot is not None:
+                clause = slot.buyout_clause if clause is None else clause
+                locked = locked or slot.buyout_clause_locked_end_time
+        return clause, parse_instant(locked)
+
+    def team_changed(self) -> None:
+        """Forget the roster after a write, so the next rule sees the cash that is left."""
+        self._team = None
+
     def owner_of(self, card: LeaguePlayer) -> str | None:
         """Return the card's manager id, if the card carries one."""
         manager = card.manager_id or (card.manager.id if card.manager else None)
@@ -215,6 +236,9 @@ class AutoMarketExecutor(TracedService):
                 return
             grant, failures = state["grant_id"], state["failures"]
         backoff = timedelta(seconds=min(MAX_BACKOFF_SECONDS, 300 * 2 ** min(failures, 4)))
+        if any(each.rule.trigger_kind == "unlock" and each.rule.state == "armed" for each in rules):
+            # The failed pass may not know the unlock date: a longer wait could miss it.
+            backoff = min(backoff, CHECK_INTERVAL)
         context: PassContext | None = None
         progress = PassProgress()
         try:
@@ -326,7 +350,9 @@ class AutoMarketExecutor(TracedService):
             await self._finish(owner, item, "expired", "expire", "skipped", "deadline_passed")
             return
         try:
-            if rule.side == "sell":
+            if rule.side == "raise":
+                await self._raise_clause(owner, item, context)
+            elif rule.side == "sell":
                 await self._sell(owner, item, context)
             elif rule.target == "clause":
                 await self._buy_clause(owner, item, context)
@@ -362,7 +388,12 @@ class AutoMarketExecutor(TracedService):
         value = card.player_master.market_value if card.player_master else None
         if not value:
             return
-        if not rule.list_now and not threshold_reached("sell", rule.threshold_amount, value):
+        if rule.trigger_kind == "unlock":
+            _, unlock = await context.own_clause(card, rule.player_team_id)
+            lead = timedelta(hours=rule.hours_before or 0)
+            if not await self._unlocks_within(owner, item, context, unlock, lead):
+                return
+        elif not rule.list_now and not threshold_reached("sell", rule.threshold_amount, value):
             return
         price = listing_price(rule.threshold_amount, rule.price_mode, value)
         floor = self._floor(rule, price, value)
@@ -494,6 +525,71 @@ class AutoMarketExecutor(TracedService):
             for listing in market.market_players or []
         )
 
+    async def _unlocks_within(
+        self,
+        owner: str,
+        item: LiveRule,
+        context: PassContext,
+        unlock: datetime | None,
+        lead: timedelta,
+    ) -> bool:
+        """Whether an own-player rule may act: ``lead`` has started, else wake in time.
+
+        A rule armed before the unlock expires with it; one armed afterwards acts at once.
+        """
+        if unlock is None:
+            await self._note(owner, item, "skip", "skipped", "unlock_unknown")
+            return False
+        if item.rule.armed_at < unlock <= context.now:
+            await self._finish(owner, item, "expired", "expire", "skipped", "protection_ended")
+            return False
+        if unlock - lead > context.now:
+            context.wake_before(unlock - lead)
+            return False
+        return True
+
+    # ---- Raise ---- #
+
+    async def _raise_clause(self, owner: str, item: LiveRule, context: PassContext) -> None:
+        """Raise an own clause once, just before its protection ends."""
+        rule = item.rule
+        assert rule.player_team_id is not None and rule.trigger_percent is not None
+        card = await context.card(rule.player_id)
+        if not (
+            await context.owns(card, rule.player_id)
+            and await context.holds_entry(card, rule.player_id, rule.player_team_id)
+        ):
+            await self._finish(owner, item, "failed", "skip", "failed", "left_squad")
+            return
+        if not self._clauses_enabled(context):
+            await self._note(owner, item, "skip", "skipped", "clauses_disabled")
+            return
+        clause, unlock = await context.own_clause(card, rule.player_team_id)
+        if not await self._unlocks_within(owner, item, context, unlock, RAISE_LEAD):
+            return
+        if not clause or clause <= 0:
+            await self._note(owner, item, "skip", "skipped", "clause_unknown")
+            return
+        raised = raised_clause(clause, rule.trigger_percent)
+        money = (await context.team()).team_money
+        # Fantasy's charge for a raise is unverified; the full increase is the most it can cost.
+        if money is None or raised - clause > money:
+            reason = "balance_unavailable" if money is None else "insufficient_funds"
+            await self._note(owner, item, "skip", "skipped", reason, raised)
+            return
+        await self._write(
+            owner,
+            item,
+            context,
+            "raise_clause",
+            raised,
+            lambda: self._writer.raise_clause(
+                context.bearer, context.league, rule.player_team_id, raised
+            ),
+            "executed",
+        )
+        context.team_changed()
+
     # ---- Buy ---- #
 
     async def _buy_market(self, owner: str, item: LiveRule, context: PassContext) -> None:
@@ -546,18 +642,23 @@ class AutoMarketExecutor(TracedService):
 
     async def _buy_clause(self, owner: str, item: LiveRule, context: PassContext) -> None:
         rule = item.rule
-        assert rule.max_spend is not None and rule.player_team_id is not None
+        assert rule.player_team_id is not None
         card = await context.card(rule.player_id)
         if context.owner_of(card) is None:
             return
         if await context.owns(card, rule.player_id):
             await self._finish(owner, item, "failed", "skip", "failed", "already_owned")
             return
+        if card.player_team_id is None:
+            # The card does not always carry the entry: unknown is not a change of owner.
+            await self._note(owner, item, "skip", "skipped", "snapshot_unavailable")
+            return
         if card.player_team_id != rule.player_team_id:
             await self._finish(owner, item, "failed", "skip", "failed", "ownership_changed")
             return
         value = card.player_master.market_value if card.player_master else None
-        if not value or not threshold_reached("buy", rule.threshold_amount, value):
+        at_unlock = rule.trigger_kind == "unlock"
+        if not value or not (at_unlock or threshold_reached("buy", rule.threshold_amount, value)):
             return
         unlock = parse_instant(card.buyout_clause_locked_end_time)
         if unlock is None:
@@ -566,8 +667,7 @@ class AutoMarketExecutor(TracedService):
         if unlock > context.now:
             context.wake_before(unlock + UNLOCK_MARGIN)
             return
-        features = context.membership.config.features if context.membership.config else None
-        if not (features and features.buyout_clause is True):
+        if not self._clauses_enabled(context):
             await self._note(owner, item, "skip", "skipped", "clauses_disabled")
             return
         clause = card.buyout_clause or 0
@@ -582,8 +682,10 @@ class AutoMarketExecutor(TracedService):
         if shielded is not False:
             await self._note(owner, item, "skip", "skipped", "shield_active_or_unknown", clause)
             return
-        if clause > rule.max_spend:
-            await self._note(owner, item, "skip", "skipped", "over_max_spend", clause)
+        limit = clause_limit(value, rule.trigger_percent) if at_unlock else rule.max_spend
+        if limit is not None and clause > limit:
+            reason = "over_market_limit" if at_unlock else "over_max_spend"
+            await self._note(owner, item, "skip", "skipped", reason, clause)
             return
         team = await context.team()
         reason = self._affordable(team, clause, 0, bids=False)
@@ -601,6 +703,12 @@ class AutoMarketExecutor(TracedService):
             ),
             "executed",
         )
+        context.team_changed()
+
+    @staticmethod
+    def _clauses_enabled(context: PassContext) -> bool:
+        config = context.membership.config
+        return bool(config and config.features and config.features.buyout_clause is True)
 
     @staticmethod
     def _listing_closed(listing: MarketListing, now: datetime) -> bool:

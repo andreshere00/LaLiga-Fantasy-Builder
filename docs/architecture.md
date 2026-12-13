@@ -430,10 +430,11 @@ trust boundary, revocation, event semantics, database provisioning and recovery.
 
 ## Automatic market rules and background writes
 
-The JWT-owned `/auto-market` domain stores sell and buy rules in the same application
+The JWT-owned `/auto-market` domain stores sell, buy and raise-clause rules in the same application
 database. **Arming a rule in its confirmation dialog is the explicit confirmation** for the
 writes it names. A private `auto-market-worker` then lists the player, accepts an offer,
-bids, or pays a clause when the rule's threshold is met. Rules are one-shot, except
+bids, pays a clause or raises the user's own clause when the rule's threshold is met or a
+clause protection is about to end. Rules are one-shot, except
 list-only sell rules, which list the player again each time the listing ends.
 
 This is the only background path that writes to Fantasy, and it is narrower than scouting:
@@ -441,7 +442,7 @@ This is the only background path that writes to Fantasy, and it is narrower than
 - It redeems a separate `auto_market_write` grant (expiring after 30 days, renewed only by a
   user request that carries the JWT: arm, save or *Renew permission*) with its own `AUTO_MARKET_SERVICE_TOKEN`, held only by Auth and the worker. A scouting
   read grant cannot redeem it.
-- `AutoMarketWriter` exposes four writes. It cannot increase clauses or activate shields.
+- `AutoMarketWriter` exposes five writes. It cannot activate shields.
 - Each write is claimed with a version guard first and is never retried; the owner, league
   and player come from the stored rule and verified JWT, never from a caller field.
 - Scouting, CLIs and `fantasy-browser-session` remain read-only.

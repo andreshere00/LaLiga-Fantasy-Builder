@@ -39,7 +39,13 @@ EXPECTED = {
         "deactivate_if_idle",
         "delete_account",
     },
-    AutoMarketWriter: {"list_player", "accept_offer", "place_bid", "pay_clause"},
+    AutoMarketWriter: {
+        "list_player",
+        "accept_offer",
+        "place_bid",
+        "pay_clause",
+        "raise_clause",
+    },
     BuyoutRepository: {"pay_buyout", "increase_buyout", "activate_shield"},
     MarketRepository: {
         "create_bid",

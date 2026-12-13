@@ -17,6 +17,17 @@ export type RuleDialogState = { target: AutoRuleTarget; rule: AutoRule | null };
 /** League views the worker's writes change: listings, offers, squad, lineup and money. */
 const WORKER_WRITE_VIEWS = ["market", "market-offers", "team", "lineup", "team-money", "standing", "player-league"];
 
+const ARMED_MESSAGES: Record<RuleSide, string> = {
+  sell: "Auto-sell armed. It will run once.",
+  buy: "Auto-buy armed. It will run once.",
+  raise: "Clause raise armed. It will run once.",
+};
+const FINISHED_MESSAGES: Record<RuleSide, string> = {
+  sell: "Auto-sell finished for {{0}}.",
+  buy: "Auto-buy finished for {{0}}.",
+  raise: "Release clause raised for {{0}}.",
+};
+
 /** Specific, actionable copy; raw upstream text never reaches the screen. */
 export function ruleErrorMessage(error: unknown): string {
   if (error instanceof NeedsReauthError) return "Your LaLiga session expired. Link your account again.";
@@ -62,7 +73,7 @@ function useAutoMarketState(money: number | null) {
         : autoMarketRequest(token, autoMarketPaths.rules(league), autoResultSchema, "POST", write),
     onSuccess: (_, { write }) => {
       notify(write.triggerKind === "none" ? "Auto-listing armed. It keeps the player on the market until you cancel it."
-        : write.side === "sell" ? "Auto-sell armed. It will run once." : "Auto-buy armed. It will run once.");
+        : ARMED_MESSAGES[write.side]);
       setDialog(null);
       setMessage(null);
       return invalidate();
@@ -98,7 +109,11 @@ function useAutoMarketState(money: number | null) {
   });
   const cancel = useMutation({
     mutationFn: (rule: AutoRule) => autoMarketRequest(token, autoMarketPaths.rule(league, rule.id), autoResultSchema, "DELETE"),
-    onSuccess: () => { notify("Rule cancelled. Nothing will be bought or sold for it."); return invalidate(); },
+    onSuccess: (_, rule) => {
+      notify(rule.side === "raise" ? "Rule cancelled. It will not raise the release clause."
+        : "Rule cancelled. Nothing will be bought or sold for it.");
+      return invalidate();
+    },
     onError: () => notify("The rule could not be cancelled. Try again.", "error"),
   });
 
@@ -123,7 +138,7 @@ function useAutoMarketState(money: number | null) {
         const id = `auto-market:${owner}:${rule.id}:${rule.state}`;
         if (rule.state === "listed") notifyEvent(id, t("{{0}} was listed by your auto-sell rule.", { 0: rule.playerName }));
         else if (rule.state === "executed") {
-          notifyEvent(id, t(rule.side === "sell" ? "Auto-sell finished for {{0}}." : "Auto-buy finished for {{0}}.", { 0: rule.playerName }));
+          notifyEvent(id, t(FINISHED_MESSAGES[rule.side], { 0: rule.playerName }));
         } else if (rule.state === "failed") notify(t("The auto rule for {{0}} failed. Check your market.", { 0: rule.playerName }), "error");
         else if (rule.state === "expired") notifyEvent(id, t("The auto rule for {{0}} expired.", { 0: rule.playerName }));
       }

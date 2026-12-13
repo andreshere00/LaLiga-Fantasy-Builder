@@ -733,6 +733,7 @@ Arm Rule
 | body | `maxSpend` | integer | no |  |  |
 | body | `expiresAt` | string | no |  |  |
 | body | `listNow` | boolean | no |  |  |
+| body | `hoursBefore` | integer | no |  |  |
 
 #### Outputs
 
@@ -769,6 +770,7 @@ Replace Rule
 | body | `maxSpend` | integer | no |  |  |
 | body | `expiresAt` | string | no |  |  |
 | body | `listNow` | boolean | no |  |  |
+| body | `hoursBefore` | integer | no |  |  |
 
 #### Outputs
 
@@ -2208,6 +2210,7 @@ Nested models referenced by the operations above. All Fantasy proxy models use `
 | `bidAmount` | integer | no |  |  |
 | `maxSpend` | integer | no |  |  |
 | `listNow` | boolean | no |  |  |
+| `hoursBefore` | integer | no |  |  |
 | `state` | string | yes |  |  |
 | `armedAt` | string | yes |  |  |
 | `expiresAt` | string | no |  |  |
@@ -2232,6 +2235,7 @@ Nested models referenced by the operations above. All Fantasy proxy models use `
 | `maxSpend` | integer | no |  |  |
 | `expiresAt` | string | no |  |  |
 | `listNow` | boolean | no |  |  |
+| `hoursBefore` | integer | no |  |  |
 
 ### `AutoRulesResponse`
 

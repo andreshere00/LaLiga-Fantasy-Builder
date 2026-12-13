@@ -95,6 +95,57 @@ describe("AutoRuleDialog", () => {
     }));
   });
 
+  it("AutoRuleDialog_buy_at_unlock_defaults_to_the_market_value_and_can_drop_the_limit", () => {
+    const { onConfirm } = open({ target: buyTarget, rule: null });
+    fireEvent.click(screen.getByRole("button", { name: "Pay the release clause" }));
+    fireEvent.click(screen.getByRole("button", { name: "Its protection ends" }));
+    expect((screen.getByLabelText("Over the market value (%)") as HTMLInputElement).value).toBe("0");
+    expect(screen.queryByLabelText("Most this rule may spend (€)")).toBeNull();
+    expect(screen.getByText("Your cash: 200,000,000 €. The rule never spends more than that.")).toBeTruthy();
+    // The clause costs 92M and the cap is today's 90M value.
+    expect(screen.getByText(/above your limit/)).toBeTruthy();
+    fireEvent.click(screen.getByRole("button", { name: "Arm auto-buy" }));
+    expect(onConfirm).toHaveBeenLastCalledWith({
+      side: "buy", target: "clause", playerId: "8", playerTeamId: "s8",
+      triggerKind: "unlock", triggerPercent: 0, priceMode: "threshold",
+    });
+    fireEvent.change(screen.getByLabelText("Over the market value (%)"), { target: { value: "10" } });
+    expect(screen.getByRole("status").textContent).toContain("today 99,000,000 €");
+    expect(screen.queryByText(/above your limit/)).toBeNull();
+    fireEvent.click(screen.getByRole("button", { name: "No limit" }));
+    fireEvent.click(screen.getByRole("button", { name: "Arm auto-buy" }));
+    expect(onConfirm.mock.lastCall?.[0]).not.toHaveProperty("triggerPercent");
+  });
+
+  it("AutoRuleDialog_buy_back_to_a_market_bid_drops_the_unlock_trigger", () => {
+    const { onConfirm } = open({ target: buyTarget, rule: null });
+    fireEvent.click(screen.getByRole("button", { name: "Pay the release clause" }));
+    fireEvent.click(screen.getByRole("button", { name: "Its protection ends" }));
+    fireEvent.click(screen.getByRole("button", { name: "Bid on the market" }));
+    fireEvent.click(screen.getByRole("button", { name: "Arm auto-buy" }));
+    expect(onConfirm).toHaveBeenCalledWith(expect.objectContaining({ target: "market", triggerKind: "relative" }));
+  });
+
+  it("AutoRuleDialog_sell_before_the_protection_ends_asks_only_for_the_hours", () => {
+    const clause = { amount: 120_000_000, unlockAt: Date.now() + 10 * 3_600_000 };
+    const { onConfirm } = open({ target: { ...sellTarget, clause }, rule: null });
+    fireEvent.click(screen.getByRole("button", { name: "Before the clause protection ends" }));
+    const hours = screen.getByLabelText("Hours before the protection ends") as HTMLInputElement;
+    expect(hours.value).toBe("24");
+    expect(screen.getByText(/That moment has already passed/)).toBeTruthy();
+    expect(screen.queryByRole("button", { name: "At the market value" })).toBeNull();
+    fireEvent.change(hours, { target: { value: "6" } });
+    expect(screen.queryByText(/That moment has already passed/)).toBeNull();
+    fireEvent.click(screen.getByRole("button", { name: "Arm auto-sell" }));
+    expect(onConfirm).toHaveBeenCalledWith({
+      side: "sell", target: "market", playerId: "7", playerTeamId: "s7",
+      triggerKind: "unlock", hoursBefore: 6, priceMode: "market_value",
+    });
+    fireEvent.change(hours, { target: { value: "169" } });
+    expect(screen.getByText("Enter whole hours, from 1 to 168.")).toBeTruthy();
+    expect((screen.getByRole("button", { name: "Arm auto-sell" }) as HTMLButtonElement).disabled).toBe(true);
+  });
+
   it("AutoRuleDialog_edit_restores_the_stored_rule_and_titles_it_as_an_edit", () => {
     const rule = {
       id: 3, side: "sell", target: "market", triggerKind: "absolute", triggerPercent: null,

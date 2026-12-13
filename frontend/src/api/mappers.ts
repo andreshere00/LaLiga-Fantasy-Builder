@@ -68,6 +68,9 @@ export type SquadCard = {
   totalPoints?: number | null;
   /** Current whole-euro market value from the roster, when Fantasy sent one. */
   marketValue: number | null;
+  /** Current release clause in whole euros, and when its protection ends (epoch ms). */
+  buyoutClause?: number | null;
+  clauseUnlockAt?: number | null;
   /** True when the roster already has an active market listing for this entry. */
   onMarket: boolean;
   /** Market listing id when this squad entry is for sale. */
@@ -1019,6 +1022,8 @@ export function squadCards(
       isMvp,
       totalPoints: asFiniteNumber(master?.points),
       marketValue: rosterMarketValue(record),
+      buyoutClause: asFiniteNumber(record?.buyoutClause),
+      clauseUnlockAt: parseInstant(record?.buyoutClauseLockedEndTime),
       onMarket: rosterOnMarket(record),
       ...rosterListing(record),
     };

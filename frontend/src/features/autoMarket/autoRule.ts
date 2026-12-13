@@ -6,11 +6,20 @@ export const MIN_PERCENT = 0.1;
 export const MAX_SELL_PERCENT = 500;
 export const MAX_BUY_PERCENT = 99;
 export const MAX_AMOUNT = 999_999_999;
+export const MAX_HOURS_BEFORE = 168;
+const HOUR_MS = 3_600_000;
+/** The worker raises a clause this long before its protection ends. */
+export const RAISE_LEAD_MINUTES = 15;
 const BASIS_POINTS = 10_000;
 
-export type RuleSide = "sell" | "buy";
-/** ``none`` is a sell that only lists the player: it never accepts an offer. */
-export type RuleKind = "relative" | "absolute" | "none";
+export type TradeSide = "sell" | "buy";
+/** ``raise`` increases the release clause of your own player. */
+export type RuleSide = TradeSide | "raise";
+/**
+ * ``none`` is a sell that only lists the player: it never accepts an offer. ``unlock`` follows the
+ * end of the release-clause protection instead of the market value.
+ */
+export type RuleKind = "relative" | "absolute" | "none" | "unlock";
 export type RulePriceMode = "threshold" | "market_value";
 export type RuleTargetKind = "market" | "clause";
 
@@ -24,7 +33,7 @@ export type AutoRuleTarget = {
   photoUrl?: string | null;
   teamBadgeUrl?: string | null;
   marketValue: number | null;
-  /** Buy only: a rival-owned squad entry whose release clause may be paid. */
+  /** Buy: a rival-owned squad entry whose clause may be paid. Sell and raise: your own clause. */
   clause: { amount: number | null; unlockAt: number | null } | null;
   /** Buy: the player is on the market, so a bid is possible. Sell: your own listing is adopted. */
   listed: boolean;
@@ -39,11 +48,17 @@ export type AutoRuleDraft = {
   maxSpend: string;
   /** Sell: list the player on the next check instead of waiting for the threshold. */
   listNow: boolean;
+  /** ``unlock`` only: most over the market value to pay, or how much to raise the clause. */
+  clausePercent: string;
+  /** ``unlock`` buy: pay the clause whatever it costs, within the cash available. */
+  noLimit: boolean;
+  /** ``unlock`` sell: whole hours before the protection ends. */
+  hoursBefore: string;
   /** Local calendar day, ``YYYY-MM-DD``, or empty for no deadline. */
   expires: string;
 };
 
-export type DraftField = "percent" | "amount" | "maxSpend" | "expires";
+export type DraftField = "percent" | "hoursBefore" | "amount" | "maxSpend" | "expires";
 export type DraftErrors = Partial<Record<DraftField, string>>;
 
 /** Buy rule for a player who may not be on the market yet: it waits and bids only within the target. */
@@ -54,13 +69,17 @@ export function defaultDraft(target: AutoRuleTarget): AutoRuleDraft {
   const waiting = waitsForMarket(target);
   const clauseOnly = target.side === "buy" && !target.listed && target.clause != null;
   return {
-    kind: waiting ? "absolute" : "relative",
+    kind: target.side === "raise" ? "unlock" : waiting ? "absolute" : "relative",
     // A player already on the market is adopted at once, so offers are accepted from the start.
     listNow: target.side === "sell" && target.listed,
     percent: "5",
     amount: waiting && target.marketValue ? formatIntegerAmount(target.marketValue) : "",
     priceMode: "threshold",
-    target: clauseOnly ? "clause" : "market",
+    target: clauseOnly || target.side === "raise" ? "clause" : "market",
+    // A buy starts at the market value, the most conservative cap.
+    clausePercent: target.side === "raise" ? "5" : "0",
+    noLimit: false,
+    hoursBefore: "24",
     // The cap starts at the current value: the most conservative amount that can still buy.
     maxSpend: target.side === "buy" && target.marketValue ? formatIntegerAmount(target.marketValue) : "",
     expires: "",
@@ -68,12 +87,17 @@ export function defaultDraft(target: AutoRuleTarget): AutoRuleDraft {
 }
 
 export function draftFromRule(rule: AutoRule): AutoRuleDraft {
+  const unlock = rule.triggerKind === "unlock";
   return {
     kind: rule.triggerKind,
-    percent: rule.triggerPercent == null ? "5" : String(rule.triggerPercent),
+    percent: unlock || rule.triggerPercent == null ? "5" : String(rule.triggerPercent),
+    clausePercent: unlock && rule.triggerPercent != null ? String(rule.triggerPercent) : "0",
+    noLimit: unlock && rule.side === "buy" && rule.triggerPercent == null,
+    hoursBefore: String(rule.hoursBefore ?? 24),
     amount: rule.triggerAmount == null ? "" : formatIntegerAmount(rule.triggerAmount),
     priceMode: rule.priceMode,
     target: rule.target,
+    // Empty for an unlock rule, which has no cap in euros: choosing another trigger asks for one.
     maxSpend: rule.maxSpend == null ? "" : formatIntegerAmount(rule.maxSpend),
     listNow: rule.listNow === true,
     expires: rule.expiresAt ? localDay(new Date(rule.expiresAt)) : "",
@@ -90,7 +114,7 @@ export function localDay(date: Date): string {
 export function thresholdAmount(
   side: RuleSide, kind: RuleKind, baseline: number, percent: number | null, amount: number | null,
 ): number | null {
-  if (kind === "none") return baseline;
+  if (kind === "none" || kind === "unlock") return baseline;
   if (kind === "absolute") return amount;
   if (percent == null) return null;
   const bps = Math.round(percent * 100);
@@ -114,14 +138,76 @@ export function draftThreshold(side: RuleSide, draft: AutoRuleDraft, baseline: n
 }
 
 function percentInRange(side: RuleSide, percent: number): boolean {
-  const ceiling = side === "sell" ? MAX_SELL_PERCENT : MAX_BUY_PERCENT;
-  return percent >= MIN_PERCENT && percent <= ceiling && Math.round(percent * 100) / 100 === percent;
+  return percentWithin(percent, MIN_PERCENT, side === "sell" ? MAX_SELL_PERCENT : MAX_BUY_PERCENT);
+}
+
+function percentWithin(percent: number, floor: number, ceiling: number): boolean {
+  return percent >= floor && percent <= ceiling && Math.round(percent * 100) / 100 === percent;
+}
+
+/** ``amount`` plus a percentage, rounded like the server: a raise up and a spending cap down. */
+export function withPercent(amount: number, percent: number, round: "up" | "down"): number {
+  const scaled = amount * (BASIS_POINTS + Math.round(percent * 100));
+  return (round === "up" ? Math.ceil : Math.floor)(scaled / BASIS_POINTS);
+}
+
+/** When an ``unlock`` draft acts (epoch ms); ``null`` while the unlock date or the hours are unknown. */
+export function unlockActsAt(target: AutoRuleTarget, draft: AutoRuleDraft): number | null {
+  const unlockAt = target.clause?.unlockAt ?? null;
+  if (unlockAt == null) return null;
+  if (target.side === "raise") return unlockAt - RAISE_LEAD_MINUTES * 60_000;
+  if (target.side === "buy") return unlockAt;
+  const hours = parseHours(draft.hoursBefore);
+  return hours == null ? null : unlockAt - hours * HOUR_MS;
+}
+
+export function parseHours(raw: string): number | null {
+  const hours = parseIntegerAmount(raw);
+  return hours != null && hours >= 1 && hours <= MAX_HOURS_BEFORE ? hours : null;
+}
+
+/** The percentage of an ``unlock`` draft; ``null`` when blank or out of range. */
+export function clausePercent(side: RuleSide, draft: AutoRuleDraft): number | null {
+  const percent = parsePercent(draft.clausePercent);
+  const floor = side === "raise" ? MIN_PERCENT : 0;
+  return percent != null && percentWithin(percent, floor, MAX_SELL_PERCENT) ? percent : null;
+}
+
+/** An ``unlock`` rule: its own fields only, since the server rejects the value triggers' ones. */
+function validateUnlock(
+  target: AutoRuleTarget, draft: AutoRuleDraft,
+): { errors: DraftErrors; write: AutoRuleWrite } {
+  const percent = clausePercent(target.side, draft);
+  const hours = parseHours(draft.hoursBefore);
+  const usesPercent = target.side === "raise" || (target.side === "buy" && !draft.noLimit);
+  const errors: DraftErrors = {
+    ...(usesPercent && percent == null ? {
+      percent: t("Enter a percentage from {{0}} to {{1}}, with at most two decimals.", {
+        0: (target.side === "raise" ? MIN_PERCENT : 0).toLocaleString(), 1: MAX_SELL_PERCENT,
+      }),
+    } : {}),
+    ...(target.side === "sell" && hours == null ? {
+      hoursBefore: t("Enter whole hours, from 1 to {{0}}.", { 0: MAX_HOURS_BEFORE }),
+    } : {}),
+  };
+  const write: AutoRuleWrite = {
+    side: target.side,
+    target: target.side === "sell" ? "market" : "clause",
+    playerId: target.playerId,
+    triggerKind: "unlock",
+    priceMode: target.side === "sell" ? "market_value" : "threshold",
+    ...(target.playerTeamId ? { playerTeamId: target.playerTeamId } : {}),
+    ...(usesPercent && percent != null ? { triggerPercent: percent } : {}),
+    ...(target.side === "sell" && hours != null ? { hoursBefore: hours } : {}),
+  };
+  return { errors, write };
 }
 
 export function validateDraft(
   target: AutoRuleTarget, draft: AutoRuleDraft, now: number,
 ): { errors: DraftErrors; write: AutoRuleWrite | null } {
-  const errors: DraftErrors = {};
+  const unlock = draft.kind === "unlock" ? validateUnlock(target, draft) : null;
+  const errors: DraftErrors = { ...unlock?.errors };
   const percent = parsePercent(draft.percent);
   const amount = parseIntegerAmount(draft.amount);
   const maxSpend = parseIntegerAmount(draft.maxSpend);
@@ -134,7 +220,7 @@ export function validateDraft(
   } else if (draft.kind === "absolute" && (amount == null || amount < 1 || amount > MAX_AMOUNT)) {
     errors.amount = t("Enter a whole euro amount up to {{0}}.", { 0: formatEuro(MAX_AMOUNT) });
   }
-  if (target.side === "buy") {
+  if (target.side === "buy" && !unlock) {
     if (maxSpend == null || maxSpend < 1 || maxSpend > MAX_AMOUNT) {
       errors.maxSpend = t("Set the most this rule may spend, as a whole euro amount.");
     }
@@ -148,6 +234,7 @@ export function validateDraft(
     } else expiresAt = end.toISOString();
   }
   if (Object.keys(errors).length > 0) return { errors, write: null };
+  if (unlock) return { errors, write: { ...unlock.write, ...(expiresAt ? { expiresAt } : {}) } };
   const clause = target.side === "buy" && draft.target === "clause";
   const write: AutoRuleWrite = {
     side: target.side,
@@ -226,7 +313,7 @@ export type FavoritePriceMode = "market" | "amount";
  * A player without a known market value cannot be armed at the market value.
  */
 export function favoriteRuleWrites(
-  side: RuleSide,
+  side: TradeSide,
   players: readonly FavoriteCandidate[],
   mode: FavoritePriceMode,
   amountText: string,
@@ -258,9 +345,11 @@ const REASONS: Record<string, string> = {
   ownership_changed: "The player changed owner.",
   interrupted: "The result is unknown. Check your market and squad.",
   deadline_passed: "The deadline passed before the value was reached.",
+  protection_ended: "The clause protection ended before the rule could act.",
   listing_ended: "The listing ended without an offer you set to accept.",
   already_listed: "The player was already on the market.",
   over_max_spend: "The price is above the most this rule may spend.",
+  over_market_limit: "The release clause is above your limit over the market value.",
   insufficient_funds: "There was not enough cash.",
   squad_full: "Your squad is full.",
   balance_unavailable: "Your balance could not be read.",

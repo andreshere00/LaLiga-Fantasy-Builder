@@ -12,8 +12,9 @@ import { clauseUnlockCountdown } from "../market/model/valueSeries";
 import type { RuleDialogState } from "./AutoMarketProvider";
 import {
   defaultDraft, draftFromRule, waitsForMarket, draftThreshold, thresholdReached, validateDraft,
-  type AutoRuleDraft, type RuleKind, type RulePriceMode, type RuleTargetKind,
+  type AutoRuleDraft, type RuleKind, type RulePriceMode, type RuleSide, type RuleTargetKind,
 } from "./autoRule";
+import { UnlockFields, UnlockPreview } from "./UnlockRule";
 import "./AutoMarket.css";
 
 type Props = {
@@ -25,6 +26,12 @@ type Props = {
   error: string | null;
   onClose: () => void;
   onConfirm: (write: AutoRuleWrite) => void;
+};
+
+const COPY: Record<RuleSide, { title: string; edit: string; arm: string }> = {
+  sell: { title: "Auto-sell", edit: "Edit auto-sell", arm: "Arm auto-sell" },
+  buy: { title: "Auto-buy", edit: "Edit auto-buy", arm: "Arm auto-buy" },
+  raise: { title: "Raise release clause", edit: "Edit clause raise", arm: "Arm clause raise" },
 };
 
 /** Groups a typed whole-euro amount with the locale separator; leaves anything unparsable as typed. */
@@ -55,20 +62,23 @@ export function AutoRuleDialog({ open, state, money, squadMarketValue = null, pe
 
   const sell = target.side === "sell";
   const listOnly = sell && draft.kind === "none";
-  const clause = !sell && draft.target === "clause";
+  const buy = target.side === "buy";
+  const atUnlock = draft.kind === "unlock";
+  const clause = buy && draft.target === "clause";
   const baseline = target.marketValue;
   const { errors, write } = validateDraft(target, draft, now);
   const threshold = draftThreshold(target.side, draft, baseline);
-  const reached = !draft.listNow && !listOnly && threshold != null && baseline != null
+  const reached = !draft.listNow && !listOnly && !atUnlock && threshold != null && baseline != null
     && thresholdReached(target.side, threshold, baseline);
   const change = (patch: Partial<AutoRuleDraft>) => setDraft((current) => (current ? { ...current, ...patch } : current));
-  const verb = listOnly ? "Arm auto-listing" : sell ? "Arm auto-sell" : "Arm auto-buy";
-  const canChooseTarget = !sell && target.listed && target.clause != null;
+  const verb = listOnly ? "Arm auto-listing" : COPY[target.side].arm;
+  const canChooseTarget = buy && target.listed && target.clause != null;
   const spend = parseIntegerAmount(draft.maxSpend);
-  const unlock = clause ? clauseUnlockCountdown(target.clause?.unlockAt ?? null, now) : null;
+  const unlockAt = target.clause?.unlockAt ?? null;
+  const unlock = clauseUnlockCountdown(unlockAt, now);
 
   return (
-    <Dialog open={open} title={t(rule ? (sell ? "Edit auto-sell" : "Edit auto-buy") : sell ? "Auto-sell" : "Auto-buy")}
+    <Dialog open={open} title={t(COPY[target.side][rule ? "edit" : "title"])}
       className="auto-rule-dialog" busy={pending} closeOnBackdrop={!pending}
       initialFocus={() => cancelRef.current}
       description={<>{t("Market value now: ")}<strong>{formatEuro(baseline)}</strong></>}
@@ -92,43 +102,53 @@ export function AutoRuleDialog({ open, state, money, squadMarketValue = null, pe
         <Field>
           <FieldLabel id={`${ids}-target`}>{t("What should happen")}</FieldLabel>
           <ToggleGroup aria-labelledby={`${ids}-target`} value={[draft.target]} disabled={pending}
-            onValueChange={(values) => single<RuleTargetKind>(values, (target) => change({ target }))}>
+            onValueChange={(values) => single<RuleTargetKind>(values, (target) => change(
+              target === "market" && atUnlock ? { target, kind: "relative" } : { target },
+            ))}>
             <ToggleGroupItem value="market">{t("Bid on the market")}</ToggleGroupItem>
             <ToggleGroupItem value="clause">{t("Pay the release clause")}</ToggleGroupItem>
           </ToggleGroup>
         </Field>
       ) : null}
-      {clause ? (
+      {clause || atUnlock ? (
         <FieldDescription>
           {target.clause?.amount != null ? <>{t("Release clause now: ")}{formatEuro(target.clause.amount)}. </> : null}
-          {unlock ? t("It unlocks in {{0}}; the rule waits for that.", { 0: unlock }) : t("It is unlocked now.")}
+          {unlockAt == null ? t("The date its protection ends is not shown here; the rule checks it.")
+            : unlock ? t("It unlocks in {{0}}; the rule waits for that.", { 0: unlock }) : t("It is unlocked now.")}
         </FieldDescription>
       ) : null}
 
       {sell ? (
         <Field>
           <FieldLabel id={`${ids}-listing`}>{t("Put it on the market")}</FieldLabel>
-          <ToggleGroup aria-labelledby={`${ids}-listing`} value={[draft.listNow ? "now" : "later"]} disabled={pending}
-            onValueChange={(values) => single<"now" | "later">(values, (when) => change(
-              when === "now" ? { listNow: true } : { listNow: false, kind: draft.kind === "none" ? "relative" : draft.kind },
-            ))}>
+          <ToggleGroup aria-labelledby={`${ids}-listing`} value={[atUnlock ? "unlock" : draft.listNow ? "now" : "later"]} disabled={pending}
+            onValueChange={(values) => single<"now" | "later" | "unlock">(values, (when) => change({
+              listNow: when === "now",
+              kind: when === "unlock" ? "unlock"
+                : atUnlock || (when === "later" && listOnly) ? "relative" : draft.kind,
+            }))}>
             <ToggleGroupItem value="now">{t("Right away")}</ToggleGroupItem>
             <ToggleGroupItem value="later">{t("When the value is reached")}</ToggleGroupItem>
+            <ToggleGroupItem value="unlock">{t("Before the clause protection ends")}</ToggleGroupItem>
           </ToggleGroup>
         </Field>
       ) : null}
-      <Field>
+      {buy || !atUnlock ? <Field>
         <FieldLabel id={`${ids}-kind`}>
-          {t(sell ? (draft.listNow ? "Accept offers automatically" : "Sell when the market value") : "Buy when the market value")}
+          {t(sell ? (draft.listNow ? "Accept offers automatically" : "Sell when the market value")
+            : clause ? "Pay the clause when" : "Buy when the market value")}
         </FieldLabel>
         <ToggleGroup aria-labelledby={`${ids}-kind`} value={[draft.kind]} disabled={pending}
           onValueChange={(values) => single<RuleKind>(values, (kind) => change({ kind }))}>
           {sell && draft.listNow ? <ToggleGroupItem value="none">{t("Never, I choose")}</ToggleGroupItem> : null}
-          <ToggleGroupItem value="relative">{t(sell ? (draft.listNow ? "From a gain on the value" : "Rises by a percentage") : "Drops by a percentage")}</ToggleGroupItem>
-          <ToggleGroupItem value="absolute">{t(sell ? (draft.listNow ? "From an amount" : "Reaches an amount") : "Falls to an amount")}</ToggleGroupItem>
+          <ToggleGroupItem value="relative">{t(sell ? (draft.listNow ? "From a gain on the value" : "Rises by a percentage") : clause ? "The value drops by a percentage" : "Drops by a percentage")}</ToggleGroupItem>
+          <ToggleGroupItem value="absolute">{t(sell ? (draft.listNow ? "From an amount" : "Reaches an amount") : clause ? "The value falls to an amount" : "Falls to an amount")}</ToggleGroupItem>
+          {clause ? <ToggleGroupItem value="unlock">{t("Its protection ends")}</ToggleGroupItem> : null}
         </ToggleGroup>
-      </Field>
-      {listOnly ? (
+      </Field> : null}
+      {atUnlock ? (
+        <UnlockFields target={target} draft={draft} errors={errors} money={money} disabled={pending} onChange={change} />
+      ) : listOnly ? (
         <FieldDescription>
           {t("The player is kept on the market at their market value, listed again whenever the listing ends. Nothing is sold automatically: you choose which offer to accept.")}
         </FieldDescription>
@@ -151,7 +171,7 @@ export function AutoRuleDialog({ open, state, money, squadMarketValue = null, pe
         </Field>
       )}
 
-      {!clause && !listOnly ? (
+      {!clause && !listOnly && !atUnlock ? (
         <Field>
           <FieldLabel id={`${ids}-price`}>{t(sell ? "List the player" : "Bid")}</FieldLabel>
           <ToggleGroup aria-labelledby={`${ids}-price`} value={[draft.priceMode]} disabled={pending}
@@ -167,7 +187,7 @@ export function AutoRuleDialog({ open, state, money, squadMarketValue = null, pe
         </Field>
       ) : null}
 
-      {!sell ? (
+      {buy && !atUnlock ? (
         <Field data-invalid={errors.maxSpend ? "" : undefined}>
           <FieldLabel htmlFor={`${ids}-spend`}>{t("Most this rule may spend (€)")}</FieldLabel>
           <FieldDescription id={`${ids}-spend-hint`}>
@@ -193,7 +213,7 @@ export function AutoRuleDialog({ open, state, money, squadMarketValue = null, pe
         {errors.expires ? <FieldError id={`${ids}-expires-error`}>{errors.expires}</FieldError> : null}
       </Field>
 
-      <p className="auto-rule-preview" role="status" data-reached={reached || undefined}>
+      {atUnlock ? <UnlockPreview target={target} draft={draft} now={now} /> : <p className="auto-rule-preview" role="status" data-reached={reached || undefined}>
         {listOnly ? t("Lists the player at {{0}} on its next check, then again at the current value whenever the listing ends.", { 0: formatEuro(baseline) })
           : threshold == null ? t("Fill in the trigger to see when this rule acts.")
           : draft.listNow ? t("Lists the player on its next check and accepts an offer of at least {{0}} (value now {{1}}).", {
@@ -205,7 +225,7 @@ export function AutoRuleDialog({ open, state, money, squadMarketValue = null, pe
           )}
         {reached ? <> <strong>{t("That is already true, so it will act on its next check.")}</strong></> : null}
         {!sell && spend != null ? <> {t("It will never spend more than {{0}}.", { 0: formatEuro(spend) })}</> : null}
-      </p>
+      </p>}
       <p className="auto-rule-consent">
         {t(listOnly
           ? "It keeps working, even when this app is closed, until you cancel it or the player leaves your squad. Its permission lasts 30 days from the last rule you arm in this league, and you can renew it in Auto market."
