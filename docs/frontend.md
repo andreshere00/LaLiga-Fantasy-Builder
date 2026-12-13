@@ -247,6 +247,15 @@ the formation so they leave it clears it. After the first kick-off of the matchd
 disabled with the reason. The lineup write sends `captain` only when the module is on and the
 captain is in the XI, so a Standard league save never carries the key.
 
+### Premium formations
+
+The formation selector lists the free formations first and the premium ones in their own
+"Premium formations" group (purple, crown), only when `usePremium().has("formations")` is on.
+If a saved lineup uses a premium formation and the module is off, it stays as the current value
+with a notice and **Save lineup** stays disabled until a standard formation is picked. After the
+first kick-off of the matchday the selector is disabled and says why. The API rejects a premium
+formation in a league without the module (422, no upstream write).
+
 ### Product captures
 
 Captured on 13 December 2026 (Europe/Madrid) from the running local React app.

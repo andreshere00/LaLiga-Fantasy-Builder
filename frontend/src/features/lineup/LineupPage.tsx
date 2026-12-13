@@ -45,6 +45,7 @@ import {
 import { usePitchFixtureStats } from "./usePitchFixtureStats";
 import { roleFromPositionId, unfilledLineupRoles } from "./lineupDraft";
 import { SquadPlayerActions } from "./SquadPlayerActions";
+import { PremiumMark } from "../../components/ui/PremiumMark";
 import { LineupMarketOptions } from "./LineupMarketOptions";
 import { TeamValueBox } from "./TeamValueBox";
 import { useLineupBoard } from "./useLineupBoard";
@@ -306,6 +307,7 @@ function LineupPageContent() {
               <span className="field-label">{t("Formation")}</span>
               {board.editable ? (
                 <Select.Root items={board.formationOptions} value={board.formationCode}
+                  disabled={board.formationLocked}
                   onValueChange={(value) => { if (value) board.setFormationCode(value); }}>
                   <Select.Trigger className="fb-select-trigger lineup-formation-trigger" aria-label={t("Formation")}>
                     <Select.Value />
@@ -319,12 +321,25 @@ function LineupPageContent() {
                     <Select.Positioner sideOffset={4} className="fb-select-positioner">
                       <Select.Popup className="fb-selection-popup">
                         <Select.List>
-                          {board.formationOptions.map((option) => (
+                          {board.formationOptions.filter((option) => !option.premium).map((option) => (
                             <Select.Item key={option.value} value={option.value} className="fb-item">
                               <Select.ItemText>{t(option.label)}</Select.ItemText>
                               <Select.ItemIndicator aria-hidden="true">←</Select.ItemIndicator>
                             </Select.Item>
                           ))}
+                          {board.formationOptions.some((option) => option.premium) ? (
+                            <Select.Group>
+                              <Select.GroupLabel className="fb-premium-group-label">
+                                <PremiumMark decorative /> {t("Premium formations")}
+                              </Select.GroupLabel>
+                              {board.formationOptions.filter((option) => option.premium).map((option) => (
+                                <Select.Item key={option.value} value={option.value} className="fb-item fb-premium-item">
+                                  <Select.ItemText>{t(option.label)}</Select.ItemText>
+                                  <Select.ItemIndicator aria-hidden="true">←</Select.ItemIndicator>
+                                </Select.Item>
+                              ))}
+                            </Select.Group>
+                          ) : null}
                         </Select.List>
                       </Select.Popup>
                     </Select.Positioner>
@@ -333,6 +348,14 @@ function LineupPageContent() {
               ) : (
                 <p className="formation-value">{board.formation}</p>
               )}
+              {board.editable && board.formationLocked ? (
+                <p className="fb-helper">{t("The matchday has started, so the formation is locked")}</p>
+              ) : null}
+              {board.editable && board.formationBlockedReason ? (
+                <p className="fb-helper fb-premium" role="status">
+                  <PremiumMark decorative /> {t(board.formationBlockedReason)}
+                </p>
+              ) : null}
             </div>
             <div className="control-block recommend">
               <span className="field-label">{t("Assistant")}</span>

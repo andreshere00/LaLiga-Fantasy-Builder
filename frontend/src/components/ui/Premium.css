@@ -24,3 +24,7 @@
   color: var(--fb-muted);
 }
 .fb-premium:is([aria-disabled="true"], [data-disabled], :disabled) .fb-premium-mark { opacity: 0.7; }
+
+/* Premium formations in the lineup selector. */
+.fb-premium-group-label { display: flex; align-items: center; gap: 6px; padding: 8px 12px 4px; font-size: var(--fb-widget-font-meta); font-weight: 600; text-transform: uppercase; color: var(--fb-premium); }
+.fb-item.fb-premium-item { border-left: 3px solid var(--fb-premium-line); }

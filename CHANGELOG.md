@@ -30,6 +30,9 @@ entry, not a claim that every optional provider or deployment gate is complete.
 - Managers can pick the captain from a player's options menu on the pitch when the league has the
   captain module. The action is premium-styled, moves the armband, clears it when the captain leaves
   the starting XI and locks after the first kick-off of the matchday.
+- Premium formations sit in their own purple, crowned group in the formation selector. A lineup that
+  uses one after the league admin switched the module off keeps it as the current value but cannot
+  be saved until a standard formation is picked, and the selector locks after the first kick-off.
 
 ### Documentation
 

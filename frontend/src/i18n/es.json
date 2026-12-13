@@ -2323,5 +2323,8 @@
   "Make captain": "Nombrar capitán",
   "Already your captain": "Ya es tu capitán",
   "Scores double when they play minutes": "Puntúa el doble si juega minutos",
-  "The matchday has started, so the captain is locked": "La jornada ya empezó, así que el capitán está bloqueado"
+  "The matchday has started, so the captain is locked": "La jornada ya empezó, así que el capitán está bloqueado",
+  "Premium formations": "Formaciones Premium",
+  "The matchday has started, so the formation is locked": "La jornada ya empezó, así que la formación está bloqueada",
+  "This formation is no longer available in your league. Pick another to save.": "Esta formación ya no está disponible en tu liga. Elige otra para guardar."
 }

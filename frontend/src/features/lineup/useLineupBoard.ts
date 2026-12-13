@@ -107,6 +107,9 @@ import {
   type TeamValueEvolutionSnapshot,
 } from "./teamValueEvolution";
 
+const PREMIUM_FORMATION_CODES: ReadonlySet<string> = new Set(DEFAULT_LINEUPS_AVAILABLE.premium);
+const FORMATION_UNAVAILABLE_REASON = "This formation is no longer available in your league. Pick another to save.";
+
 /** Why the captain cannot change: Fantasy locks the lineup at the first kick-off of the matchday. */
 const CAPTAIN_LOCKED_REASON = "The matchday has started, so the captain is locked";
 
@@ -160,7 +163,11 @@ export type LineupBoard = {
   applyBuilder: (candidate: BuilderCandidate, targetWeek: number) => boolean;
   ownSquad: boolean;
   formationCode: string | null;
-  formationOptions: { value: string; label: string }[];
+  formationOptions: { value: string; label: string; premium: boolean }[];
+  /** Fantasy locks the formation at the first kick-off of the matchday. */
+  formationLocked: boolean;
+  /** Set when the lineup uses a premium formation the league no longer offers: pick another to save. */
+  formationBlockedReason: string | null;
   setFormationCode: (code: string) => void;
   pitchSelection: PitchSelection | null;
   selectPitchPlayer: (role: PitchSelection["role"], playerId: string) => void;
@@ -674,9 +681,12 @@ export function useLineupBoard(options: UseLineupBoardOptions = {}): LineupBoard
 
   const formationOptions = useMemo(
     () => formationSelectOptions(premium.has("formations")
-      ? [...freeFormationCodes, ...DEFAULT_LINEUPS_AVAILABLE.premium] : freeFormationCodes, formationCode),
+      ? [...freeFormationCodes, ...DEFAULT_LINEUPS_AVAILABLE.premium] : freeFormationCodes, formationCode)
+      .map((option) => ({ ...option, premium: PREMIUM_FORMATION_CODES.has(option.value) })),
     [formationCode, freeFormationCodes, premium],
   );
+  const formationBlockedReason = !premium.isLoading && !premium.has("formations")
+    && formationCode != null && PREMIUM_FORMATION_CODES.has(formationCode) ? FORMATION_UNAVAILABLE_REASON : null;
 
   const saveMutation = useMutation({
     retry: false,
@@ -944,10 +954,13 @@ export function useLineupBoard(options: UseLineupBoardOptions = {}): LineupBoard
     ownSquad: isCaller,
     formationCode,
     formationOptions,
+    formationLocked: currentFixtureStarted,
+    formationBlockedReason,
     setFormationCode: (code: string) => {
-      if (!draft || !editable || activeTeamId == null || leagueKey.length === 0) return;
+      if (!draft || !editable || currentFixtureStarted || activeTeamId == null || leagueKey.length === 0) return;
       const sourceKey = lineupSourceKey(leagueKey, activeTeamId, week);
       if (activeKeyRef.current !== sourceKey) return;
+      if (PREMIUM_FORMATION_CODES.has(code) && !premium.has("formations")) return;
       const next = applyFormationCode(draft, squad, code);
       const stored: StoredDraft = { draft: next, dirty: true, captainId: captainKept(next, captainId) };
       draftsRef.current.set(sourceKey, stored);
@@ -1055,6 +1068,7 @@ export function useLineupBoard(options: UseLineupBoardOptions = {}): LineupBoard
       !draft ||
       !draftDirty ||
       !isDraftComplete(draft) ||
+      formationBlockedReason != null ||
       saveMutation.isPending,
     saveNoChangesTooltip:
       editable &&
