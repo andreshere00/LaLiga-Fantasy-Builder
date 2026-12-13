@@ -312,6 +312,9 @@ credential URL is written in the template. Compose supplies the token only to Au
 worker; the HTTP API never holds it. Refresh the installed Compose template through the
 provisioning/bootstrap path, as an image-only CI activation does not update it.
 
+Before rolling back to images older than the clause-protection rules, follow
+[Deploying a new kind of rule](../../docs/api/auto-market/README.md#deploying-a-new-kind-of-rule).
+
 ### Upgrading an existing installation for scouting
 
 The existing API image also runs `scouting-worker`; no sixth image, public port,

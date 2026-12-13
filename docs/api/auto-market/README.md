@@ -196,6 +196,20 @@ and evaluates at most two concurrently; errors are logged without provider detai
 hold that token; the HTTP API does not. The token must differ from `INTERNAL_SERVICE_TOKEN`
 and `SCOUTING_SERVICE_TOKEN`; Auth refuses to start in production otherwise.
 
+### Deploying a new kind of rule
+
+An API or worker image from before `raise` and `unlock` cannot read those rules: one of them fails
+the whole pass of its league, ordinary rules included. Deploy the API and the worker
+together, before the frontend that offers the options.
+
+Cancelling the rules is not enough before a rollback: the older API also reads the history. Put the
+older frontend back first so nobody arms another one, stop the worker, back up `fantasy_app`, and
+delete them. This also deletes their attempts and cannot be undone without the backup:
+
+```sql
+DELETE FROM auto_market_rules WHERE side = 'raise' OR trigger_kind = 'unlock';
+```
+
 ### Audit trail
 
 Each tick is a root trace span (`AutoMarketTick.tick`) with one INFO line. Every write the
