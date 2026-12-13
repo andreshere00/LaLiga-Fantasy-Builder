@@ -2,10 +2,11 @@
 import { mergeProps } from "@base-ui/react/merge-props";
 import { useRender } from "@base-ui/react/use-render";
 import "./StandingsPrimitives.css";
+import "./Premium.css";
 
 export function Badge({
   className = "", variant = "outline", render, ...props
-}: useRender.ComponentProps<"span"> & { variant?: "outline" | "success" | "warning" | "failure" }) {
+}: useRender.ComponentProps<"span"> & { variant?: "outline" | "success" | "warning" | "failure" | "premium" }) {
   return useRender({
     defaultTagName: "span",
     render,

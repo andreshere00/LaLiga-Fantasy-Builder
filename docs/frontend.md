@@ -205,6 +205,24 @@ product captures below come from a signed-in browser session with real league an
 player data. Screenshot assets live under [`docs/images/screenshots/`](images/screenshots/).
 Keep captions and screenshots in the same change.
 
+### Premium highlight
+
+Every LaLiga Fantasy Premium feature is shown in purple with a crown, in the light and
+the dark theme, so users can tell it from what every league has. Standard features and public data
+(for example the Ideal XI marker on a player week) are never marked.
+
+- Use the shared primitives, never a raw purple: `PremiumMark` (the crown; it follows
+  `currentColor`), `PremiumBadge` (crown plus label, `Badge variant="premium"`) and the
+  `fb-premium` class for a panel, row, tile or menu item that belongs to Premium.
+- Tokens in `design-system.css`: `--fb-premium` (text and crown), `--fb-premium-surface`
+  (tinted fill), `--fb-premium-line` (border) and `--fb-premium-ink` (text on a filled
+  accent). `--fb-purple` stays a general accent with unrelated uses.
+- Colour is never the only signal: the crown and the word "Premium" or the feature name carry
+  the meaning. The crown is decorative next to a visible label and has the accessible name
+  "Premium" when it stands alone.
+- A premium control that is switched off keeps the crown and a muted purple, and says why.
+- `src/styles/premiumTokens.test.ts` keeps text at 4.5:1 and borders at 3:1 in both themes.
+
 ### Product captures
 
 Captured on 13 December 2026 (Europe/Madrid) from the running local React app.

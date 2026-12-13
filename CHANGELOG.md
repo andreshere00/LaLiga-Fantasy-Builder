@@ -21,6 +21,9 @@ entry, not a claim that every optional provider or deployment gate is complete.
   Premium and its formations module is on, the same rule the API enforces.
 - Saving a lineup sends the captain only when the league offers the captain module, so a
   captain read back from Fantasy no longer blocks every save in leagues without it.
+- Premium features will be shown in purple with a crown in both themes, through shared `PremiumMark`,
+  `PremiumBadge` and `fb-premium` primitives and new `--fb-premium*` tokens, so users can tell them
+  from features every league has. Their contrast is checked in the light and dark theme.
 
 ### Documentation
 
