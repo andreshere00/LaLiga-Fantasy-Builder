@@ -225,11 +225,16 @@ test("weather failure and unknown match states do not block the lineup or falsel
 
 test("visible score polling shares requests, pauses when hidden, and does not poll weather every thirty seconds", async ({ page }) => {
   const api = await mockFixtureMatches(page);
+  // Completed reads only: StrictMode's double mount in development aborts and resends a request.
+  let finishedRoundReads = 0;
+  page.on("requestfinished", (request) => {
+    if (new URL(request.url()).pathname === "/api/calendar/weeks/7") finishedRoundReads++;
+  });
   await page.goto("/");
   await expect(page.locator(".fixture-matches-panel").getByText("Forecast 0°C · Clear")).toBeVisible();
   await page.clock.runFor(30_100);
   await expect.poll(() => api.calls.fixtures.get(8) ?? 0).toBeGreaterThan(1);
-  expect(api.calls.fixtures.get(7)).toBe(1);
+  expect(finishedRoundReads).toBe(1);
   expect(api.calls.weather).toBe(1);
   await page.evaluate(() => {
     Object.defineProperty(document, "visibilityState", { configurable: true, value: "hidden" });

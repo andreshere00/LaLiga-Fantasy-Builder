@@ -1,5 +1,13 @@
 .gate { width:min(560px,calc(100% - 32px)); margin:48px auto; padding:28px 24px; border:1px solid var(--fb-line); background:var(--fb-surface); color:var(--fb-secondary); text-align:left; }
 .gate h1 { margin:0 0 16px; font:400 28px/1.2 Anton,sans-serif; letter-spacing:.03em; text-transform:uppercase; color:var(--fb-tertiary); }
 .gate p { margin:0; line-height:1.5; }
-.gate .fb-button { margin-top:20px; }
-.gate-actions { display:flex; flex-wrap:wrap; gap:12px; }
+.gate > .fb-button { margin-top:20px; }
+.gate .gate-hint { margin-top:16px; color:var(--fb-muted); font-size:14px; }
+.gate .auth-legal { margin-top:16px; text-align:left; }
+.gate-actions { display:flex; flex-wrap:wrap; gap:12px; margin-top:20px; }
+.gate-actions > * { flex:1 1 180px; }
+/* Signed out: panel and tour sit side by side once there is room. */
+@media (min-width:1000px) {
+  .gate-layout { display:grid; grid-template-columns:minmax(360px,420px) minmax(0,1fr); gap:32px; align-items:start; width:min(1120px,calc(100% - 32px)); margin:48px auto 24px; }
+  .gate-layout .gate, .gate-layout .feature-carousel { width:auto; margin:0; }
+}

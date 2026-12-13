@@ -8,6 +8,7 @@ import { authClient } from "./auth-client";
 import { useAuth } from "./AuthProvider";
 import { passwordIssueMessages, type PasswordIssue } from "./passwordPolicy";
 import { ProviderLogo, type SocialProvider } from "./ProviderLogo";
+import { LegalConsent } from "./LegalConsent";
 import "./AuthPages.css";
 
 const providers = ["google", "facebook", "apple"] as const;
@@ -278,6 +279,7 @@ export function AuthPage() {
         : pathname === "/register" ? <><p>{t("Already have an account?")}</p><Link to="/sign-in" className={buttonVariants({ variant: "outline", className: "auth-sign-in-link" })}>{t("Sign in")}</Link></>
           : <><Link to="/sign-in">{t("Back to sign in")}</Link>{pathname !== "/forgot-password" && <Link to="/forgot-password">{t("Forgot password?")}</Link>}</>}
     </nav>
+    {(pathname === "/sign-in" || pathname === "/register") && <LegalConsent />}
     {social && <aside className="auth-connection-note"><span className="auth-note-mark" aria-hidden="true">↗</span><p><strong>{t("Next: connect your LaLiga account")}</strong><br />{t("After sign-in, we’ll take you to LaLiga to authorize access to your Fantasy team.")}</p></aside>}
   </section>;
 }
