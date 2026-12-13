@@ -247,6 +247,13 @@ the formation so they leave it clears it. After the first kick-off of the matchd
 disabled with the reason. The lineup write sends `captain` only when the module is on and the
 captain is in the XI, so a Standard league save never carries the key.
 
+### Captain notices and lock time
+
+When an edit takes the captain out of the starting XI, a premium-styled note says the armband was
+cleared until a captain is picked again. Captain tiles show a visible "C" (purple with a crown's
+colour in a Premium league), explained by a one-line legend under the pitch. Both controls show the
+time left before the matchday lock while the lineup is open.
+
 ### Premium formations
 
 The formation selector lists the free formations first and the premium ones in their own

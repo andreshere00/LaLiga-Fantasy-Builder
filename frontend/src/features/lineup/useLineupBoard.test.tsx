@@ -782,6 +782,30 @@ describe("useLineupBoard fixture standing", () => {
     await swapInBench(result);
 
     expect(result.current.captainId).toBeNull();
+    expect(result.current.captainNotice).toContain("armband was cleared");
+
+    act(() => result.current.captainControl?.makeCaptain("m1"));
+
+    expect(result.current.captainNotice).toBeNull();
+  });
+
+  it("useLineupBoard_captainModuleOff_showsNoCaptainNotice", async () => {
+    withEntitlements(true, false);
+    const { result } = renderHook(() => useLineupBoard(), { wrapper: Wrapper });
+    await loadCallerBoard(result);
+
+    await swapInBench(result);
+
+    expect(result.current.captainNotice).toBeNull();
+  });
+
+  it("useLineupBoard_matchdayStarted_hasNoLockCountdown", async () => {
+    api.fixtureStarted = true;
+    withEntitlements(true, true);
+    const { result } = renderHook(() => useLineupBoard(), { wrapper: Wrapper });
+    await waitFor(() => expect(result.current.formationLocked).toBe(true));
+
+    expect(result.current.lockCountdown).toBeNull();
   });
 
   it("useLineupBoard_matchdayStarted_locksTheCaptain", async () => {

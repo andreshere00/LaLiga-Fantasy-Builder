@@ -111,6 +111,9 @@ const PREMIUM_FORMATION_CODES: ReadonlySet<string> = new Set(DEFAULT_LINEUPS_AVA
 const FORMATION_UNAVAILABLE_REASON = "This formation is no longer available in your league. Pick another to save.";
 
 /** Why the captain cannot change: Fantasy locks the lineup at the first kick-off of the matchday. */
+/** Shown when an edit takes the captain out of the starting XI. */
+const CAPTAIN_CLEARED_NOTICE = "The captain left the starting XI, so the armband was cleared. Pick a new captain.";
+
 const CAPTAIN_LOCKED_REASON = "The matchday has started, so the captain is locked";
 
 /** The captain stays only while still in the starting XI; picking them out of it clears the armband. */
@@ -138,6 +141,10 @@ export type LineupBoard = {
   groups: LineupGroup[];
   captainId: string | null;
   /** Captain controls: null unless the league has the captain module and the lineup is yours. */
+  /** Why the armband was cleared by the last edit; null once a captain is picked again. */
+  captainNotice: string | null;
+  /** Time left until the matchday lock, when the lineup is still open. */
+  lockCountdown: string | null;
   captainControl: { blockedReason: string | null; makeCaptain: (playerId: string) => void } | null;
   squad: SquadCard[];
   squadPicker: SquadCard[];
@@ -255,6 +262,7 @@ export function useLineupBoard(options: UseLineupBoardOptions = {}): LineupBoard
   const weekBeforePeekRef = useRef<number | null>(null);
   const [activeDraft, setActiveDraft] = useState<StoredDraft | null>(null);
   const [pitchSelection, setPitchSelection] = useState<PitchSelection | null>(null);
+  const [captainNotice, setCaptainNotice] = useState<string | null>(null);
   const [pastFixtureNoticeOpen, setPastFixtureNoticeOpen] = useState(false);
   const [opponentLineupNoticeOpen, setOpponentLineupNoticeOpen] = useState(false);
   const [squadSearch, setSquadSearch] = useState("");
@@ -797,6 +805,13 @@ export function useLineupBoard(options: UseLineupBoardOptions = {}): LineupBoard
     setTeamValueRequested(true);
   }, []);
 
+  /** Keeps the captain while in the XI; otherwise clears the armband and says so. */
+  const keepCaptain = (next: LineupDraft): string | null => {
+    const kept = captainKept(next, captainId);
+    if (captainId && kept == null) setCaptainNotice(CAPTAIN_CLEARED_NOTICE);
+    return kept;
+  };
+
   const currentFixtureCountdown = ((): string | null => {
     if (!lineupUsesCurrent) return null;
     const kickoffMs =
@@ -888,6 +903,8 @@ export function useLineupBoard(options: UseLineupBoardOptions = {}): LineupBoard
     requestTeamValueHistory,
     groups,
     captainId,
+    captainNotice: premium.has("captain") && editable ? captainNotice : null,
+    lockCountdown: editable && !currentFixtureStarted ? currentFixtureCountdown : null,
     captainControl: premium.has("captain") && editable
       ? {
         blockedReason: currentFixtureStarted ? CAPTAIN_LOCKED_REASON : null,
@@ -896,6 +913,7 @@ export function useLineupBoard(options: UseLineupBoardOptions = {}): LineupBoard
           const sourceKey = lineupSourceKey(leagueKey, activeTeamId, week);
           if (activeKeyRef.current !== sourceKey || !allDraftPlayerIds(draft).has(playerId)) return;
           const stored: StoredDraft = { draft, dirty: true, captainId: playerId };
+          setCaptainNotice(null);
           draftsRef.current.set(sourceKey, stored);
           setActiveDraft(stored);
         },
@@ -943,8 +961,7 @@ export function useLineupBoard(options: UseLineupBoardOptions = {}): LineupBoard
       const sourceKey = lineupSourceKey(leagueKey, activeTeamId, targetWeek);
       const next = builderDraft(candidate, squad, formationOptions.map((f) => f.value));
       if (!next) return false;
-      const selectedIds = new Set([...next.goalkeeper, ...next.defender, ...next.midfield, ...next.striker]);
-      const stored: StoredDraft = { draft: next, dirty: true, captainId: captainId && selectedIds.has(captainId) ? captainId : null };
+      const stored: StoredDraft = { draft: next, dirty: true, captainId: keepCaptain(next) };
       draftsRef.current.set(sourceKey, stored);
       setRequestedWeek(targetWeek);
       setActiveDraft(stored);
@@ -962,7 +979,7 @@ export function useLineupBoard(options: UseLineupBoardOptions = {}): LineupBoard
       if (activeKeyRef.current !== sourceKey) return;
       if (PREMIUM_FORMATION_CODES.has(code) && !premium.has("formations")) return;
       const next = applyFormationCode(draft, squad, code);
-      const stored: StoredDraft = { draft: next, dirty: true, captainId: captainKept(next, captainId) };
+      const stored: StoredDraft = { draft: next, dirty: true, captainId: keepCaptain(next) };
       draftsRef.current.set(sourceKey, stored);
       setActiveDraft(stored);
     },
@@ -989,7 +1006,7 @@ export function useLineupBoard(options: UseLineupBoardOptions = {}): LineupBoard
       const sourceKey = lineupSourceKey(leagueKey, activeTeamId, week);
       if (activeKeyRef.current !== sourceKey) return;
       const next = applyPitchPick(draft, pitchSelection, playerId, squad);
-      const stored: StoredDraft = { draft: next, dirty: true, captainId: captainKept(next, captainId) };
+      const stored: StoredDraft = { draft: next, dirty: true, captainId: keepCaptain(next) };
       draftsRef.current.set(sourceKey, stored);
       setActiveDraft(stored);
       setPitchSelection(null);
@@ -1000,7 +1017,7 @@ export function useLineupBoard(options: UseLineupBoardOptions = {}): LineupBoard
       if (activeKeyRef.current !== sourceKey) return;
       const next = applyPitchPick(draft, selection, playerId, squad);
       if (next === draft) return;
-      const stored: StoredDraft = { draft: next, dirty: true, captainId: captainKept(next, captainId) };
+      const stored: StoredDraft = { draft: next, dirty: true, captainId: keepCaptain(next) };
       draftsRef.current.set(sourceKey, stored);
       setActiveDraft(stored);
       setPitchSelection(null);
@@ -1043,6 +1060,7 @@ export function useLineupBoard(options: UseLineupBoardOptions = {}): LineupBoard
       const original = draftFromGroups(serverGroups, serverTactical);
       if (!original) return;
       const stored: StoredDraft = { draft: original, dirty: false, captainId: serverCaptainId };
+      setCaptainNotice(null);
       draftsRef.current.set(sourceKey, stored);
       setActiveDraft(stored);
       setPitchSelection(null);

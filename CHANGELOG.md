@@ -33,6 +33,9 @@ entry, not a claim that every optional provider or deployment gate is complete.
 - Premium formations sit in their own purple, crowned group in the formation selector. A lineup that
   uses one after the league admin switched the module off keeps it as the current value but cannot
   be saved until a standard formation is picked, and the selector locks after the first kick-off.
+- The captain armband shows a visible "C" in the premium colour with a legend, tells you when it is
+  cleared because the captain left the XI, and the formation and captain controls show the time left
+  before the matchday lock. Premium formations carry a Premium badge.
 
 ### Documentation
 

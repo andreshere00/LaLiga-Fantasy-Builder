@@ -294,6 +294,9 @@
   .squad-grid .player-starter-probability { padding:1px 2px; font-size:10px; letter-spacing:-.02em; }
   .squad-grid .player-form-badge { width:16px; }
 }
+.player-captain-mark { flex:none; margin-left:4px; padding:0 4px; border:1px solid currentColor; font-size:.8em; font-weight:700; line-height:1.3; }
+.player-tile.is-captain-premium .player-name { border-top-color:var(--fb-premium-line); }
+.player-tile.is-captain-premium .player-captain-mark { background:var(--fb-premium); border-color:var(--fb-premium); color:var(--fb-premium-ink); }
 .player-tile.is-position-needed.is-captain .player-name {
   border-top-color:var(--fb-ink-on-status);
 }

@@ -45,6 +45,7 @@ import {
 import { usePitchFixtureStats } from "./usePitchFixtureStats";
 import { roleFromPositionId, unfilledLineupRoles } from "./lineupDraft";
 import { SquadPlayerActions } from "./SquadPlayerActions";
+import { PremiumBadge } from "../../components/ui/PremiumBadge";
 import { PremiumMark } from "../../components/ui/PremiumMark";
 import { LineupMarketOptions } from "./LineupMarketOptions";
 import { TeamValueBox } from "./TeamValueBox";
@@ -335,6 +336,7 @@ function LineupPageContent() {
                               {board.formationOptions.filter((option) => option.premium).map((option) => (
                                 <Select.Item key={option.value} value={option.value} className="fb-item fb-premium-item">
                                   <Select.ItemText>{t(option.label)}</Select.ItemText>
+                                  <PremiumBadge />
                                   <Select.ItemIndicator aria-hidden="true">←</Select.ItemIndicator>
                                 </Select.Item>
                               ))}
@@ -350,6 +352,9 @@ function LineupPageContent() {
               )}
               {board.editable && board.formationLocked ? (
                 <p className="fb-helper">{t("The matchday has started, so the formation is locked")}</p>
+              ) : null}
+              {board.lockCountdown ? (
+                <p className="fb-helper">{t("Formation and captain lock in {{0}}", { 0: board.lockCountdown })}</p>
               ) : null}
               {board.editable && board.formationBlockedReason ? (
                 <p className="fb-helper fb-premium" role="status">
@@ -486,6 +491,16 @@ function LineupPageContent() {
                 <span className="pitch-opponent-lock-label">{t("Lineup unavailable")}</span>
               </button>
             ) : null}
+            {board.captainControl ? (
+              <p className="pitch-note fb-premium" role="note">
+                <PremiumMark decorative /> {t("C marks your captain, who scores double when they play minutes.")}
+              </p>
+            ) : null}
+            {board.captainNotice ? (
+              <p className="pitch-note fb-premium" role="status">
+                <PremiumMark decorative /> {t(board.captainNotice)}
+              </p>
+            ) : null}
             {board.lineupLoading ? <p className="pitch-note">{t("Loading lineup…")}</p> : null}
             {board.lineupMessage ? (
               <p className="pitch-note" role="alert">
@@ -560,6 +575,7 @@ function LineupPageContent() {
                               <PlayerTile
                                 name={player.name}
                                 captain={!empty && player.id === board.captainId}
+                                captainPremium={board.captainControl != null}
                                 variant="pitch"
                                 empty={empty}
                                 photoUrl={player.photoUrl}
