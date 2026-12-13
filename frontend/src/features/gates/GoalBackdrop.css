@@ -3,15 +3,18 @@
 .goal-backdrop { flex:none; width:min(72%,760px); height:auto; margin:24px auto; opacity:.85; pointer-events:none; }
 .goal-backdrop path, .goal-backdrop rect, .goal-backdrop circle { stroke-linecap:round; stroke-linejoin:round; }
 .goal-backdrop-ground { stroke:var(--fb-line); stroke-width:2; }
-.goal-backdrop-net path { stroke:var(--fb-line); stroke-width:1; }
-.goal-backdrop-frame { fill:none; stroke:var(--fb-control-line); stroke-width:5; }
-.goal-backdrop-skin, .goal-backdrop-skin-line { fill:var(--fb-coral); }
-.goal-backdrop-skin-line { fill:none; stroke:var(--fb-coral); stroke-width:11; }
-.goal-backdrop-sock-line { fill:none; stroke:var(--fb-cyan); stroke-width:11; }
-.goal-backdrop-boot { fill:var(--fb-tertiary); }
+.goal-backdrop-net path { stroke:var(--fb-control-line); stroke-width:1; opacity:.55; }
+.goal-backdrop-frame, .goal-backdrop-frame-back { fill:none; stroke:var(--fb-secondary); }
+.goal-backdrop-frame { stroke-width:7; stroke-linecap:square; }
+.goal-backdrop-frame-back { stroke-width:3; opacity:.6; }
+/* Skin is black on the light theme and white on the dark one, so it always contrasts. */
+.goal-backdrop-skin { fill:var(--fb-tertiary); }
+.goal-backdrop-skin-line { fill:none; stroke:var(--fb-tertiary); stroke-width:11; }
+.goal-backdrop-sock-line { fill:none; stroke:var(--fb-primary); stroke-width:11; }
+.goal-backdrop-boot { fill:var(--fb-secondary); }
 .goal-backdrop-shorts { fill:var(--fb-secondary); }
-.goal-backdrop-shirt { fill:var(--fb-purple); }
-.goal-backdrop-hair { fill:var(--fb-secondary); }
+.goal-backdrop-shirt { fill:var(--fb-primary); }
+.goal-backdrop-hair { fill:var(--fb-muted); }
 .goal-backdrop-ball { fill:var(--fb-surface); stroke:var(--fb-tertiary); stroke-width:2.5; }
 .goal-backdrop-panel { fill:var(--fb-tertiary); }
 .goal-backdrop-ring { fill:none; stroke:var(--fb-primary); stroke-width:2; opacity:0; transform-box:fill-box; transform-origin:center; }
