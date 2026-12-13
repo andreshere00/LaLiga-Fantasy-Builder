@@ -2313,5 +2313,8 @@
   "Pays the release clause when its protection ends, at most {{0}}% over the market value, if your cash covers it.": "Paga la cláusula cuando termine su protección, como máximo un {{0}}% sobre el valor de mercado, si tu saldo lo cubre.",
   "{{0}} (release clause)": "{{0}} (cláusula)",
   "Raise clause automatically…": "Subir cláusula automáticamente…",
-  "Choose a player to set up an auto-sell or a clause raise for them.": "Elige un jugador para configurar su venta automática o una subida de cláusula."
+  "Choose a player to set up an auto-sell or a clause raise for them.": "Elige un jugador para configurar su venta automática o una subida de cláusula.",
+  "The clause protection ended before the rule could act.": "La protección de la cláusula terminó antes de que la regla pudiera actuar.",
+  "Rule cancelled. It will not raise the release clause.": "Regla cancelada. No subirá la cláusula.",
+  "Cancel the rule for {{0}}? It will not raise the release clause.": "¿Cancelar la regla de {{0}}? No subirá la cláusula."
 }

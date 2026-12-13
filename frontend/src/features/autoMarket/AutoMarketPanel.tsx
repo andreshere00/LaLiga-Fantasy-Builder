@@ -2,6 +2,7 @@ import { useId, useRef, useState } from "react";
 import type { AutoRule } from "../../api/autoMarket";
 import type { SquadCard } from "../../api/mappers";
 import { formatEuro } from "../../api/format";
+import { usePlayersCatalogQuery } from "../../api/queries";
 import { Badge } from "../../components/ui/Badge";
 import { Button } from "../../components/ui/Button";
 import { Dialog } from "../../components/ui/Dialog";
@@ -9,7 +10,7 @@ import { Field, FieldDescription, FieldLabel } from "../../components/ui/Fields"
 import { Tabs, TabsList, TabsPanel, TabsTab } from "../../components/ui/Tabs";
 import { t, useTranslation } from "../../i18n";
 import { dateFormatter } from "../../i18n/format";
-import { AutoBuySearch } from "./AutoBuySearch";
+import { AutoBuySearch, candidates } from "./AutoBuySearch";
 import { FavoritesField, useFavoriteCandidates } from "./FavoritesRules";
 import { FavoritesRulesDialog } from "./FavoritesRulesDialog";
 import { BulkSellDialog } from "./BulkSellDialog";
@@ -25,10 +26,10 @@ const clauseOf = (card: SquadCard | undefined) => ({
   amount: card?.buyoutClause ?? null, unlockAt: card?.clauseUnlockAt ?? null,
 });
 
-function targetOf(rule: AutoRule, squad: readonly SquadCard[]): AutoRuleTarget {
+function targetOf(rule: AutoRule, squad: readonly SquadCard[], marketValue: number | null): AutoRuleTarget {
   return {
     side: rule.side, playerId: rule.playerId, playerTeamId: rule.playerTeamId, name: rule.playerName,
-    marketValue: rule.baselineValue,
+    marketValue,
     listed: rule.side === "buy" && rule.target === "market",
     // A rival's entry is not in the squad, so its clause and date stay unknown here.
     clause: rule.side === "buy" && rule.target === "market" ? null
@@ -91,7 +92,9 @@ function RuleItem({ rule, busy, confirmingId, onEdit, onRequestCancel, onKeep, o
       {reason ? <p className="auto-rule-reason">{reason}</p> : null}
       {isLive(rule.state) && confirmingId === rule.id ? (
         <div className="auto-rule-confirmation" role="group" aria-label={t("Confirm cancellation")}>
-          <p>{t(listOnly ? "Cancel the rule for {{0}}? The player will not be listed again; a current listing stays on the market." : "Cancel the rule for {{0}}? Nothing will be bought or sold for it.", { 0: rule.playerName })}</p>
+          <p>{t(listOnly ? "Cancel the rule for {{0}}? The player will not be listed again; a current listing stays on the market."
+            : rule.side === "raise" ? "Cancel the rule for {{0}}? It will not raise the release clause."
+            : "Cancel the rule for {{0}}? Nothing will be bought or sold for it.", { 0: rule.playerName })}</p>
           <div className="auto-rule-actions">
             <Button autoFocus variant="outline" shape="square" disabled={busy} onClick={onKeep}>
               {t("Keep rule")}</Button>
@@ -177,10 +180,14 @@ function AutoMarketSheet({ auto, squad, open: controlled, onOpenChange, showTrig
   const [confirmingId, setConfirmingId] = useState<AutoRule["id"] | null>(null);
   // Selling and buying are separate tasks: one tab at a time keeps the sheet short.
   const [side, setSide] = useState<TradeSide>("sell");
+  // The buying tab loads the catalog; this only reads it, so an edit shows today's value, not the armed one.
+  const catalog = usePlayersCatalogQuery(false);
+  const valueOf = (playerId: string) => squad.find((card) => card.masterPlayerId === playerId)?.marketValue
+    ?? candidates(catalog.data).find(({ target }) => target.playerId === playerId)?.target.marketValue ?? null;
   const listProps: RuleActions = {
     busy,
     confirmingId,
-    onEdit: (rule) => { setOpen(false); auto.openRule(targetOf(rule, squad), rule); },
+    onEdit: (rule) => { setOpen(false); auto.openRule(targetOf(rule, squad, valueOf(rule.playerId)), rule); },
     onRequestCancel: (rule) => setConfirmingId(rule.id),
     onKeep: () => setConfirmingId(null),
     onConfirmCancel: (rule) => auto.cancel.mutate(rule, { onSettled: () => setConfirmingId(null) }),
@@ -255,8 +262,11 @@ function AutoMarketSheet({ auto, squad, open: controlled, onOpenChange, showTrig
         <AutoBuySearch open={open} onPick={(target) => {
           const existing = auto.liveRuleFor(target.playerId, "buy");
           setOpen(false);
-          if (existing) auto.openRule({ ...target, marketValue: existing.baselineValue }, existing);
-          else auto.openRule(target);
+          if (existing) {
+            auto.openRule({
+              ...targetOf(existing, squad, target.marketValue), photoUrl: target.photoUrl, teamBadgeUrl: target.teamBadgeUrl,
+            }, existing);
+          } else auto.openRule(target);
         }} />
         <FavoritesField side="buy" players={favorites.buys} hasFavorites={favorites.hasFavorites}
           onLaunch={() => { setOpen(false); auto.clearBulkMessage(); setFavoritesSide("buy"); }} />

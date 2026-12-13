@@ -398,6 +398,37 @@ describe("AutoMarketPanel", () => {
     expect(calls.filter((call) => call.method === "DELETE")).toEqual([]);
   });
 
+  it("AutoMarketPanel_cancelling_a_clause_raise_says_the_clause_will_not_rise", async () => {
+    rules = [rule({ side: "raise", target: "clause", triggerKind: "unlock", priceMode: "market_value" })];
+    mount();
+    await screen.findByRole("button", { name: "Auto market, 1 active" });
+    await openPanel(1);
+    fireEvent.click(screen.getByRole("button", { name: "Cancel rule for Pedri (release clause)" }));
+    expect(screen.getByText("Cancel the rule for Pedri? It will not raise the release clause.")).toBeTruthy();
+    fireEvent.click(within(screen.getByRole("group", { name: "Confirm cancellation" })).getByRole("button", { name: "Cancel rule" }));
+    await waitFor(() => expect(notify).toHaveBeenCalledWith("Rule cancelled. It will not raise the release clause."));
+  });
+
+  it("AutoMarketPanel_editing_a_rule_shows_the_current_value_not_the_armed_one", async () => {
+    rules = [
+      rule({ playerId: "9", playerTeamId: "s9", playerName: "Ferran" }),
+      rule({ id: 2, side: "buy", playerId: "55", playerTeamId: null, playerName: "Lamine", maxSpend: 95_000_000 }),
+    ];
+    const { client } = mount();
+    await screen.findByRole("button", { name: "Auto market, 2 active" });
+    await openPanel(2);
+    fireEvent.click(screen.getByRole("button", { name: "Edit rule for Ferran" }));
+    expect((await screen.findByText("Market value now:", { exact: false })).textContent).toContain("60,000,000 €");
+    fireEvent.click(screen.getByRole("button", { name: "Cancel" }));
+    await waitFor(() => expect(screen.queryByText("Market value now:", { exact: false })).toBeNull());
+
+    const panel = await openPanel(2);
+    openBuying(panel);
+    await waitFor(() => expect(client.isFetching()).toBe(0));
+    fireEvent.click(screen.getByRole("button", { name: "Edit rule for Lamine" }));
+    expect((await screen.findByText("Market value now:", { exact: false })).textContent).toContain("90,000,000 €");
+  });
+
   it("AutoMarketPanel_an_executing_rule_cannot_be_edited_or_cancelled", async () => {
     rules = [rule({ state: "executing" })];
     mount();

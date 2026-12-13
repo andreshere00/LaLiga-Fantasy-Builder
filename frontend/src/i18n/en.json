@@ -2313,5 +2313,8 @@
   "Pays the release clause when its protection ends, at most {{0}}% over the market value, if your cash covers it.": "Pays the release clause when its protection ends, at most {{0}}% over the market value, if your cash covers it.",
   "{{0}} (release clause)": "{{0}} (release clause)",
   "Raise clause automatically…": "Raise clause automatically…",
-  "Choose a player to set up an auto-sell or a clause raise for them.": "Choose a player to set up an auto-sell or a clause raise for them."
+  "Choose a player to set up an auto-sell or a clause raise for them.": "Choose a player to set up an auto-sell or a clause raise for them.",
+  "The clause protection ended before the rule could act.": "The clause protection ended before the rule could act.",
+  "Rule cancelled. It will not raise the release clause.": "Rule cancelled. It will not raise the release clause.",
+  "Cancel the rule for {{0}}? It will not raise the release clause.": "Cancel the rule for {{0}}? It will not raise the release clause."
 }

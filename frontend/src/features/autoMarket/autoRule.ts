@@ -345,6 +345,7 @@ const REASONS: Record<string, string> = {
   ownership_changed: "The player changed owner.",
   interrupted: "The result is unknown. Check your market and squad.",
   deadline_passed: "The deadline passed before the value was reached.",
+  protection_ended: "The clause protection ended before the rule could act.",
   listing_ended: "The listing ended without an offer you set to accept.",
   already_listed: "The player was already on the market.",
   over_max_spend: "The price is above the most this rule may spend.",

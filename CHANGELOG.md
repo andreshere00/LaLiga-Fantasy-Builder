@@ -13,6 +13,7 @@ entry, not a claim that every optional provider or deployment gate is complete.
 - The rule dialogs offer the three options: *Its protection ends* when paying a release clause, *Before the clause protection ends* when selling, and **Raise clause automatically…** for a player in the *Selling* tab. Each previews when it acts and what it can cost.
 - A sell or raise tied to the protection expires (`protection_ended`) if it could not act in time, instead of acting late. While one is armed, a failed pass is retried within five minutes.
 - Fixed: a clause buy no longer fails for good when LaLiga omits the squad entry id; it waits for the next check.
+- Fixed: editing a rule shows the player's market value now, not the value when it was armed.
 
 ### Documentation
 

@@ -1218,6 +1218,9 @@ The arm dialog (`features/autoMarket/AutoRuleDialog.tsx`) asks only what a rule 
     guaranteed.
   - *Raise release clause:* a percentage (0.1–500%, 5 by default). The preview shows the clause
     before and after and the cash it needs; it acts 15 minutes before the protection ends.
+  - A sell or raise that could not act before the protection ended shows as *Expired*, with the reason.
+- **Editing** shows the player's market value now, not the one when the rule was armed, or a dash
+  while it is unknown.
 - Amounts are shown with the locale's thousands separator and regrouped when the field
   loses focus; either separator is accepted while typing.
 - **Optional deadline:** a day, taken as the end of that local day.

@@ -109,7 +109,11 @@ function useAutoMarketState(money: number | null) {
   });
   const cancel = useMutation({
     mutationFn: (rule: AutoRule) => autoMarketRequest(token, autoMarketPaths.rule(league, rule.id), autoResultSchema, "DELETE"),
-    onSuccess: () => { notify("Rule cancelled. Nothing will be bought or sold for it."); return invalidate(); },
+    onSuccess: (_, rule) => {
+      notify(rule.side === "raise" ? "Rule cancelled. It will not raise the release clause."
+        : "Rule cancelled. Nothing will be bought or sold for it.");
+      return invalidate();
+    },
     onError: () => notify("The rule could not be cancelled. Try again.", "error"),
   });
 
