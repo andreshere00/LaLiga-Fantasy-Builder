@@ -1,4 +1,4 @@
 .legal-page { text-align: left; max-width: 760px; }
 .legal-page .legal-updated { color: var(--fb-muted); font-size: 14px; }
 .legal-page h2 { margin: 28px 0 8px; font-size: 18px; color: var(--fb-secondary); }
-.legal-page p { line-height: 1.6; }
+.legal-page p { margin: 0 0 12px; line-height: 1.6; }
