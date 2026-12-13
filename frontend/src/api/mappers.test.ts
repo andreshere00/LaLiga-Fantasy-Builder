@@ -171,6 +171,8 @@ describe("squadCards", () => {
         totalPoints: null,
         isMvp: false,
         marketValue: null,
+        buyoutClause: null,
+        clauseUnlockAt: null,
         onMarket: false,
         listingId: null,
         salePrice: null,
@@ -187,11 +189,21 @@ describe("squadCards", () => {
         totalPoints: null,
         isMvp: false,
         marketValue: null,
+        buyoutClause: null,
+        clauseUnlockAt: null,
         onMarket: false,
         listingId: null,
         salePrice: null,
       },
     ]);
+  });
+
+  it("squadCards_reads_the_release_clause_and_when_its_protection_ends", () => {
+    const [card] = squadCards([{
+      playerTeamId: "pt-1", buyoutClause: 12_000_000, buyoutClauseLockedEndTime: "2026-12-20T10:00:00Z",
+    }], null);
+    expect(card.buyoutClause).toBe(12_000_000);
+    expect(card.clauseUnlockAt).toBe(Date.parse("2026-12-20T10:00:00Z"));
   });
 
   it("squadCards_reads_market_value_and_listing", () => {

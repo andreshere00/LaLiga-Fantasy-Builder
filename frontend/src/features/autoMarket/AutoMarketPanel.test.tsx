@@ -176,6 +176,44 @@ describe("AutoMarketPanel", () => {
     });
   });
 
+  it("AutoMarketPanel_raise_clause_arms_a_raise_for_the_chosen_squad_entry", async () => {
+    mount([squad({ buyoutClause: 80_000_000, clauseUnlockAt: Date.now() + 86_400_000 })]);
+    await openPanel();
+    const raise = screen.getByRole("button", { name: "Raise clause automatically…" }) as HTMLButtonElement;
+    expect(raise.disabled).toBe(true);
+    fireEvent.click(screen.getByRole("radio"));
+    fireEvent.click(raise);
+    fireEvent.change(await screen.findByLabelText("Raise the clause by (%)"), { target: { value: "12,5" } });
+    expect(screen.getByRole("status").textContent).toContain("from 80,000,000 € to 90,000,000 €");
+    fireEvent.click(screen.getByRole("button", { name: "Arm clause raise" }));
+    await waitFor(() => expect(notify).toHaveBeenCalledWith("Clause raise armed. It will run once."));
+    expect(calls.find((call) => call.method === "POST")?.body).toEqual({
+      side: "raise", target: "clause", playerId: "9", playerTeamId: "s9",
+      triggerKind: "unlock", triggerPercent: 12.5, priceMode: "threshold",
+    });
+  });
+
+  it("AutoMarketPanel_shows_sell_and_raise_rules_of_one_player_with_distinct_controls", async () => {
+    const unlock = { triggerKind: "unlock", target: "clause" } as const;
+    rules = [
+      rule({ triggerKind: "unlock", triggerPercent: null, hoursBefore: 24, priceMode: "market_value" }),
+      rule({ id: 2, ...unlock, side: "raise", triggerPercent: 10 }),
+      rule({ id: 3, ...unlock, side: "buy", playerName: "Gavi", triggerPercent: 0 }),
+      rule({ id: 4, ...unlock, side: "buy", playerName: "Nico", triggerPercent: null }),
+    ];
+    mount();
+    await screen.findByRole("button", { name: "Auto market, 4 active" });
+    const panel = await openPanel(4);
+    expect(within(panel).getByRole("tab", { name: "Selling (2)" })).toBeTruthy();
+    expect(within(panel).getByText(/Lists the player 24 h before/)).toBeTruthy();
+    expect(within(panel).getByText(/Raises the release clause by 10% just before/)).toBeTruthy();
+    expect(within(panel).getByRole("button", { name: "Cancel rule for Pedri" })).toBeTruthy();
+    expect(within(panel).getByRole("button", { name: "Cancel rule for Pedri (release clause)" })).toBeTruthy();
+    openBuying(panel);
+    expect(await within(panel).findByText(/at most 0% over the market value/)).toBeTruthy();
+    expect(within(panel).getByText(/with no price limit/)).toBeTruthy();
+  });
+
   it("AutoMarketPanel_list_all_arms_one_list_only_rule_per_player_without_a_live_sell_rule", async () => {
     rules = [rule({ playerId: "7" })];
     mount([squad(), squad({ id: "s8", masterPlayerId: "8", name: "Gavi" }), squad({ id: "s7", masterPlayerId: "7", name: "Pedri" }),
@@ -304,7 +342,7 @@ describe("AutoMarketPanel", () => {
     expect(screen.queryByText(/^Permission to act expires on/)).toBeNull();
     fireEvent.click(screen.getByRole("button", { name: "Renew permission" }));
     const confirmation = screen.getByRole("group", { name: "Confirm renewal" });
-    expect(within(confirmation).getByText("Selling rules: 1. Buying rules, which can spend money: 1.")).toBeTruthy();
+    expect(within(confirmation).getByText("Selling rules: 1. Buying and clause rules, which can spend money: 1.")).toBeTruthy();
     expect(calls.filter((call) => call.method !== "GET")).toEqual([]);
     status = "active";
     grantExpiresAt = "2099-02-15T12:00:00Z";

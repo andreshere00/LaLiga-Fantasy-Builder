@@ -1,9 +1,9 @@
 import { z } from "zod";
 
 const date = z.iso.datetime({ offset: true });
-const side = z.enum(["sell", "buy"]);
+const side = z.enum(["sell", "buy", "raise"]);
 const target = z.enum(["market", "clause"]);
-const triggerKind = z.enum(["relative", "absolute", "none"]);
+const triggerKind = z.enum(["relative", "absolute", "none", "unlock"]);
 const priceMode = z.enum(["threshold", "market_value"]);
 const amount = z.number().int().positive().max(999_999_999);
 const identifier = z.string().min(1).max(128).regex(/^[^/\s?#]+$/);
@@ -17,7 +17,8 @@ export const autoRuleWriteSchema = z.object({
   side, target, playerId: z.string().regex(/^[0-9]{1,10}$/),
   playerTeamId: identifier.optional(),
   triggerKind,
-  triggerPercent: z.number().min(0.1).max(500).optional(),
+  triggerPercent: z.number().min(0).max(500).optional(),
+  hoursBefore: z.number().int().min(1).max(168).optional(),
   triggerAmount: amount.optional(),
   priceMode,
   bidAmount: amount.optional(),
@@ -29,7 +30,7 @@ export type AutoRuleWrite = z.infer<typeof autoRuleWriteSchema>;
 
 export const autoExecutionSchema = z.object({
   id: z.number().int(), ruleId: z.number().int(),
-  action: z.enum(["list", "accept_offer", "bid", "pay_clause", "expire", "skip"]),
+  action: z.enum(["list", "accept_offer", "bid", "pay_clause", "raise_clause", "expire", "skip"]),
   amount: z.number().nullable(), outcome: z.enum(["ok", "failed", "skipped"]),
   reason: z.string().nullable(), createdAt: date,
 });
@@ -41,7 +42,7 @@ export const autoRuleSchema = z.object({
   triggerKind, triggerPercent: z.number().nullable(), triggerAmount: z.number().nullable(),
   baselineValue: z.number(), thresholdAmount: z.number(), priceMode,
   bidAmount: z.number().nullable(), maxSpend: z.number().nullable(),
-  listNow: z.boolean().optional(),
+  listNow: z.boolean().optional(), hoursBefore: z.number().nullable().optional(),
   state: autoRuleStateSchema, armedAt: date, expiresAt: date.nullable(),
   listedPrice: z.number().nullable(), acceptFloor: z.number().nullable(), listedAt: date.nullable(),
   lastExecution: autoExecutionSchema.nullable(),

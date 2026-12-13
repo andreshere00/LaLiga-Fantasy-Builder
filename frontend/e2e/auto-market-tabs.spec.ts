@@ -1,5 +1,5 @@
 import { test, expect } from "@playwright/test";
-import { mockApplication } from "./fixtures";
+import { mockMarketBids, mockApplication } from "./fixtures";
 
 const rule = (id: number, side: "sell" | "buy", state: string, playerName: string) => ({
   id, leagueId: "l1", side, target: "market", playerId: String(id), playerTeamId: side === "sell" ? `s${id}` : null,
@@ -49,5 +49,47 @@ for (const { theme, width } of [{ theme: "light", width: 1440 }, { theme: "dark"
     await expect(sheet.getByText("Done Three")).toBeVisible();
     expect(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth)).toBe(true);
     await sheet.screenshot({ path: info.outputPath(`auto-market-${theme}-${width}.png`) });
+  });
+}
+
+for (const { theme, width } of [{ theme: "light", width: 1440 }, { theme: "dark", width: 375 }]) {
+  test(`auto market sets up rules around the clause protection: ${theme} ${width}`, async ({ page }, info) => {
+    await page.setViewportSize({ width, height: 900 });
+    await page.addInitScript((value) => localStorage.setItem("lfb-theme", value), theme);
+    await mockMarketBids(page);
+    await page.route("**/api/auto-market/leagues/*/rules", (route) => route.fulfill({ json: {
+      rules: [], status: "inactive", checkedAt: null, grantExpiresAt: null,
+    } }));
+    await page.goto("/market");
+    const setUp = async (button: string) => {
+      await page.getByRole("button", { name: /^Market options/ }).click();
+      await page.getByRole("menuitem", { name: /^Auto market, 0 active/ }).click();
+      const sheet = page.getByRole("dialog", { name: "Auto market" });
+      await sheet.getByRole("radio").first().check();
+      await sheet.getByRole("button", { name: button }).click();
+    };
+
+    await setUp("Raise clause automatically…");
+    const raise = page.getByRole("dialog", { name: "Raise release clause" });
+    await expect(raise.getByRole("button", { name: "Cancel" })).toBeFocused();
+    await expect(raise.getByText(/^Raises the clause from 10,000,000 € to 10,500,000 €/)).toBeVisible();
+    await raise.screenshot({ path: info.outputPath(`clause-raise-${theme}-${width}.png`) });
+    await raise.getByRole("button", { name: "Cancel" }).click();
+
+    await setUp("Set up auto-sell");
+    const sell = page.getByRole("dialog", { name: "Auto-sell" });
+    await sell.getByRole("button", { name: "Before the clause protection ends" }).click();
+    await expect(sell.getByLabel("Hours before the protection ends")).toHaveValue("24");
+    expect(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth)).toBe(true);
+    await sell.screenshot({ path: info.outputPath(`sell-before-unlock-${theme}-${width}.png`) });
+    await sell.getByRole("button", { name: "Cancel" }).click();
+
+    await page.getByRole("button", { name: "Bid placed" }).first().click();
+    await page.getByText("Auto-buy…").click();
+    const buy = page.getByRole("dialog", { name: "Auto-buy" });
+    await buy.getByRole("button", { name: "Pay the release clause" }).click();
+    await buy.getByRole("button", { name: "Its protection ends" }).click();
+    await expect(buy.getByLabel("Over the market value (%)")).toHaveValue("0");
+    await buy.screenshot({ path: info.outputPath(`buy-at-unlock-${theme}-${width}.png`) });
   });
 }

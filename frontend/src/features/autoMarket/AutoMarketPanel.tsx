@@ -16,17 +16,23 @@ import { BulkSellDialog } from "./BulkSellDialog";
 import { useAutoMarket } from "./AutoMarketProvider";
 import { RenewPermission } from "./RenewPermission";
 import { NewFlag, useAutoMarketNew } from "./useNewFlag";
-import { STATE_LABELS, isLive, reasonLabel, type AutoRuleTarget, type RuleSide } from "./autoRule";
+import { STATE_LABELS, isLive, reasonLabel, type AutoRuleTarget, type TradeSide } from "./autoRule";
 import "./AutoMarket.css";
 
 const STATE_TONE = { executed: "success", listed: "warning", failed: "failure" } as const;
 
-function targetOf(rule: AutoRule): AutoRuleTarget {
+const clauseOf = (card: SquadCard | undefined) => ({
+  amount: card?.buyoutClause ?? null, unlockAt: card?.clauseUnlockAt ?? null,
+});
+
+function targetOf(rule: AutoRule, squad: readonly SquadCard[]): AutoRuleTarget {
   return {
     side: rule.side, playerId: rule.playerId, playerTeamId: rule.playerTeamId, name: rule.playerName,
     marketValue: rule.baselineValue,
     listed: rule.side === "buy" && rule.target === "market",
-    clause: rule.target === "clause" ? { amount: null, unlockAt: null } : null,
+    // A rival's entry is not in the squad, so its clause and date stay unknown here.
+    clause: rule.side === "buy" && rule.target === "market" ? null
+      : clauseOf(squad.find((card) => card.id === rule.playerTeamId)),
   };
 }
 
@@ -40,6 +46,18 @@ type RuleActions = {
   onConfirmCancel: (rule: AutoRule) => void;
 };
 
+/** What a rule tied to the end of the clause protection does. */
+function unlockSummary(rule: AutoRule): string {
+  if (rule.side === "sell") {
+    return t("Lists the player {{0}} h before the clause protection ends and accepts an offer from the market value then.", { 0: rule.hoursBefore ?? "–" });
+  }
+  if (rule.triggerPercent == null) return t("Pays the release clause when its protection ends, with no price limit, if your cash covers it.");
+  return t(rule.side === "raise"
+    ? "Raises the release clause by {{0}}% just before its protection ends, if your cash covers it."
+    : "Pays the release clause when its protection ends, at most {{0}}% over the market value, if your cash covers it.",
+  { 0: rule.triggerPercent.toLocaleString() });
+}
+
 function RuleItem({ rule, busy, confirmingId, onEdit, onRequestCancel, onKeep, onConfirmCancel }:
   RuleActions & { rule: AutoRule }) {
   const reason = reasonLabel(rule.lastExecution?.reason ?? null);
@@ -47,15 +65,17 @@ function RuleItem({ rule, busy, confirmingId, onEdit, onRequestCancel, onKeep, o
     ? t(rule.side === "sell" ? "Rises {{0}}%" : "Drops {{0}}%", { 0: rule.triggerPercent.toLocaleString() })
     : t(rule.side === "sell" ? "Reaches an amount" : "Falls to an amount");
   const listOnly = rule.triggerKind === "none";
+  // A player can have a sell rule and a clause raise: the name tells their controls apart.
+  const name = rule.side === "raise" ? t("{{0}} (release clause)", { 0: rule.playerName }) : rule.playerName;
   const action = rule.target === "clause" ? t("pays the release clause")
     : rule.side === "sell" ? t("lists the player") : t("bids");
   return (
-    <li className="auto-rule" aria-label={t("Rule for {{0}}", { 0: rule.playerName })}>
+    <li className="auto-rule" aria-label={t("Rule for {{0}}", { 0: name })}>
       <div className="auto-rule-heading">
-        <h4>{rule.playerName}</h4>
+        <h4>{name}</h4>
         <Badge variant={STATE_TONE[rule.state as keyof typeof STATE_TONE] ?? "outline"}>{t(listOnly && rule.state === "listed" ? "On the market, relisted when it ends" : STATE_LABELS[rule.state])}</Badge>
       </div>
-      <p>{listOnly
+      <p>{rule.triggerKind === "unlock" ? unlockSummary(rule) : listOnly
         ? t("Keeps the player listed at their market value. Nothing is sold automatically.")
         : rule.side === "sell" && rule.listNow
           ? t("Lists the player now and accepts an offer of at least {{0}} (value when armed {{1}}).", {
@@ -82,9 +102,9 @@ function RuleItem({ rule, busy, confirmingId, onEdit, onRequestCancel, onKeep, o
       ) : isLive(rule.state) ? (
         <div className="auto-rule-actions">
           <Button variant="outline" shape="square" disabled={busy || rule.state !== "armed"}
-            aria-label={t("Edit rule for {{0}}", { 0: rule.playerName })} onClick={() => onEdit(rule)}>{t("Edit")}</Button>
+            aria-label={t("Edit rule for {{0}}", { 0: name })} onClick={() => onEdit(rule)}>{t("Edit")}</Button>
           <Button variant="ghost" shape="square" disabled={busy || rule.state === "executing" || confirmingId != null}
-            aria-label={t("Cancel rule for {{0}}", { 0: rule.playerName })} onClick={() => onRequestCancel(rule)}>{t("Cancel rule")}</Button>
+            aria-label={t("Cancel rule for {{0}}", { 0: name })} onClick={() => onRequestCancel(rule)}>{t("Cancel rule")}</Button>
           {rule.state === "listed" ? <p className="fb-helper">{t("The player is already listed, so the rule can no longer be edited.")}</p> : null}
           {rule.state === "executing" ? <p className="fb-helper">{t("The rule is acting now and cannot be changed.")}</p> : null}
         </div>
@@ -132,7 +152,7 @@ function AutoMarketSheet({ auto, squad, open: controlled, onOpenChange, showTrig
   const flag = useAutoMarketNew();
   const [entry, setEntry] = useState("");
   const [bulkOpen, setBulkOpen] = useState(false);
-  const [favoritesSide, setFavoritesSide] = useState<RuleSide | null>(null);
+  const [favoritesSide, setFavoritesSide] = useState<TradeSide | null>(null);
   const favorites = useFavoriteCandidates(open, squad, auto.liveRuleFor);
   const sellable = squad.filter((card) => card.marketValue != null && card.masterPlayerId);
   // Players already on the market are included: their rule adopts the listing and takes over when it ends.
@@ -141,16 +161,26 @@ function AutoMarketSheet({ auto, squad, open: controlled, onOpenChange, showTrig
   const chosen = sellable.find((card) => card.id === entry) ?? null;
   const live = auto.live;
   const history = auto.rules.filter((rule) => !isLive(rule.state)).slice(0, 10);
-  const listFor = (side: "sell" | "buy") => live.filter((rule) => rule.side === side);
+  // Clause raises are about your own players, so they sit with the sales.
+  const listFor = (side: TradeSide) => live.filter((rule) => (rule.side === "buy") === (side === "buy"));
+  const sellRules = live.filter((rule) => rule.side === "sell").length;
+  const openFor = (card: SquadCard, side: "sell" | "raise") => {
+    setOpen(false);
+    // A live raise is edited; a second one would be rejected.
+    auto.openRule({
+      side, playerId: card.masterPlayerId!, playerTeamId: card.id, name: card.name, photoUrl: card.photoUrl,
+      teamBadgeUrl: card.teamBadgeUrl, marketValue: card.marketValue, clause: clauseOf(card), listed: card.onMarket,
+    }, side === "raise" ? auto.liveRuleFor(card.masterPlayerId!, "raise") : null);
+  };
   const busy = auto.cancel.isPending || auto.renew.isPending;
   const [renewing, setRenewing] = useState(false);
   const [confirmingId, setConfirmingId] = useState<AutoRule["id"] | null>(null);
   // Selling and buying are separate tasks: one tab at a time keeps the sheet short.
-  const [side, setSide] = useState<RuleSide>("sell");
+  const [side, setSide] = useState<TradeSide>("sell");
   const listProps: RuleActions = {
     busy,
     confirmingId,
-    onEdit: (rule) => { setOpen(false); auto.openRule(targetOf(rule), rule); },
+    onEdit: (rule) => { setOpen(false); auto.openRule(targetOf(rule, squad), rule); },
     onRequestCancel: (rule) => setConfirmingId(rule.id),
     onKeep: () => setConfirmingId(null),
     onConfirmCancel: (rule) => auto.cancel.mutate(rule, { onSettled: () => setConfirmingId(null) }),
@@ -174,11 +204,11 @@ function AutoMarketSheet({ auto, squad, open: controlled, onOpenChange, showTrig
       {auto.status === "degraded" ? <p role="status">{t("LaLiga was unavailable on the last check. Rules will try again soon.")}</p> : null}
       {auto.rulesQuery.isError && !auto.rulesQuery.data ? <p role="alert">{t("Rules could not be loaded. Try again in a moment.")}</p> : null}
       {live.length > 0 ? <RenewPermission expiresAt={auto.grantExpiresAt}
-        paused={auto.status === "needs_reauth"} busy={busy} sellRules={listFor("sell").length}
-        buyRules={listFor("buy").length} confirming={renewing} pending={auto.renew.isPending} error={auto.renewError}
+        paused={auto.status === "needs_reauth"} busy={busy} sellRules={sellRules}
+        spendRules={live.length - sellRules} confirming={renewing} pending={auto.renew.isPending} error={auto.renewError}
         onRequest={() => { auto.renew.reset(); setRenewing(true); }} onDismiss={() => setRenewing(false)}
         onConfirm={() => auto.renew.mutate(undefined, { onSuccess: () => setRenewing(false) })} /> : null}
-      <Tabs value={side} onValueChange={(value) => setSide(value as RuleSide)}>
+      <Tabs value={side} onValueChange={(value) => setSide(value as TradeSide)}>
       <TabsList aria-label={t("Rule type")}>
         <TabsTab value="sell">{t("Selling")} ({listFor("sell").length})</TabsTab>
         <TabsTab value="buy">{t("Buying")} ({listFor("buy").length})</TabsTab>
@@ -205,18 +235,14 @@ function AutoMarketSheet({ auto, squad, open: controlled, onOpenChange, showTrig
             ))}
           </div>
           <div className="auto-market-actions">
-            <Button shape="square" disabled={!chosen} onClick={() => {
-              if (!chosen) return;
-              setOpen(false);
-              auto.openRule({
-                side: "sell", playerId: chosen.masterPlayerId!, playerTeamId: chosen.id, name: chosen.name,
-                photoUrl: chosen.photoUrl, teamBadgeUrl: chosen.teamBadgeUrl, marketValue: chosen.marketValue, clause: null, listed: chosen.onMarket,
-              });
-            }}>{t("Set up auto-sell")}</Button>
+            <Button shape="square" disabled={!chosen}
+              onClick={() => chosen && openFor(chosen, "sell")}>{t("Set up auto-sell")}</Button>
+            <Button variant="outline" shape="square" disabled={!chosen}
+              onClick={() => chosen && openFor(chosen, "raise")}>{t("Raise clause automatically…")}</Button>
             <Button variant="outline" shape="square" disabled={unruled.length === 0}
               onClick={() => { setOpen(false); auto.clearBulkMessage(); setBulkOpen(true); }}>{t("List all my players…")}</Button>
           </div>
-          {chosen ? null : <FieldDescription>{t("Choose a player to set up an auto-sell for them.")}</FieldDescription>}
+          {chosen ? null : <FieldDescription>{t("Choose a player to set up an auto-sell or a clause raise for them.")}</FieldDescription>}
           {unruled.length === 0 && sellable.length > 0
             ? <FieldDescription>{t("All your players already have an auto-sell.")}</FieldDescription> : null}
         </Field>

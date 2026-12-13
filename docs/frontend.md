@@ -1165,8 +1165,11 @@ first, then everything for players you want. *History (n)* is a collapsed disclo
 the tabs with finished rules.
 While a rule is live, a line above the tabs says when the league's 30-day permission to act
 expires, with **Renew permission** (`features/autoMarket/RenewPermission.tsx`). It confirms
-inline, naming how many selling and buying rules it covers, and resumes a paused league without
+inline, naming how many selling rules and how many buying and clause rules (the ones that can spend money) it covers, and resumes a paused league without
 editing or cancelling any rule.
+**Raise clause automatically…**, next to **Set up auto-sell**, arms a one-off increase of the chosen
+player's release clause (or edits the one already armed). These rules are listed and counted in
+*Selling*, named "(release clause)", and can coexist with a sell rule for the same player.
 The *Selling* tab has a list of selectable players (photo, name, club badge, FSYP and
 market value) to start an auto-sell for one of your squad players that is not already on the
 market. **List all my players…** covers every player with no live sell rule, including those
@@ -1205,6 +1208,16 @@ The arm dialog (`features/autoMarket/AutoRuleDialog.tsx`) asks only what a rule 
   the most the rule may ever spend. The cap starts at the current market value and the
   dialog shows your cash and, when the squad value is known, the resulting maximum bid
   (cash plus up to 20% of squad value) beside it.
+- **Around the clause protection** (`features/autoMarket/UnlockRule.tsx`), with no value trigger:
+  - *Buy, pay the release clause, its protection ends:* pays the clause as soon as it unlocks.
+    *Most to pay* is a percentage over the market value that day (0–500%, 0 by default) or
+    *No limit*; either way it never spends more than your cash. The preview warns when the clause
+    is above the limit now: the rule then keeps waiting until it fits.
+  - *Sell, before the clause protection ends:* asks for whole hours (1–168, 24 by default), lists
+    the player at the market value then and accepts an offer from that value. A sale is not
+    guaranteed.
+  - *Raise release clause:* a percentage (0.1–500%, 5 by default). The preview shows the clause
+    before and after and the cash it needs; it acts 15 minutes before the protection ends.
 - Amounts are shown with the locale's thousands separator and regrouped when the field
   loses focus; either separator is accepted while typing.
 - **Optional deadline:** a day, taken as the end of that local day.
@@ -1213,7 +1226,7 @@ A live sentence previews the amount the rule waits for, warns when that is alrea
 states that the rule acts once, on its own, even with the app closed (a list-only rule instead
 says it keeps working until cancelled or the player leaves the squad, and names the 30-day
 permission). Initial focus is on
-**Cancel**; the confirm button names the effect (**Arm auto-sell** / **Arm auto-buy**) and
+**Cancel**; the confirm button names the effect (**Arm auto-sell** / **Arm auto-buy** / **Arm clause raise**) and
 dismissal is blocked while the request is pending. Arming is the confirmation: nothing is
 sent until you press it, and an armed rule can be edited or cancelled until it acts.
 **Cancel rule** asks for an inline confirmation (focus on **Keep rule**) before the rule is

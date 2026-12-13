@@ -4,6 +4,7 @@ import { parsePercent } from "../../api/format";
 import type { AutoRule } from "../../api/autoMarket";
 import {
   bulkSellWrites,
+  clausePercent, unlockActsAt, withPercent,
   favoriteRuleWrites,
   defaultDraft, draftFromRule, draftThreshold, reasonLabel, thresholdAmount, thresholdReached,
   validateDraft, type AutoRuleDraft, type AutoRuleTarget,
@@ -192,5 +193,33 @@ describe("favoriteRuleWrites", () => {
     const result = favoriteRuleWrites("buy", [owned], "amount", "abc");
     expect(result.writes).toBeNull();
     expect(result.amountError).toContain("whole euro amount");
+  });
+});
+
+describe("unlock rules", () => {
+  const raise: AutoRuleTarget = { ...sell, side: "raise", clause: { amount: 1_000_001, unlockAt: NOW } };
+
+  it("withPercent_rounds_a_raise_up_and_a_cap_down_like_the_server", () => {
+    expect(withPercent(1_000_001, 10, "up")).toBe(1_100_002);
+    expect(withPercent(1_000_001, 10, "down")).toBe(1_100_001);
+  });
+  it("unlockActsAt_leads_the_unlock_by_side_and_is_unknown_without_a_date", () => {
+    expect(unlockActsAt(raise, draft({}, raise))).toBe(NOW - 15 * 60_000);
+    expect(unlockActsAt({ ...raise, side: "sell" }, draft({ hoursBefore: "2" }))).toBe(NOW - 7_200_000);
+    expect(unlockActsAt({ ...raise, side: "buy" }, draft())).toBe(NOW);
+    expect(unlockActsAt(sell, draft())).toBeNull();
+  });
+  it("clausePercent_zero_caps_a_buy_but_cannot_raise_a_clause", () => {
+    const zero = draft({ clausePercent: "0" });
+    expect(clausePercent("buy", zero)).toBe(0);
+    expect(clausePercent("raise", zero)).toBeNull();
+    expect(validateDraft(raise, { ...zero, kind: "unlock" }, NOW).write).toBeNull();
+  });
+  it("draftFromRule_unlock_buy_without_a_percentage_restores_no_limit", () => {
+    const stored = { side: "buy", target: "clause", triggerKind: "unlock", triggerPercent: null,
+      triggerAmount: null, priceMode: "threshold", maxSpend: null, expiresAt: null } as AutoRule;
+    const restored = draftFromRule(stored);
+    expect(restored).toMatchObject({ kind: "unlock", noLimit: true, clausePercent: "0" });
+    expect(validateDraft(buy, restored, NOW).write).not.toHaveProperty("triggerPercent");
   });
 });
