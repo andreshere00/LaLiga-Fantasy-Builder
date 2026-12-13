@@ -177,7 +177,7 @@
 /* Section icon glyph (TeamSectionIcon). */
 .fb-section-tabs-icon{width:18px;height:18px;flex:none;fill:currentColor}
 
-/* Dialog and sheet motion: enter ease-out, exit shorter and ease-in. Reduced motion is zeroed in global.css. */
+/* Dialog and sheet motion: enter ease-out, exit shorter and ease-in. global.css zeroes the durations under reduced motion. */
 .fb-dialog-backdrop { transition:opacity var(--fb-motion-base) var(--fb-ease-out); }
 .fb-dialog-backdrop[data-starting-style], .fb-dialog-backdrop[data-ending-style] { opacity:0; }
 .fb-dialog-backdrop[data-ending-style] { transition-duration:var(--fb-motion-fast); transition-timing-function:var(--fb-ease-in); }
@@ -186,3 +186,5 @@
 .fb-dialog--sheet[data-starting-style], .fb-dialog--sheet[data-ending-style] { transform:translateX(24px); }
 .fb-dialog[data-ending-style] { transition-duration:var(--fb-motion-fast); transition-timing-function:var(--fb-ease-in); }
 @media(max-width:600px) { .fb-dialog--sheet[data-starting-style], .fb-dialog--sheet[data-ending-style] { transform:translateY(24px); } }
+/* With no transition the offset would show as a jump, so reduced motion opens dialogs in place. */
+@media(prefers-reduced-motion:reduce) { .fb-dialog:is([data-starting-style],[data-ending-style]) { transform:none; } }

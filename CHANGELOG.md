@@ -22,8 +22,29 @@ entry, not a claim that every optional provider or deployment gate is complete.
 - Saving a lineup sends the captain only when the league offers the captain module, so a
   captain read back from Fantasy no longer blocks every save in leagues without it.
 
+## [0.8.3] - 2026-12-13
+
+### Frontend
+
+- The signed-out panel, the tour and the goal scene sit in the vertical middle of the page, with the scene below them at a size that fits a 900px-high window.
+
+## [0.8.2] - 2026-12-13
+
+### Frontend
+
+- The signed-out gate leads with a value-led title, a shorter explanation and full-width Log in and Create account buttons, and shows a four-slide carousel with product captures (names blurred) beside the panel from 1000px. The strictly personal and limited use note moved from the last slide to the panel. The carousel moves with swipe, arrow buttons, dots or the arrow keys, never advances on its own, and is available in English and Spanish.
+- The signed-out gate has a faint scene below the panel of a side-on player kicking a ball into a drawn goal (a still frame under reduced motion), a **Create account** button next to **Log in** with a line saying which to pick, and the Terms of Service and Privacy Policy note.
+
+### Legal
+
+- New Terms of Service (`/terms`) and Privacy Policy (`/privacy`) pages in English and Spanish, linked from the footer and from the sign-in and register screens ("By continuing, you agree to our…").
+- Both pages link to LALIGA.com and LaLiga Fantasy.
+- The league selector in the header explains, on hover, that you must log in to see your leagues when signed out.
+
 ### Documentation
 
+- The captures of the lineup, the lineup builder and the players table blur other managers' names (ranking, squad titles and owners).
+- `README.md` now leads with what the app does for a manager, including the lineup builder and automatic market rules. Technical setup moves below it, and the captures follow the reader's light or dark theme.
 - The sixteen product captures in `README.md` and the guides show the current design, taken on 13 December 2026.
 
 ## [0.8.1] - 2026-12-13
@@ -40,6 +61,11 @@ entry, not a claim that every optional provider or deployment gate is complete.
 ### Documentation
 
 - The PNG and SVG deployment diagram now show the OpenTelemetry Collector, Cloud Trace and Cloud Logging, and six secrets. They still omit the scouting and auto-market workers.
+
+### Frontend
+
+- With reduced motion on, dialogs and sheets open in place instead of appearing 24px off and jumping.
+- **Make offer** in the lineup builder starts from the player's current market value. It used the value saved with the build, which could be below the minimum and leave **Send offer** disabled.
 
 ## [0.8.0] - 2026-12-12
 

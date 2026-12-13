@@ -391,8 +391,13 @@ test("on phones the loading placeholder takes the card shape of the listings", a
   const table = loading.locator(".market-loading-table");
   // No sideways scroll: the placeholder fits the phone like the cards that replace it.
   expect(await table.evaluate((element) => element.scrollWidth <= element.clientWidth)).toBe(true);
-  await expect(loading.locator(".market-loading-block.is-player").first()).toHaveCSS("width", "48px");
+  // The same 66 × 88 portrait as the cards, so the list does not shift once it loads.
+  const portrait = loading.locator(".market-loading-block.is-player").first();
+  await expect(portrait).toHaveCSS("width", "66px");
+  await expect(portrait).toHaveCSS("height", "88px");
   await page.screenshot({ path: test.info().outputPath("market-loading-375.png") });
   release();
-  await expect(page.locator(".market-data-row").first()).toBeVisible();
+  const loadedPortrait = page.locator(".market-data-row .market-card .player-tile").first();
+  await expect(loadedPortrait).toHaveCSS("width", "66px");
+  await expect(loadedPortrait).toHaveCSS("height", "88px");
 });

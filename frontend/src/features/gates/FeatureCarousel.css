@@ -1,0 +1,22 @@
+.feature-carousel { width:min(560px,calc(100% - 32px)); margin:0 auto 24px; border:1px solid var(--fb-line); border-top:4px solid var(--fb-primary); background:var(--fb-surface); color:var(--fb-secondary); }
+.feature-carousel-track { display:flex; margin:0; padding:0; list-style:none; overflow-x:auto; scroll-snap-type:x mandatory; scrollbar-width:none; }
+.feature-carousel-track::-webkit-scrollbar { display:none; }
+@media (prefers-reduced-motion:no-preference) { .feature-carousel-track { scroll-behavior:smooth; } }
+.feature-carousel-slide { flex:0 0 100%; box-sizing:border-box; scroll-snap-align:start; }
+.feature-carousel-shot { display:block; width:100%; height:auto; aspect-ratio:1000/517; object-fit:cover; object-position:left top; border-bottom:1px solid var(--fb-line); background:var(--fb-subtle); }
+.feature-carousel-shot--dark { display:none; }
+:root[data-theme="dark"] .feature-carousel-shot--light { display:none; }
+:root[data-theme="dark"] .feature-carousel-shot--dark { display:block; }
+.feature-carousel-text { padding:20px 24px 8px; }
+.feature-carousel-text h2 { margin:0 0 8px; font:400 24px/1.2 Anton,sans-serif; letter-spacing:.03em; text-transform:uppercase; color:var(--fb-tertiary); }
+.feature-carousel-text p { margin:0; line-height:1.5; }
+.feature-carousel-text .feature-carousel-kicker { margin-bottom:6px; font-size:12px; font-weight:600; letter-spacing:.08em; text-transform:uppercase; color:var(--fb-muted); }
+.feature-carousel-controls { display:flex; align-items:center; justify-content:space-between; padding:0 8px 8px; }
+.feature-carousel-arrow { width:44px; height:44px; border:1px solid var(--fb-control-line); background:transparent; color:var(--fb-secondary); font-size:24px; line-height:1; cursor:pointer; }
+.feature-carousel-arrow:disabled { opacity:.4; cursor:default; }
+.feature-carousel-arrow:not(:disabled):hover { background:var(--fb-coral); color:var(--fb-on-coral); border-color:var(--fb-coral); }
+.feature-carousel-dots { display:flex; }
+.feature-carousel-dot { position:relative; width:32px; height:44px; padding:0; border:0; background:transparent; cursor:pointer; }
+.feature-carousel-dot::before { content:""; position:absolute; inset:calc(50% - 5px) calc(50% - 5px); background:var(--fb-line); }
+.feature-carousel-dot[aria-current="true"]::before { background:var(--fb-primary); }
+.feature-carousel :is(button):focus-visible { outline:2px solid var(--fb-focus); outline-offset:3px; }
