@@ -5,6 +5,7 @@ import { PulseRing } from "../../components/ui/PulseRing";
 import type { AuthStatus } from "../../auth/types";
 import { useAuth } from "../../auth/AuthProvider";
 import { LegalConsent } from "../../auth/LegalConsent";
+import { FeatureCarousel } from "./FeatureCarousel";
 import { GoalBackdrop } from "./GoalBackdrop";
 import "./GatePanel.css";
 
@@ -82,6 +83,7 @@ export function GatePanel({ status }: { status: Exclude<AuthStatus, "ready"> }) 
         </div>
       ) : null}
     </section>
+    {status === "signed-out" ? <FeatureCarousel /> : null}
     {status === "signed-out" ? <GoalBackdrop /> : null}
     </>
   );

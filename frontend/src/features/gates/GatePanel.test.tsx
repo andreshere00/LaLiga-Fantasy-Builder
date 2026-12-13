@@ -70,7 +70,40 @@ describe("GatePanel", () => {
     expect(screen.getByRole("link", { name: "Privacy Policy" }).getAttribute("href")).toBe("/privacy");
   });
 
+  it("signedOut_showsFeatureCarouselWithPersonalUseNotice", () => {
+    // Arrange
+    renderGate("signed-out");
+
+    // Act
+    fireEvent.click(screen.getByRole("button", { name: "Go to slide 5" }));
+
+    // Assert
+    expect(screen.getByRole("heading", { name: "Strictly personal and limited use" })).toBeTruthy();
+    expect(screen.getByRole("button", { name: "Next slide" }).hasAttribute("disabled")).toBe(true);
+  });
+
+  it("carouselArrowKeys_moveBetweenSlides", () => {
+    // Arrange
+    renderGate("signed-out");
+    const carousel = screen.getByRole("region", { name: "What the app does" });
+
+    // Act
+    fireEvent.keyDown(carousel, { key: "ArrowRight" });
+
+    // Assert
+    expect(screen.getByRole("button", { name: "Go to slide 2" }).getAttribute("aria-current")).toBe("true");
+    expect(screen.getByRole("button", { name: "Previous slide" }).hasAttribute("disabled")).toBe(false);
+  });
+
   // ---- Edge cases ---- //
+
+  it.each(["unlinked", "needs-reauth", "unavailable"] as const)(
+    "carousel_%s_isNotShown",
+    status => {
+      renderGate(status);
+      expect(screen.queryByRole("region", { name: "What the app does" })).toBeNull();
+    },
+  );
 
   it("signedInWithoutLaLiga_hasNoAccountCreationOrConsentNote", () => {
     renderGate("unlinked");
