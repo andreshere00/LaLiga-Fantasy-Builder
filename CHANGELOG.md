@@ -24,6 +24,9 @@ entry, not a claim that every optional provider or deployment gate is complete.
 - Premium features will be shown in purple with a crown in both themes, through shared `PremiumMark`,
   `PremiumBadge` and `fb-premium` primitives and new `--fb-premium*` tokens, so users can tell them
   from features every league has. Their contrast is checked in the light and dark theme.
+- The app reads each league's premium entitlements once, through `usePremium()` and `<PremiumGate>`,
+  and fails closed while they load or if the request fails. A module the league admin switches off
+  disappears without reloading, and the league menu shows a crown badge in Premium leagues.
 
 ### Documentation
 

@@ -223,6 +223,21 @@ the dark theme, so users can tell it from what every league has. Standard featur
 - A premium control that is switched off keeps the crown and a muted purple, and says why.
 - `src/styles/premiumTokens.test.ts` keeps text at 4.5:1 and borders at 3:1 in both themes.
 
+### Premium entitlements in the app
+
+`usePremium()` (`features/premium/usePremium.ts`) answers "is this module on for the selected
+league" with `{ isPremium, has(module), config, isLoading }`, read from
+`GET /leagues/{league_id}/premium`. It fails closed: while loading, on a failed request and after
+a failed refetch every module is off. Entitlements are refetched on window focus and every five
+minutes, so a module the league admin switches off disappears without a reload.
+
+- `<PremiumGate module="captain">` renders its children when the module is on. Otherwise it shows a
+  disabled explanation, "Premium league only" or "Switched off by your league admin", in the
+  premium style (never an error), or `fallback`, or nothing with `hideWhenOff`.
+- The league menu in the shell shows the crown `PremiumBadge` next to a Premium league. Standard
+  leagues show nothing extra.
+- Screens never read `league.config.premiumFeatures` directly; the lineup board uses the hook.
+
 ### Product captures
 
 Captured on 13 December 2026 (Europe/Madrid) from the running local React app.

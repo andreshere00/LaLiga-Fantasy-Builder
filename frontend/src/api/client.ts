@@ -54,6 +54,7 @@ export const paths = {
     return `/api/competitions/${positivePathNumberSchema.parse(competitionId)}/standings?${params}`;
   },
   leagues: () => "/api/leagues",
+  leaguePremium: (leagueId: string) => `/api/leagues/${segment(leagueId)}/premium`,
   standing: (leagueId: string) => `/api/leagues/${segment(leagueId)}/standing`,
   weekStanding: (leagueId: string, week: number) =>
     `/api/leagues/${segment(leagueId)}/standing/${weekNumber(week)}`,

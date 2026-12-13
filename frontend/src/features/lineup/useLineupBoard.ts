@@ -97,7 +97,7 @@ import {
   unplayedFixtureScoreTooltip,
   unplayedFixtureScoreTooltipFallback,
 } from "./lineupMessages";
-import { hasPremiumModule } from "./premium";
+import { usePremium } from "../premium/usePremium";
 import { valueSeries } from "../market/model/valueSeries";
 import { useLeague } from "./LeagueProvider";
 import { squadPageSlice, useSquadPageSize } from "./squadPanel";
@@ -227,6 +227,7 @@ export function useLineupBoard(options: UseLineupBoardOptions = {}): LineupBoard
   const queryClient = useQueryClient();
   const { accessToken, managerName, managerAvatar, markNeedsReauth } = useAuth();
   const { selected, isLoading: leaguesLoading, error: leaguesError } = useLeague();
+  const premium = usePremium();
   const leagueKey = selected ? leagueId(selected) : "";
   const callerId = selected ? callerTeamId(selected) : null;
   const [pickedTeamId, setPickedTeamId] = useState<string | null>(null);
@@ -661,9 +662,9 @@ export function useLineupBoard(options: UseLineupBoardOptions = {}): LineupBoard
   }, [lineupPayload]);
 
   const formationOptions = useMemo(
-    () => formationSelectOptions(hasPremiumModule(selected, "formations")
+    () => formationSelectOptions(premium.has("formations")
       ? [...freeFormationCodes, ...DEFAULT_LINEUPS_AVAILABLE.premium] : freeFormationCodes, formationCode),
-    [formationCode, freeFormationCodes, selected],
+    [formationCode, freeFormationCodes, premium],
   );
 
   const saveMutation = useMutation({
@@ -1027,7 +1028,7 @@ export function useLineupBoard(options: UseLineupBoardOptions = {}): LineupBoard
         teamId: activeTeamId,
         week,
         body: lineupWriteBody(draft, captainId, {
-          isCaptainAvailable: hasPremiumModule(selected, "captain"),
+          isCaptainAvailable: premium.has("captain"),
         }),
       });
     },

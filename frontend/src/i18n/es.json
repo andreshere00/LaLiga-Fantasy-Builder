@@ -2317,5 +2317,7 @@
   "The clause protection ended before the rule could act.": "La protección de la cláusula terminó antes de que la regla pudiera actuar.",
   "Rule cancelled. It will not raise the release clause.": "Regla cancelada. No subirá la cláusula.",
   "Cancel the rule for {{0}}? It will not raise the release clause.": "¿Cancelar la regla de {{0}}? No subirá la cláusula.",
-  "Premium": "Premium"
+  "Premium": "Premium",
+  "Premium league only": "Solo en ligas Premium",
+  "Switched off by your league admin": "Desactivado por el administrador de tu liga"
 }
