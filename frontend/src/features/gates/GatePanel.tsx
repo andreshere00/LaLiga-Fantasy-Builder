@@ -47,7 +47,7 @@ export function GatePanel({ status }: { status: Exclude<AuthStatus, "ready"> }) 
   const copy = COPY[status];
 
   return (
-    <section className={`gate${status === "signed-out" ? " gate--backdrop" : ""}`}>
+    <section className="gate">
       {status === "signed-out" ? <GoalBackdrop /> : null}
       {status === "loading" ? (
         <PulseRing label={t("Checking your session…")} />
@@ -62,7 +62,12 @@ export function GatePanel({ status }: { status: Exclude<AuthStatus, "ready"> }) 
             {t("Create account")}</Link>
         </div>
       ) : null}
-      {status === "signed-out" ? <LegalConsent /> : null}
+      {status === "signed-out" ? (
+        <>
+          <p className="gate-hint">{t("Log in if you already have an account. Create one if you are new: you sign up first and link your LaLiga account afterwards.")}</p>
+          <LegalConsent />
+        </>
+      ) : null}
       {copy.action === "laliga" ? (
         // The connect page picks whichever linking method this installation enables.
         <Link className={buttonVariants()} to="/connect-laliga">

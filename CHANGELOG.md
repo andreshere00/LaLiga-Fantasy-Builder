@@ -8,7 +8,7 @@ entry, not a claim that every optional provider or deployment gate is complete.
 
 ### Frontend
 
-- The signed-out gate has a faint background loop of a ball rolling into a drawn goal (a still frame under reduced motion), a **Create account** button and the Terms of Service and Privacy Policy note.
+- The signed-out gate has a faint full-page background of a side-on player kicking a ball into a drawn goal (a still frame under reduced motion), a **Create account** button next to **Log in** with a line saying which to pick, and the Terms of Service and Privacy Policy note.
 
 ### Legal
 

@@ -1,31 +1,45 @@
-.gate--backdrop { position:relative; overflow:hidden; isolation:isolate; }
-.goal-backdrop { position:absolute; inset:0; z-index:-1; width:100%; height:100%; opacity:.55; pointer-events:none; }
-.goal-backdrop * { transform-box:fill-box; transform-origin:center; }
-.goal-backdrop-frame { fill:none; stroke:var(--fb-line); stroke-width:3; stroke-linejoin:round; }
+/* Pinned to the bottom of the page body, just above the footer, behind the sign-in panel. */
+.app-main:has(.goal-backdrop) { position:relative; isolation:isolate; overflow:hidden; }
+.goal-backdrop { position:absolute; z-index:-1; inset:auto 0 0; width:min(78%,900px); height:auto; margin:0 auto; opacity:.8; pointer-events:none; }
+.goal-backdrop-line, .goal-backdrop-line * { fill:none; stroke:var(--fb-line); stroke-width:3; stroke-linecap:round; stroke-linejoin:round; }
 .goal-backdrop-ball { fill:var(--fb-primary); }
-.goal-backdrop-ring { fill:none; stroke:var(--fb-primary); stroke-width:1.5; opacity:0; }
-/* At rest (also under reduced motion) the ball sits in the goal. */
-.goal-backdrop-x { transform:translateX(410px); }
-.goal-backdrop-y { transform:translateY(-130px); }
+.goal-backdrop-ring { fill:none; stroke:var(--fb-primary); stroke-width:2; opacity:0; transform-box:fill-box; transform-origin:center; }
+/* At rest (also under reduced motion) the leg hangs and the ball sits in the goal. */
+.goal-backdrop-x { transform:translateX(465px); }
+.goal-backdrop-y { transform:translateY(-65px); }
+.goal-backdrop-thigh { transform-origin:150px 230px; }
+.goal-backdrop-shin { transform-origin:150px 300px; }
 @media (prefers-reduced-motion:no-preference) {
   .goal-backdrop-x { animation:goal-x 7s linear infinite; }
   .goal-backdrop-y { animation:goal-y 7s infinite; }
+  .goal-backdrop-thigh { animation:goal-thigh 7s infinite; }
+  .goal-backdrop-shin { animation:goal-shin 7s infinite; }
   .goal-backdrop-ring { animation:goal-ring 7s ease-out infinite; }
 }
+@keyframes goal-thigh {
+  0%,6% { transform:none; animation-timing-function:ease-in-out; }
+  14% { transform:rotate(38deg); animation-timing-function:cubic-bezier(.3,0,.9,.6); }
+  19% { transform:rotate(-42deg); animation-timing-function:ease-out; }
+  34%,100% { transform:none; }
+}
+@keyframes goal-shin {
+  0%,6% { transform:none; animation-timing-function:ease-in-out; }
+  14% { transform:rotate(62deg); animation-timing-function:cubic-bezier(.3,0,.9,.6); }
+  19% { transform:rotate(-6deg); animation-timing-function:ease-out; }
+  34%,100% { transform:none; }
+}
 @keyframes goal-x {
-  0%,5% { transform:translateX(0); opacity:0; }
-  8% { opacity:1; }
-  38% { transform:translateX(410px); }
-  70% { transform:translateX(410px); opacity:1; }
-  80%,100% { transform:translateX(410px); opacity:0; }
+  0%,19% { transform:translateX(0); opacity:1; }
+  46%,86% { transform:translateX(465px); opacity:1; }
+  94%,100% { transform:translateX(465px); opacity:0; }
 }
 @keyframes goal-y {
-  0%,5% { transform:translateY(0); animation-timing-function:cubic-bezier(.2,.7,.4,1); }
-  20% { transform:translateY(-175px); animation-timing-function:cubic-bezier(.6,0,1,.8); }
-  38%,100% { transform:translateY(-130px); }
+  0%,19% { transform:translateY(0); animation-timing-function:cubic-bezier(.2,.7,.4,1); }
+  32% { transform:translateY(-135px); animation-timing-function:cubic-bezier(.6,0,1,.8); }
+  46%,100% { transform:translateY(-65px); }
 }
 @keyframes goal-ring {
-  0%,37% { opacity:0; transform:scale(1); }
-  39% { opacity:.9; }
-  55%,100% { opacity:0; transform:scale(4.5); }
+  0%,45% { opacity:0; transform:scale(1); }
+  47% { opacity:.9; }
+  64%,100% { opacity:0; transform:scale(4.5); }
 }
