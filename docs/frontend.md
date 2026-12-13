@@ -889,7 +889,7 @@ pitch card (a fifth of the panel, `20cqw` like the pitch); wide layouts keep 2 Ã
   or withdraw the listing) when the player is already listed.
   Acquiring a starter still marks the result stale.
 - **Acquire** opens the existing bid dialog prefilled with the suggested bid (or the
-  market value for a direct offer to an opponent); the amount stays editable.
+  current market value for a direct offer to an opponent); the amount stays editable.
 - **Players Ranking** lists the user and opponents. The season total stays the
   only figure on the right, with its `p` suffix. Each managerâ€™s matchweek score
   sits under the name as the score alone. Hovering that score names the fixture,

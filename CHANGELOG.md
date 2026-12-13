@@ -13,6 +13,7 @@ entry, not a claim that every optional provider or deployment gate is complete.
 ### Frontend
 
 - With reduced motion on, dialogs and sheets open in place instead of appearing 24px off and jumping.
+- **Make offer** in the lineup builder starts from the player's current market value. It used the value saved with the build, which could be below the minimum and leave **Send offer** disabled.
 
 ## [0.8.0] - 2026-12-12
 
