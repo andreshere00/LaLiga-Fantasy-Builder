@@ -18,6 +18,7 @@ import { Footer } from "../features/shell/Footer";
 import { Header } from "../features/shell/Header";
 import { AppErrorBoundary } from "./AppErrorBoundary";
 import { ContactPage } from "./ContactPage";
+import { LegalPage } from "./LegalPage";
 import { PlayerDetailScreenLoading } from "../features/players/PlayerScreenLoading";
 import { NotFoundPage } from "./NotFoundPage";
 import { MarketPage, PlayerDetailPage, PlayersPage, TeamsPage } from "./routeModules";
@@ -89,6 +90,8 @@ export function App() {
                       }
                     />
                     <Route path="/contact" element={<ContactPage />} />
+                    <Route path="/terms" element={<LegalPage kind="terms" />} />
+                    <Route path="/privacy" element={<LegalPage kind="privacy" />} />
                     <Route path="*" element={<NotFoundPage />} />
                   </Routes>
                   </Suspense>

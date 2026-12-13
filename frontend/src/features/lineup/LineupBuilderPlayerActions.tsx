@@ -98,9 +98,10 @@ export function LineupBuilderPlayerActions({ player, opponentTeamIds, clausesDea
           {offers.map((offer) => <div key={offer.type}>
             <Button shape="square" disabled={!offer.enabled || actions.actionPending} onClick={() => {
               if (!row || !offer.enabled) return;
-              // Prefill the builder's suggested bid (or the market value for a direct offer).
+              // Prefill the builder's suggested bid. A direct offer starts from the current market
+              // value (the dialog's default): the build's copy may already be below the minimum.
               if (offer.type === "bid") actions.openBid(row, offer.kind, player.source === "opponents"
-                ? player.marketValue : player.bidSuggestion?.amount);
+                ? undefined : player.bidSuggestion?.amount);
               else actions.openClause(row, offer.amount);
             }}>{t(offer.label)}</Button>
             {offer.disabledReason && <p className="fb-helper">{t(offer.disabledReason)}</p>}

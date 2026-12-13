@@ -54,7 +54,8 @@ test("phone squad filter opens as a dialog", async ({ page }, info) => {
   await page.mouse.move(5, 5);
   await dialog.getByRole("button", { name: "Goalkeeper", exact: true }).focus();
   await page.keyboard.press("ArrowRight");
-  await expect(page.getByRole("tooltip")).toHaveText("Defense");
+  // The list form waits for the previous tooltip to unmount: only this one may remain.
+  await expect(page.getByRole("tooltip")).toHaveText(["Defense"]);
   await page.keyboard.press("Escape");
   await expect(page.getByRole("tooltip")).toHaveCount(0);
   await expect(dialog).toBeVisible();
@@ -138,6 +139,7 @@ for (const { device, width, height, columns } of [
     await page.getByRole("button", { name: "Filter squad" }).click();
     const dialog = page.getByRole("dialog", { name: "Filter squad" });
     await expect(dialog).toBeVisible();
+    // Reduced motion opens the panel in place, so it fits from its very first frame.
     const box = await dialog.boundingBox();
     expect(box!.x).toBeGreaterThanOrEqual(0);
     expect(box!.x + box!.width).toBeLessThanOrEqual(width + 1);

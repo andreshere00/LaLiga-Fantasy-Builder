@@ -13,7 +13,7 @@ vi.mock("../../auth/AuthProvider", () => ({
   useAuth: () => ({ login: vi.fn(), reload: harness.reload, logout: harness.logout, connectLaliga: harness.connectLaliga }),
 }));
 
-function renderGate(status: "unlinked" | "needs-reauth" | "unavailable") {
+function renderGate(status: "signed-out" | "unlinked" | "needs-reauth" | "unavailable") {
   render(
     <MemoryRouter initialEntries={["/"]}>
       <Routes>
@@ -60,7 +60,57 @@ describe("GatePanel", () => {
     expect(screen.getByRole("button", { name: "Retry" })).toBeTruthy();
   });
 
+  it("signedOut_offersAccountCreationAndLegalPages", () => {
+    // Arrange
+    renderGate("signed-out");
+
+    // Assert
+    expect(screen.getByRole("link", { name: "Create account" }).getAttribute("href")).toBe("/register");
+    expect(screen.getByRole("link", { name: "Terms of Service" }).getAttribute("href")).toBe("/terms");
+    expect(screen.getByRole("link", { name: "Privacy Policy" }).getAttribute("href")).toBe("/privacy");
+  });
+
+  it("signedOut_showsFeatureCarouselAndPersonalUseNote", () => {
+    // Arrange
+    renderGate("signed-out");
+
+    // Act
+    fireEvent.click(screen.getByRole("button", { name: "Go to slide 4" }));
+
+    // Assert
+    expect(screen.getByRole("heading", { name: "Data for every player and club" })).toBeTruthy();
+    expect(screen.getByRole("button", { name: "Next slide" }).hasAttribute("disabled")).toBe(true);
+    expect(screen.getByText(/strictly personal and limited use/)).toBeTruthy();
+  });
+
+  it("carouselArrowKeys_moveBetweenSlides", () => {
+    // Arrange
+    renderGate("signed-out");
+    const carousel = screen.getByRole("region", { name: "What the app does" });
+
+    // Act
+    fireEvent.keyDown(carousel, { key: "ArrowRight" });
+
+    // Assert
+    expect(screen.getByRole("button", { name: "Go to slide 2" }).getAttribute("aria-current")).toBe("true");
+    expect(screen.getByRole("button", { name: "Previous slide" }).hasAttribute("disabled")).toBe(false);
+  });
+
   // ---- Edge cases ---- //
+
+  it.each(["unlinked", "needs-reauth", "unavailable"] as const)(
+    "carousel_%s_isNotShown",
+    status => {
+      renderGate(status);
+      expect(screen.queryByRole("region", { name: "What the app does" })).toBeNull();
+    },
+  );
+
+  it("signedInWithoutLaLiga_hasNoAccountCreationOrConsentNote", () => {
+    renderGate("unlinked");
+    expect(screen.queryByRole("link", { name: "Create account" })).toBeNull();
+    expect(screen.queryByRole("link", { name: "Terms of Service" })).toBeNull();
+  });
 
   it.each([
     ["unlinked", "Tu sesión está activa. Conecta tu cuenta de LaLiga para continuar."],
