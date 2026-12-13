@@ -6,8 +6,21 @@ entry, not a claim that every optional provider or deployment gate is complete.
 
 ## [Unreleased]
 
+### Frontend
+
+- The signed-out gate leads with a value-led title, a shorter explanation and full-width Log in and Create account buttons, and shows a four-slide carousel with product captures (names blurred) beside the panel from 1000px. The strictly personal and limited use note moved from the last slide to the panel. The carousel moves with swipe, arrow buttons, dots or the arrow keys, never advances on its own, and is available in English and Spanish.
+- The signed-out gate has a faint scene below the panel of a side-on player kicking a ball into a drawn goal (a still frame under reduced motion), a **Create account** button next to **Log in** with a line saying which to pick, and the Terms of Service and Privacy Policy note.
+
+### Legal
+
+- New Terms of Service (`/terms`) and Privacy Policy (`/privacy`) pages in English and Spanish, linked from the footer and from the sign-in and register screens ("By continuing, you agree to our…").
+- Both pages link to LALIGA.com and LaLiga Fantasy.
+- The league selector in the header explains, on hover, that you must log in to see your leagues when signed out.
+
 ### Documentation
 
+- The captures of the lineup, the lineup builder and the players table blur other managers' names (ranking, squad titles and owners).
+- `README.md` now leads with what the app does for a manager, including the lineup builder and automatic market rules. Technical setup moves below it, and the captures follow the reader's light or dark theme.
 - The sixteen product captures in `README.md` and the guides show the current design, taken on 13 December 2026.
 
 ## [0.8.1] - 2026-12-13
