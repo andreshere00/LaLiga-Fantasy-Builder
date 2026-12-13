@@ -7703,6 +7703,7 @@
               "accept_offer",
               "bid",
               "pay_clause",
+              "raise_clause",
               "expire",
               "skip"
             ],
@@ -7802,7 +7803,8 @@
             "type": "string",
             "enum": [
               "sell",
-              "buy"
+              "buy",
+              "raise"
             ],
             "title": "Side"
           },
@@ -7838,7 +7840,8 @@
             "enum": [
               "relative",
               "absolute",
-              "none"
+              "none",
+              "unlock"
             ],
             "title": "Triggerkind"
           },
@@ -7906,6 +7909,17 @@
             "type": "boolean",
             "title": "Listnow",
             "default": false
+          },
+          "hoursBefore": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Hoursbefore"
           },
           "state": {
             "type": "string",
@@ -8007,7 +8021,8 @@
             "type": "string",
             "enum": [
               "sell",
-              "buy"
+              "buy",
+              "raise"
             ],
             "title": "Side"
           },
@@ -8044,7 +8059,8 @@
             "enum": [
               "relative",
               "absolute",
-              "none"
+              "none",
+              "unlock"
             ],
             "title": "Triggerkind"
           },
@@ -8123,6 +8139,19 @@
             "type": "boolean",
             "title": "Listnow",
             "default": false
+          },
+          "hoursBefore": {
+            "anyOf": [
+              {
+                "type": "integer",
+                "maximum": 168.0,
+                "minimum": 1.0
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Hoursbefore"
           }
         },
         "additionalProperties": false,
@@ -8133,7 +8162,7 @@
           "triggerKind"
         ],
         "title": "AutoRuleWrite",
-        "description": "Full replacement of one armed rule; arming it is the user's confirmation.\n\n``playerId`` is the master footballer id. ``playerTeamId`` is the squad-entry id and is\nrequired to sell and to pay a clause. A relative trigger is a percentage of the market\nvalue when the rule is armed: sells wait for a rise, buys for a drop. A sell rule lists\nthe player on the next pass when ``listNow`` is set, and then sells to an offer that reaches\nits threshold; trigger ``none`` only lists the player and never accepts an offer."
+        "description": "Full replacement of one armed rule; arming it is the user's confirmation.\n\n``playerId`` is the master footballer id. ``playerTeamId`` is the squad-entry id and is\nrequired to sell and to pay a clause. A relative trigger is a percentage of the market\nvalue when the rule is armed: sells wait for a rise, buys for a drop. A sell rule lists\nthe player on the next pass when ``listNow`` is set, and then sells to an offer that reaches\nits threshold; trigger ``none`` only lists the player and never accepts an offer.\n\nTrigger ``unlock`` follows the end of the release-clause protection instead of the market\nvalue. A buy pays the clause once it unlocks, at most ``triggerPercent`` above the market\nvalue of that moment, or without a price limit when it is omitted. A sell lists the player\n``hoursBefore`` the unlock. A ``raise`` increases your own player's clause by\n``triggerPercent`` shortly before it."
       },
       "AutoRulesResponse": {
         "properties": {

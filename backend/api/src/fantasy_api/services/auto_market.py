@@ -144,14 +144,14 @@ class AutoMarketService(TracedService):
 
     @staticmethod
     def _check_ownership(write: AutoRuleWrite, own: str | None, snapshot: PlayerSnapshot) -> None:
-        """Sell only your own entry and buy only a rival's; unknown ownership is rechecked."""
+        """Sell or raise only your own entry, buy only a rival's; unknown owners are rechecked."""
         if write.player_team_id and snapshot.player_team_id:
             if write.player_team_id != snapshot.player_team_id:
                 raise NotFoundError("squad entry does not match the player")
         if own is None or snapshot.owner_id is None:
             return
         owned = str(own) == snapshot.owner_id
-        if write.side == "sell" and not owned:
+        if write.side != "buy" and not owned:
             raise NotFoundError("player is not in your squad")
         if write.side == "buy" and owned:
             raise NotFoundError("player is already in your squad")

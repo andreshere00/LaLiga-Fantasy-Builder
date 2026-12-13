@@ -7,14 +7,14 @@ from fantasy_observability import TracedRepository
 from fantasy_api.clients.laliga_fantasy import LaligaFantasyClient
 from fantasy_api.repositories.buyout import BuyoutRepository
 from fantasy_api.repositories.market import MarketRepository
-from fantasy_api.schemas.buyout import PayBuyoutWrite
+from fantasy_api.schemas.buyout import IncreaseBuyoutWrite, PayBuyoutWrite
 from fantasy_api.schemas.market import AcceptOfferWrite, BidWrite, ListingWrite
 
 
 class AutoMarketWriter(TracedRepository):
-    """List, accept an offer, bid, or pay a clause. Nothing else: no shields or increases."""
+    """List, accept an offer, bid, pay a clause or raise your own. Nothing else: no shields."""
 
-    __traced__ = ("list_player", "accept_offer", "place_bid", "pay_clause")
+    __traced__ = ("list_player", "accept_offer", "place_bid", "pay_clause", "raise_clause")
 
     def __init__(self, client: LaligaFantasyClient, competition_id: int) -> None:
         self._market = MarketRepository(client, competition_id=competition_id)
@@ -47,5 +47,12 @@ class AutoMarketWriter(TracedRepository):
         """Pay the release clause that was read for a rival's squad entry."""
         body = PayBuyoutWrite(buyout_clause_to_pay=clause)
         await self._buyout.pay_buyout(
+            bearer, league, entry, body.model_dump(mode="json", by_alias=True)
+        )
+
+    async def raise_clause(self, bearer: str, league: str, entry: str, clause: int) -> None:
+        """Set a higher release clause on one of the caller's squad entries."""
+        body = IncreaseBuyoutWrite(buyout_clause=clause)
+        await self._buyout.increase_buyout(
             bearer, league, entry, body.model_dump(mode="json", by_alias=True)
         )

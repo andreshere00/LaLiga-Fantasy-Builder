@@ -6,12 +6,12 @@ import { Dialog } from "../../components/ui/Dialog";
 import { Field, FieldDescription, FieldError, FieldLabel, Input } from "../../components/ui/Fields";
 import { ToggleGroup, ToggleGroupItem } from "../../components/ui/ToggleGroup";
 import { t, useTranslation } from "../../i18n";
-import { favoriteRuleWrites, type FavoriteCandidate, type FavoritePriceMode, type RuleSide } from "./autoRule";
+import { favoriteRuleWrites, type FavoriteCandidate, type FavoritePriceMode, type TradeSide } from "./autoRule";
 import "./AutoMarket.css";
 
 type Props = {
   open: boolean;
-  side: RuleSide;
+  side: TradeSide;
   players: readonly FavoriteCandidate[];
   pending: boolean;
   error: string | null;
@@ -19,7 +19,7 @@ type Props = {
   onConfirm: (writes: AutoRuleWrite[]) => void;
 };
 
-const DESCRIPTIONS: Record<`${RuleSide}-${FavoritePriceMode}`, string> = {
+const DESCRIPTIONS: Record<`${TradeSide}-${FavoritePriceMode}`, string> = {
   "buy-market": "Each player is bid for at their market value when they are on the market, and never above it.",
   "buy-amount": "Each player is bid for at this amount when they are on the market, and only while their market value is not higher.",
   "sell-market": "Each player is put on the market on the next check at their market value, and an offer that reaches it is accepted.",

@@ -12,7 +12,8 @@ type RenewPermissionProps = {
   /** Another rule change is in flight in this sheet. */
   busy: boolean;
   sellRules: number;
-  buyRules: number;
+  /** Buying and clause-raise rules. */
+  spendRules: number;
   confirming: boolean;
   pending: boolean;
   error: string | null;
@@ -31,7 +32,7 @@ function expiryLabel(expiresAt: string | null, paused: boolean, now: number): st
 
 /** Shows when the league's write permission lapses and renews it only on a confirmed request. */
 export function RenewPermission({
-  expiresAt, paused, busy, sellRules, buyRules, confirming, pending, error, onRequest, onDismiss, onConfirm,
+  expiresAt, paused, busy, sellRules, spendRules, confirming, pending, error, onRequest, onDismiss, onConfirm,
 }: RenewPermissionProps) {
   useTranslation();
   const now = useNow();
@@ -51,7 +52,7 @@ export function RenewPermission({
       {confirming ? (
         <div className="auto-rule-confirmation" role="group" aria-label={t("Confirm renewal")}>
           <p>{t("Renew the permission for 30 more days? Every active rule in this league can keep acting, and paused rules resume on the next check.")}</p>
-          <p>{t("Selling rules: {{0}}. Buying rules, which can spend money: {{1}}.", { 0: sellRules, 1: buyRules })}</p>
+          <p>{t("Selling rules: {{0}}. Buying and clause rules, which can spend money: {{1}}.", { 0: sellRules, 1: spendRules })}</p>
           {error ? <p role="alert">{t(error)}</p> : null}
           <div className="auto-rule-actions">
             <Button autoFocus variant="outline" shape="square" disabled={busy} onClick={() => { refocus.current = true; onDismiss(); }}>

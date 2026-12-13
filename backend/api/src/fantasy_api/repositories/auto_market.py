@@ -71,6 +71,7 @@ def rule_from_row(row: Any) -> AutoRule:
         bid_amount=row["bid_amount"],
         max_spend=row["max_spend"],
         list_now=row["list_now"],
+        hours_before=row["hours_before"],
         state=row["state"],
         armed_at=row["armed_at"],
         expires_at=row["expires_at"],
@@ -79,6 +80,11 @@ def rule_from_row(row: Any) -> AutoRule:
         listed_at=row["listed_at"],
         last_execution=last,
     )
+
+
+def _bps(write: AutoRuleWrite) -> int | None:
+    """Return the percentage in basis points; zero is a real cap, not a missing one."""
+    return percent_to_bps(write.trigger_percent) if write.trigger_percent is not None else None
 
 
 @dataclass(frozen=True)
@@ -299,8 +305,10 @@ class AutoMarketSession(TracedRepository):
             return await self.conn.fetchval(
                 "INSERT INTO auto_market_rules(owner_id,league_id,side,target,player_id,"
                 "player_team_id,player_name,trigger_kind,trigger_bps,trigger_amount,"
-                "baseline_value,price_mode,bid_amount,max_spend,expires_at,list_now) "
-                "VALUES ($1,$2,$3,$4,$5,$6,$7,$8,$9,$10,$11,$12,$13,$14,$15,$16) RETURNING id",
+                "baseline_value,price_mode,bid_amount,max_spend,expires_at,list_now,"
+                "hours_before) "
+                "VALUES ($1,$2,$3,$4,$5,$6,$7,$8,$9,$10,$11,$12,$13,$14,$15,$16,$17) "
+                "RETURNING id",
                 self.owner,
                 league,
                 write.side,
@@ -309,7 +317,7 @@ class AutoMarketSession(TracedRepository):
                 write.player_team_id,
                 player_name,
                 write.trigger_kind,
-                percent_to_bps(write.trigger_percent) if write.trigger_percent else None,
+                _bps(write),
                 write.trigger_amount,
                 baseline,
                 write.price_mode,
@@ -317,6 +325,7 @@ class AutoMarketSession(TracedRepository):
                 write.max_spend,
                 write.expires_at,
                 write.lists_now,
+                write.hours_before,
             )
         except asyncpg.UniqueViolationError as exc:
             raise UpstreamError(
@@ -339,7 +348,7 @@ class AutoMarketSession(TracedRepository):
                 "UPDATE auto_market_rules SET side=$4,target=$5,player_id=$6,player_team_id=$7,"
                 "player_name=$8,trigger_kind=$9,trigger_bps=$10,trigger_amount=$11,"
                 "baseline_value=$12,price_mode=$13,bid_amount=$14,max_spend=$15,expires_at=$16,"
-                "list_now=$17,version=version+1,armed_at=now() "
+                "list_now=$17,hours_before=$18,version=version+1,armed_at=now() "
                 "WHERE owner_id=$1 AND league_id=$2 AND id=$3 AND state='armed' RETURNING id",
                 self.owner,
                 league,
@@ -350,7 +359,7 @@ class AutoMarketSession(TracedRepository):
                 write.player_team_id,
                 player_name,
                 write.trigger_kind,
-                percent_to_bps(write.trigger_percent) if write.trigger_percent else None,
+                _bps(write),
                 write.trigger_amount,
                 baseline,
                 write.price_mode,
@@ -358,6 +367,7 @@ class AutoMarketSession(TracedRepository):
                 write.max_spend,
                 write.expires_at,
                 write.lists_now,
+                write.hours_before,
             )
         except asyncpg.UniqueViolationError as exc:
             raise UpstreamError(
