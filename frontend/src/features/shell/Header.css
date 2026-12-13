@@ -19,6 +19,7 @@
 .nav-group-title { margin:0; font:600 12px/1.4 var(--fb-font-body); letter-spacing:.06em; text-transform:uppercase; color:var(--fb-muted); }
 .nav-group--list { gap:0; }
 .nav-group--list .nav-group-title { margin-bottom:6px; }
+.league-help { display:block; }
 .nav-group .league-chip { width:100%; max-width:none; justify-content:flex-start; }
 .nav-group--list > :is(.logout-btn,.profile-btn) { width:100%; justify-content:flex-start; border-width:0 0 1px; min-height:48px; padding:0 4px; }
 .nav-group--list > :is(.logout-btn,.profile-btn):last-child { border-bottom-width:0; }
