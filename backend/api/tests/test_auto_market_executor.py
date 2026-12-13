@@ -493,6 +493,28 @@ async def test_evaluate_own_unlock_rules_outside_the_lead_wait_and_wake_in_time(
         assert state["writes"] == [] and repo.log[0][3] == "unlock_unknown"
 
 
+async def test_evaluate_own_unlock_rules_still_armed_when_the_protection_ends_expire():
+    for own_rule in (unlock_sell(), raise_rule()):
+        repo, state, _ = await run(own_rule, cards=own_cards(timedelta(0)))
+        assert state["writes"] == [] and repo.state() == "expired"
+        assert repo.log == [(1, "expire", "skipped", "protection_ended", None)]
+
+
+async def test_evaluate_own_unlock_rules_armed_after_the_protection_ended_act_at_once():
+    for own_rule in (unlock_sell(armed_at=NOW), raise_rule(armed_at=NOW)):
+        _, state, _ = await run(own_rule, cards=own_cards(timedelta(hours=-1)))
+        assert len(state["writes"]) == 1
+
+
+async def test_evaluate_failed_pass_with_an_armed_unlock_rule_never_waits_past_the_interval():
+    for live, minutes in ((raise_rule(), 5), (rule(), 60)):
+        repository = MemoryRepository(live)
+        repository.league["failures"] = 4
+        executor = build(repository, world(read_error=httpx.ConnectError("down")))
+        await executor.evaluate("alice", LEAGUE)
+        assert repository.league["next_check"] == NOW + timedelta(minutes=minutes)
+
+
 async def test_evaluate_raise_without_cash_clause_ownership_or_clauses_never_writes():
     soon = own_cards(timedelta(minutes=5))
     rival = own_cards(timedelta(minutes=5))

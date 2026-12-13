@@ -40,7 +40,11 @@ percentage. Absolute triggers use the amount as given (1–999,999,999).
 | `sell` | Not allowed; needs `priceMode: market_value` | `hoursBefore` the unlock: lists the player at the market value and accepts an offer from that value |
 | `raise`, `target: clause` | Required, 0.1–500: the increase over the current clause, rounded up | 15 minutes before the unlock |
 
-If the protection has already ended, the rule acts on its next check. A sell rule lists the player;
+If the protection had already ended when the rule was armed, it acts on its next check. A `sell` or
+`raise` armed before that and still waiting when the protection ends (no cash, an expired
+permission) becomes `expired` with `protection_ended` instead of acting late. A buy keeps waiting.
+While one of these rules is armed, a failed pass is retried after at most five minutes, so the
+longer backoff cannot skip the unlock. A sell rule lists the player;
 it does not guarantee a buyer before the unlock. A `raise` is independent of `sell`, so one
 player may have both. Migration `0007_auto_market_clause_protection.sql` adds them.
 

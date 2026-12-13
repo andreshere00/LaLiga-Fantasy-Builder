@@ -236,6 +236,9 @@ class AutoMarketExecutor(TracedService):
                 return
             grant, failures = state["grant_id"], state["failures"]
         backoff = timedelta(seconds=min(MAX_BACKOFF_SECONDS, 300 * 2 ** min(failures, 4)))
+        if any(each.rule.trigger_kind == "unlock" and each.rule.state == "armed" for each in rules):
+            # The failed pass may not know the unlock date: a longer wait could miss it.
+            backoff = min(backoff, CHECK_INTERVAL)
         context: PassContext | None = None
         progress = PassProgress()
         try:
@@ -530,9 +533,15 @@ class AutoMarketExecutor(TracedService):
         unlock: datetime | None,
         lead: timedelta,
     ) -> bool:
-        """Whether the clause unlocks within ``lead`` or already has; otherwise wake in time."""
+        """Whether an own-player rule may act: ``lead`` has started, else wake in time.
+
+        A rule armed before the unlock expires with it; one armed afterwards acts at once.
+        """
         if unlock is None:
             await self._note(owner, item, "skip", "skipped", "unlock_unknown")
+            return False
+        if item.rule.armed_at < unlock <= context.now:
+            await self._finish(owner, item, "expired", "expire", "skipped", "protection_ended")
             return False
         if unlock - lead > context.now:
             context.wake_before(unlock - lead)
