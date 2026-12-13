@@ -6,6 +6,12 @@ entry, not a claim that every optional provider or deployment gate is complete.
 
 ## [Unreleased]
 
+## [0.8.3] - 2026-12-13
+
+### Frontend
+
+- The signed-out panel, the tour and the goal scene sit in the vertical middle of the page, with the scene below them at a size that fits a 900px-high window.
+
 ## [0.8.2] - 2026-12-13
 
 ### Frontend
