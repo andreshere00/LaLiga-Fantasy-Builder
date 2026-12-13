@@ -60,24 +60,22 @@ describe("GatePanel", () => {
     expect(screen.getByRole("button", { name: "Retry" })).toBeTruthy();
   });
 
-  it("goalScene_pressed_replaysTheShot", () => {
+  it("signedOut_offersAccountCreationAndLegalPages", () => {
     // Arrange
     renderGate("signed-out");
-    const scene = screen.getByRole("button", { name: "Shoot again" });
-    const firstShot = scene.querySelector("svg");
-
-    // Act
-    fireEvent.click(scene);
 
     // Assert
-    expect(scene.querySelector("svg")).not.toBe(firstShot);
+    expect(screen.getByRole("link", { name: "Create account" }).getAttribute("href")).toBe("/register");
+    expect(screen.getByRole("link", { name: "Terms of Service" }).getAttribute("href")).toBe("/terms");
+    expect(screen.getByRole("link", { name: "Privacy Policy" }).getAttribute("href")).toBe("/privacy");
   });
 
   // ---- Edge cases ---- //
 
-  it("goalScene_signedInWithoutLaLiga_isHidden", () => {
+  it("signedInWithoutLaLiga_hasNoAccountCreationOrConsentNote", () => {
     renderGate("unlinked");
-    expect(screen.queryByRole("button", { name: "Shoot again" })).toBeNull();
+    expect(screen.queryByRole("link", { name: "Create account" })).toBeNull();
+    expect(screen.queryByRole("link", { name: "Terms of Service" })).toBeNull();
   });
 
   it.each([

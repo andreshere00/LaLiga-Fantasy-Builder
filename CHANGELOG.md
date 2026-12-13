@@ -8,7 +8,7 @@ entry, not a claim that every optional provider or deployment gate is complete.
 
 ### Frontend
 
-- The sign-in gate plays a short penalty that ends in a goal. It plays once, replays when pressed and shows only the final frame under reduced motion.
+- The signed-out gate has a faint background loop of a ball rolling into a drawn goal (a still frame under reduced motion), a **Create account** button and the Terms of Service and Privacy Policy note.
 
 ### Legal
 

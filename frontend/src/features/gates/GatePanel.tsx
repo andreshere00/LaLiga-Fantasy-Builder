@@ -4,7 +4,8 @@ import { Button, buttonVariants } from "../../components/ui/Button";
 import { PulseRing } from "../../components/ui/PulseRing";
 import type { AuthStatus } from "../../auth/types";
 import { useAuth } from "../../auth/AuthProvider";
-import { GoalScene } from "./GoalScene";
+import { LegalConsent } from "../../auth/LegalConsent";
+import { GoalBackdrop } from "./GoalBackdrop";
 import "./GatePanel.css";
 
 type GateCopy = {
@@ -46,17 +47,22 @@ export function GatePanel({ status }: { status: Exclude<AuthStatus, "ready"> }) 
   const copy = COPY[status];
 
   return (
-    <section className="gate">
+    <section className={`gate${status === "signed-out" ? " gate--backdrop" : ""}`}>
+      {status === "signed-out" ? <GoalBackdrop /> : null}
       {status === "loading" ? (
         <PulseRing label={t("Checking your session…")} />
       ) : null}
-      {status === "signed-out" ? <GoalScene /> : null}
       <h1>{t(copy.title)}</h1>
       <p>{t(copy.body)}</p>
       {copy.action === "login" ? (
-        <Button type="button" shape="square" onClick={login}>
-          {t("Log in")}</Button>
+        <div className="gate-actions">
+          <Button type="button" shape="square" onClick={login}>
+            {t("Log in")}</Button>
+          <Link className={buttonVariants({ variant: "outline" })} to="/register">
+            {t("Create account")}</Link>
+        </div>
       ) : null}
+      {status === "signed-out" ? <LegalConsent /> : null}
       {copy.action === "laliga" ? (
         // The connect page picks whichever linking method this installation enables.
         <Link className={buttonVariants()} to="/connect-laliga">
