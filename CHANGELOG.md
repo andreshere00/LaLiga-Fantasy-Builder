@@ -6,6 +6,8 @@ entry, not a claim that every optional provider or deployment gate is complete.
 
 ## [Unreleased]
 
+## [0.8.1] - 2026-12-13
+
 ### Auto market
 
 - Rules can follow the end of a release-clause protection (`triggerKind: unlock`). A buy pays a rival's clause as soon as it unlocks, at most a percentage above the market value (0% by default in the dialog) or with no price limit, and never beyond your cash. A sell lists your player the hours you choose before the unlock (`hoursBefore`, 1–168).
