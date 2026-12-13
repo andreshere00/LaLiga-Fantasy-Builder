@@ -3,6 +3,7 @@ import { cleanup, render, screen } from "@testing-library/react";
 import { i18n } from "../i18n";
 import { LegalPage } from "./LegalPage";
 import { legalContent } from "./legalContent";
+import { CONTACT_EMAIL, CONTACT_MAILTO } from "../features/shell/siteLinks";
 
 afterEach(() => { cleanup(); void i18n.changeLanguage("en"); });
 
@@ -21,4 +22,9 @@ it("keeps both languages in section parity", () => {
   for (const kind of ["terms", "privacy"] as const) {
     expect(legalContent.es[kind].sections.length).toBe(legalContent.en[kind].sections.length);
   }
+});
+
+it("links the contact email with mailto", () => {
+  render(<LegalPage kind="privacy" />);
+  expect(screen.getByRole("link", { name: CONTACT_EMAIL }).getAttribute("href")).toBe(CONTACT_MAILTO);
 });

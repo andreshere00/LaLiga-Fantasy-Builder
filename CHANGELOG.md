@@ -9,7 +9,7 @@ entry, not a claim that every optional provider or deployment gate is complete.
 ### Legal
 
 - New Terms of Service (`/terms`) and Privacy Policy (`/privacy`) pages in English and Spanish, linked from the footer and from the sign-in and register screens ("By continuing, you agree to our…").
-- The footer links to LALIGA.com and LaLiga Fantasy.
+- Both pages link to LALIGA.com and LaLiga Fantasy.
 - The league selector in the header explains, on hover, that you must log in to see your leagues when signed out.
 
 ### Documentation

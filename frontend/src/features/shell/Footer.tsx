@@ -2,7 +2,7 @@ import { t, useTranslation } from "../../i18n";
 import { Link } from "react-router-dom";
 
 import { GitHubIcon, MailIcon } from "./icons";
-import { AUTHOR_NAME, GITHUB_URL, LALIGA_FANTASY_URL, LALIGA_URL, SITE_YEAR } from "./siteLinks";
+import { AUTHOR_NAME, GITHUB_URL, SITE_YEAR } from "./siteLinks";
 import "./Footer.css";
 
 export function Footer() {
@@ -23,8 +23,6 @@ export function Footer() {
           {t("Contact")}</Link>
         <Link to="/terms">{t("Terms of Service")}</Link>
         <Link to="/privacy">{t("Privacy Policy")}</Link>
-        <a href={LALIGA_URL} target="_blank" rel="noopener noreferrer">LALIGA.com</a>
-        <a href={LALIGA_FANTASY_URL} target="_blank" rel="noopener noreferrer">LaLiga Fantasy</a>
       </nav>
     </footer>
   );
