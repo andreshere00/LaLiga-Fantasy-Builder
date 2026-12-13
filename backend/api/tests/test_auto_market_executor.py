@@ -775,6 +775,14 @@ async def test_evaluate_buy_clause_locked_unknown_shielded_or_disabled_never_pay
     assert state["writes"] == []
 
 
+async def test_evaluate_buy_clause_card_without_entry_keeps_the_rule_waiting():
+    cards = world()["cards"]
+    cards["8"].pop("playerTeamId")
+    repo, state, _ = await run(unlock_buy(trigger_percent=None), cards=cards)
+    assert state["writes"] == [] and repo.state() == "armed"
+    assert repo.log == [(1, "skip", "skipped", "snapshot_unavailable", None)]
+
+
 async def test_evaluate_buy_clause_ownership_changed_or_already_owned_fails_the_rule():
     cards = world()["cards"]
     cards["8"]["playerTeamId"] = "other"

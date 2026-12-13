@@ -12,6 +12,7 @@ entry, not a claim that every optional provider or deployment gate is complete.
 - New rule side `raise`: 15 minutes before your player's protection ends, the worker increases their release clause by the percentage you armed, when your cash covers the whole increase. `AGENTS.md` now allows the worker this write for an armed rule. Migration `0007_auto_market_clause_protection.sql`.
 - The rule dialogs offer the three options: *Its protection ends* when paying a release clause, *Before the clause protection ends* when selling, and **Raise clause automatically…** for a player in the *Selling* tab. Each previews when it acts and what it can cost.
 - A sell or raise tied to the protection expires (`protection_ended`) if it could not act in time, instead of acting late. While one is armed, a failed pass is retried within five minutes.
+- Fixed: a clause buy no longer fails for good when LaLiga omits the squad entry id; it waits for the next check.
 
 ### Documentation
 

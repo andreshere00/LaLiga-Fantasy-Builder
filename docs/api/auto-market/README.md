@@ -174,7 +174,8 @@ the percentage over the market value (`over_market_limit`), the bidding
 limit (cash plus 20% of squad value), cash for a clause, or the 24-player squad cap (players
 plus active bids for a bid). Each skip reason is recorded once in the attempt history. A rule
 fails permanently, with a reason, when the player left your squad (sell, raise) or already joined it
-or changed owner (buy).
+or changed owner (buy). A league card without `playerTeamId` does not prove a change of owner: the
+clause buy is skipped with `snapshot_unavailable` and keeps waiting.
 
 ### At-most-once writes
 

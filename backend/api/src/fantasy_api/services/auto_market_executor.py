@@ -649,6 +649,10 @@ class AutoMarketExecutor(TracedService):
         if await context.owns(card, rule.player_id):
             await self._finish(owner, item, "failed", "skip", "failed", "already_owned")
             return
+        if card.player_team_id is None:
+            # The card does not always carry the entry: unknown is not a change of owner.
+            await self._note(owner, item, "skip", "skipped", "snapshot_unavailable")
+            return
         if card.player_team_id != rule.player_team_id:
             await self._finish(owner, item, "failed", "skip", "failed", "ownership_changed")
             return
