@@ -213,7 +213,7 @@ time, including the account's league, lineup, market, player profiles and the
 Real Betis dossier on Teams. Values, standings, availability, market listings and
 published radar or profile data may change. Only the page was captured,
 with the application viewport set to 1512 × 782 pixels for documentation. The
-[project README](../README.md#screenshots) contains the same gallery.
+[project README](../README.md#what-you-can-do) shows the same captures next to each feature.
 
 #### Light theme
 

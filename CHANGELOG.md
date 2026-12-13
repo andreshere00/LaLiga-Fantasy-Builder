@@ -14,6 +14,7 @@ entry, not a claim that every optional provider or deployment gate is complete.
 
 ### Documentation
 
+- `README.md` now leads with what the app does for a manager, including the lineup builder and automatic market rules. Technical setup moves below it, and the captures follow the reader's light or dark theme.
 - The sixteen product captures in `README.md` and the guides show the current design, taken on 13 December 2026.
 
 ## [0.8.1] - 2026-12-13
