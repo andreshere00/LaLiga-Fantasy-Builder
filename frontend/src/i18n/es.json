@@ -2316,5 +2316,10 @@
   "Choose a player to set up an auto-sell or a clause raise for them.": "Elige un jugador para configurar su venta automática o una subida de cláusula.",
   "The clause protection ended before the rule could act.": "La protección de la cláusula terminó antes de que la regla pudiera actuar.",
   "Rule cancelled. It will not raise the release clause.": "Regla cancelada. No subirá la cláusula.",
-  "Cancel the rule for {{0}}? It will not raise the release clause.": "¿Cancelar la regla de {{0}}? No subirá la cláusula."
+  "Cancel the rule for {{0}}? It will not raise the release clause.": "¿Cancelar la regla de {{0}}? No subirá la cláusula.",
+  "Terms of Service": "Términos de uso",
+  "Privacy Policy": "Política de privacidad",
+  "By continuing, you agree to our ": "Al continuar, aceptas nuestros ",
+  " and ": " y ",
+  "Last updated: ": "Última actualización: "
 }
