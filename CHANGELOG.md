@@ -6,6 +6,10 @@ entry, not a claim that every optional provider or deployment gate is complete.
 
 ## [Unreleased]
 
+### Documentation
+
+- The sixteen product captures in `README.md` and the guides show the current design, taken on 13 December 2026.
+
 ## [0.8.1] - 2026-12-13
 
 ### Auto market

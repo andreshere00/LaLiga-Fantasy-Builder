@@ -207,12 +207,12 @@ Keep captions and screenshots in the same change.
 
 ### Product captures
 
-Captured on 9 November 2026 (Europe/Madrid) from the running local React app.
+Captured on 13 December 2026 (Europe/Madrid) from the running local React app.
 Each image shows the actual browser-rendered interface and live API data at capture
 time, including the account's league, lineup, market, player profiles and the
-Athletic Club dossier on Teams. Values, standings, availability, market listings and
-published radar or profile data may change. The browser chrome was cropped away and
-the application viewport was set to 1512 × 782 pixels for documentation. The
+Real Betis dossier on Teams. Values, standings, availability, market listings and
+published radar or profile data may change. Only the page was captured,
+with the application viewport set to 1512 × 782 pixels for documentation. The
 [project README](../README.md#screenshots) contains the same gallery.
 
 #### Light theme
@@ -259,7 +259,12 @@ for the Performance view, then `?section=players` and `?section=lineup`). Captur
 themes (switch with the theme control in Options) and the builder setup dialog directly
 from the browser. The first read of a club scrapes every profile and can take about half
 a minute, so wait until the season statistics, MVP form and radar have loaded before
-capturing. Review the sixteen resulting images together before updating captions.
+capturing. Leave about a minute between page loads: past `PLAYER_STATS_RATE_LIMIT_PER_MINUTE`
+(60 by default) the API answers 429 and form badges, starter chances and radars stay blank.
+The workers are not needed, and the auto-market worker would execute armed rules, so
+start only identity, auth, API, scraping and the frontend. Pick a club that is not playing:
+its starter chances and coach figures are blank during a match. Review the sixteen
+resulting images together before updating captions.
 The builder setup view is read-only; no build, bid, trade, or lineup save is needed.
 
 ## Running locally
