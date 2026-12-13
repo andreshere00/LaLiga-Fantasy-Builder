@@ -6,6 +6,8 @@ entry, not a claim that every optional provider or deployment gate is complete.
 
 ## [Unreleased]
 
+## [0.8.2] - 2026-12-13
+
 ### Frontend
 
 - The signed-out gate leads with a value-led title, a shorter explanation and full-width Log in and Create account buttons, and shows a four-slide carousel with product captures (names blurred) beside the panel from 1000px. The strictly personal and limited use note moved from the last slide to the panel. The carousel moves with swipe, arrow buttons, dots or the arrow keys, never advances on its own, and is available in English and Spanish.
