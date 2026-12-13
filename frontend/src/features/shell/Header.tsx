@@ -16,6 +16,7 @@ import { NotificationsButton } from "./NotificationsButton";
 import { ProfilePhoto } from "./ProfilePhoto";
 import { materialIconPaths } from "../../assets/material-icons/paths";
 import { SECTION_MENU_SLOT_ID } from "../../components/ui/SectionMenu";
+import { Help } from "../../components/ui/Help";
 import "./Header.css";
 
 const LOGOUT_ARROW = "M17 7l-1.41 1.41L18.17 11H8v2h10.17l-2.58 2.58L17 17l5-5z";
@@ -128,6 +129,7 @@ export function Header() {
             </section>
             <section className="nav-group" aria-labelledby="nav-group-league">
               <h2 className="nav-group-title" id="nav-group-league">{t("League")}</h2>
+            <Help className="league-help" content={status === "signed-out" ? t("You need to log in to see your leagues.") : null}>
             <Select.Root items={items} value={selected ? leagueId(selected) : null}
               onValueChange={(value) => { if (value) selectLeague(value); }}
               disabled={leagues.length === 0}>
@@ -154,6 +156,7 @@ export function Header() {
                 </Select.Positioner>
               </Select.Portal>
             </Select.Root>
+            </Help>
             <LeaguePremiumBadge />
             </section>
             <section className="nav-group nav-group--list" aria-labelledby="nav-group-account">

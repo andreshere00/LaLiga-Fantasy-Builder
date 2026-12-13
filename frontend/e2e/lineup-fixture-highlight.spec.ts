@@ -2,7 +2,7 @@ import { expect, test, type Page } from "@playwright/test";
 
 import { catalog, mockApplication } from "./fixtures";
 
-const LIGHT_PURPLE = "rgb(192, 79, 253)";
+const LIGHT_PURPLE = "rgb(182, 114, 224)";
 const DARK_PURPLE = "rgb(227, 175, 255)";
 
 function weekStats(weekNumber: number, goals: number, conceded: number) {
