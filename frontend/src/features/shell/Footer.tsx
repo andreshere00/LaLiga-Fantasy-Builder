@@ -21,6 +21,8 @@ export function Footer() {
         <Link to="/contact">
           <MailIcon />
           {t("Contact")}</Link>
+        <Link to="/terms">{t("Terms of Service")}</Link>
+        <Link to="/privacy">{t("Privacy Policy")}</Link>
       </nav>
     </footer>
   );

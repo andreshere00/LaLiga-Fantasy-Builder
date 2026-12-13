@@ -4,6 +4,9 @@ import { Button, buttonVariants } from "../../components/ui/Button";
 import { PulseRing } from "../../components/ui/PulseRing";
 import type { AuthStatus } from "../../auth/types";
 import { useAuth } from "../../auth/AuthProvider";
+import { LegalConsent } from "../../auth/LegalConsent";
+import { FeatureCarousel } from "./FeatureCarousel";
+import { GoalBackdrop } from "./GoalBackdrop";
 import "./GatePanel.css";
 
 type GateCopy = {
@@ -18,8 +21,8 @@ const COPY: Record<Exclude<AuthStatus, "ready">, GateCopy> = {
     body: "Checking your session...",
   },
   "signed-out": {
-    title: "Sign in",
-    body: "Log in to operate within LaLiga Fantasy application by using a web interface.",
+    title: "Your LaLiga Fantasy team, with data",
+    body: "Lineup, market and stats in one place.",
     action: "login",
   },
   unlinked: {
@@ -45,6 +48,8 @@ export function GatePanel({ status }: { status: Exclude<AuthStatus, "ready"> }) 
   const copy = COPY[status];
 
   return (
+    <>
+    <div className={status === "signed-out" ? "gate-layout" : undefined}>
     <section className="gate">
       {status === "loading" ? (
         <PulseRing label={t("Checking your session…")} />
@@ -52,8 +57,19 @@ export function GatePanel({ status }: { status: Exclude<AuthStatus, "ready"> }) 
       <h1>{t(copy.title)}</h1>
       <p>{t(copy.body)}</p>
       {copy.action === "login" ? (
-        <Button type="button" shape="square" onClick={login}>
-          {t("Log in")}</Button>
+        <div className="gate-actions">
+          <Button type="button" shape="square" onClick={login}>
+            {t("Log in")}</Button>
+          <Link className={buttonVariants({ variant: "outline" })} to="/register">
+            {t("Create account")}</Link>
+        </div>
+      ) : null}
+      {status === "signed-out" ? (
+        <>
+          <p className="gate-hint">{t("You link your LaLiga account after you sign up.")}</p>
+          <LegalConsent />
+          <p className="gate-hint">{t("A personal project for strictly personal and limited use. Not affiliated with LaLiga.")}</p>
+        </>
       ) : null}
       {copy.action === "laliga" ? (
         // The connect page picks whichever linking method this installation enables.
@@ -69,5 +85,9 @@ export function GatePanel({ status }: { status: Exclude<AuthStatus, "ready"> }) 
         </div>
       ) : null}
     </section>
+    {status === "signed-out" ? <FeatureCarousel /> : null}
+    </div>
+    {status === "signed-out" ? <GoalBackdrop /> : null}
+    </>
   );
 }

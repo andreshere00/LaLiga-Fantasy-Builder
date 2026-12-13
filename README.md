@@ -1,179 +1,131 @@
 # LaLiga Fantasy Builder
 
-Companion for a LaLiga Fantasy league: edit your lineup, browse player profiles,
-study real LaLiga clubs, and manage market bids from the browser, backed by an API that proxies Fantasy
-data and user-confirmed writes with your linked account.
+**Win your LaLiga Fantasy league with better information and better timing.**
+Plan your lineup, follow the market, study every player and club, and let your own
+rules buy and sell for you, all in one place and with your real LaLiga Fantasy team.
+
+**[Open the app → fantasybuilder.es](https://fantasybuilder.es)** ·
+[What’s new](CHANGELOG.md) · [Run it yourself](#quick-start)
+
+<picture>
+  <source media="(prefers-color-scheme: dark)" srcset="docs/images/screenshots/lineup-live-dark.jpg">
+  <img alt="Lineup screen: league ranking, the starting eleven on the pitch and the squad panel" src="docs/images/screenshots/lineup-live-light.jpg">
+</picture>
+
+## Why you’ll like it
+
+- **Get a lineup in one go.** The lineup builder scores your players and proposes your best XI.
+- **Never miss a deal.** Automatic rules buy, sell or raise a clause while you are away.
+- **Know before you bid.** Form, starter chance, value history and injuries sit beside the price.
+- **Stay in control.** Nothing changes in your Fantasy team unless you confirm it.
+- **Use it your way.** English or Spanish, light or dark, on your phone or your computer.
+
+## What you can do
+
+### Build your best lineup
+
+Pick your player pool (your squad, the market or rival squads), tune your preferences and
+get recommended lineups, with the next matchweek’s fixtures and favourites in view. The builder
+only recommends: you decide what to save.
+
+<picture>
+  <source media="(prefers-color-scheme: dark)" srcset="docs/images/screenshots/lineup-builder-live-dark.jpg">
+  <img alt="Lineup builder: next matchweek favourites and the choice of player pool" src="docs/images/screenshots/lineup-builder-live-light.jpg">
+</picture>
+
+On the pitch you can change formation, fill empty positions with eligible replacements, see how
+each player earned their points and look at your rivals’ teams.
+
+### Master the market
+
+See who is for sale, for how long and at what price. Bid, change or cancel a bid, buy from other
+managers, pay release clauses and answer the offers you receive. You get a warning when your
+balance is negative before the matchday.
+
+<picture>
+  <source media="(prefers-color-scheme: dark)" srcset="docs/images/screenshots/market-live-dark.jpg">
+  <img alt="Market screen: listed players with form, value, time left and bids" src="docs/images/screenshots/market-live-light.jpg">
+</picture>
+
+### Put the market on autopilot
+
+Arm a rule once and a background worker acts for you, even with the website closed:
+
+| Rule | What it does |
+| --- | --- |
+| **Sell** | Lists your player and accepts an offer at your price, or some hours before their clause protection ends |
+| **Buy** | Bids or pays a release clause when the value drops to your target, or when the protection ends |
+| **Raise clause** | Increases your player’s release clause 15 minutes before their protection ends |
+
+You confirm each rule before it is armed and can cancel it while it waits. Purchases never go beyond your cash.
+The worker checks periodically, so a rule cannot guarantee a deal, and its permission lasts 30 days
+unless you renew it.
+[How rules work](docs/api/auto-market/README.md)
+
+### Know every player
+
+Search and filter the whole catalog, then open a profile for recent and upcoming matches, averages,
+news, injury history and, where available, a seven-axis performance radar.
+
+<picture>
+  <source media="(prefers-color-scheme: dark)" srcset="docs/images/screenshots/players-live-dark.jpg">
+  <img alt="Players catalog with search, filters and recent form" src="docs/images/screenshots/players-live-light.jpg">
+</picture>
+
+<picture>
+  <source media="(prefers-color-scheme: dark)" srcset="docs/images/screenshots/details-lamine-yamal-live-dark.jpg">
+  <img alt="Player details with Fantasy indicators and performance data" src="docs/images/screenshots/details-ionut-radu-live-light.jpg">
+</picture>
+
+### Scout all 20 LaLiga clubs
+
+Check a club’s form and next match, its best Fantasy players, the predicted XI with starter chances,
+and its news and injuries.
+
+<picture>
+  <source media="(prefers-color-scheme: dark)" srcset="docs/images/screenshots/teams-live-dark.jpg">
+  <img alt="Club performance: results, form and upcoming matches" src="docs/images/screenshots/teams-live-light.jpg">
+</picture>
+
+| Key players | Predicted lineup |
+| --- | --- |
+| <picture>  <source media="(prefers-color-scheme: dark)" srcset="docs/images/screenshots/teams-players-live-dark.jpg">  <img alt="Club key players and squad table" src="docs/images/screenshots/teams-players-live-light.jpg"></picture> | <picture>  <source media="(prefers-color-scheme: dark)" srcset="docs/images/screenshots/teams-lineup-live-dark.jpg">  <img alt="Predicted club lineup with starter chances" src="docs/images/screenshots/teams-lineup-live-light.jpg"></picture> |
+
+### Follow your favourites
+
+Bookmark players and find them on any device. Turn on alerts per league to learn when they reach the
+market or when their release clause is about to unlock: 1, 6 or 24 hours before. Alerts wait for you in
+the app’s inbox.
+
+_Screenshots taken on 13 December 2026 with real league data. They follow your GitHub theme._
+
+## Get started
+
+1. Open [fantasybuilder.es](https://fantasybuilder.es) and create an account.
+2. Connect your LaLiga account when the app asks you to.
+3. Choose your league and build your first lineup.
+
+Your LaLiga credentials are encrypted and never reach the app’s pages in your browser.
+
+> LaLiga Fantasy Builder is an independent project. It is not affiliated with, endorsed by or
+> sponsored by LaLiga. Official sites: [LALIGA.com](https://www.laliga.com) ·
+> [LaLiga Fantasy](https://fantasy.laliga.com).
+
+---
+
+# For developers
 
 | Topic | Doc |
 |-------|-----|
-| Changes in v0.8.x | [0.8.1](CHANGELOG.md#081---2026-12-13) · [0.8.0](CHANGELOG.md#080---2026-12-12) |
-| Changes in v0.7.x | [0.7.15](CHANGELOG.md#0715---2026-12-10) · [0.7.14](CHANGELOG.md#0714---2026-12-10) · [0.7.13](CHANGELOG.md#0713---2026-12-09) · [0.7.12](CHANGELOG.md#0712---2026-12-06) · [0.7.11](CHANGELOG.md#0711---2026-12-06) · [0.7.10](CHANGELOG.md#0710---2026-12-06) · [0.7.9](CHANGELOG.md#079---2026-12-05) · [0.7.8](CHANGELOG.md#078---2026-12-05) · [0.7.7](CHANGELOG.md#077---2026-12-03) · [0.7.6](CHANGELOG.md#076---2026-12-01) · [0.7.5](CHANGELOG.md#075---2026-12-01) · [0.7.4](CHANGELOG.md#074---2026-12-01) · [0.7.3](CHANGELOG.md#073---2026-12-01) · [0.7.2](CHANGELOG.md#072---2026-12-01) · [0.7.1](CHANGELOG.md#071---2026-11-27) · [0.7.0](CHANGELOG.md#070---2026-11-24) |
-| Changes in v0.6.2 | [CHANGELOG.md](CHANGELOG.md#062---2026-11-17) |
-| Changes in v0.6.1 | [CHANGELOG.md](CHANGELOG.md#061---2026-11-13) |
-| Changes in v0.6.0 | [CHANGELOG.md](CHANGELOG.md#060---2026-11-11) |
-| Changes in v0.5.0 | [CHANGELOG.md](CHANGELOG.md#050---2026-11-10) |
-| Changes in v0.4.0 | [CHANGELOG.md](CHANGELOG.md#040---2026-11-05) |
-| Backend, frontend, and cloud architecture | [ARCHITECTURE.md](ARCHITECTURE.md) |
-| Detailed service trust boundaries | [docs/architecture.md](docs/architecture.md) |
-| Google Cloud Terraform deployment | [infra/gcp/README.md](infra/gcp/README.md) |
-| UI behaviour (lineup, market, players, teams) | [docs/frontend.md](docs/frontend.md) |
+| Architecture overview | [ARCHITECTURE.md](ARCHITECTURE.md) |
+| Service trust boundaries | [docs/architecture.md](docs/architecture.md) |
+| UI behaviour | [docs/frontend.md](docs/frontend.md) |
 | API routes and CLIs | [docs/api/README.md](docs/api/README.md) |
-| Agent / contributor rules | [AGENTS.md](AGENTS.md) |
-
-## Main features
-
-### Spanish and English
-
-- Choose Español or English from the globe selector in Options, beside the theme
-  control. The app remembers the choice and preserves open dialogs and drafts.
-- Application labels, dates, numbers and countdowns follow the selected language;
-  currency stays EUR and fixture times stay in Europe/Madrid.
-- English news headlines and injury notes use optional browser translation, with
-  the original Spanish available and retained when the service is unavailable.
-  See the [localization guide](docs/frontend-localization-plan.md).
-
-### Lineup (`/`)
-
-- Sign in with Better Auth, link LaLiga once, pick a league from the shell.
-- View matchweek standings and open another manager’s team via `/?team={teamId}`.
-- Change formation and save the full lineup to Fantasy.
-- Squad panel with pagination, season points, form and starter-probability badges,
-  filters, and squad value in the toolbar.
-- Highlight empty positions and eligible replacements, scorers and clean-sheet
-  goalkeepers; inspect fixture score breakdowns and manager matchweek totals.
-
-### Market (`/market`)
-
-- League market table: players, form, availability, seal countdown, and sellers.
-- **Money toolbar** with a warning when balance is negative before matchday.
-- **Bids:** hire LaLiga listings, purchase opponent listings, modify or cancel
-  your bids; UI reflects `userBids` and listing `bid` state with optimistic
-  updates and refetch reconciliation.
-- **Received offers:** review, accept, or reject incoming offers from the
-  notification panel on the market screen, or from a player's Options menu on
-  market, lineup, and Players screens.
-- **Release clauses:** pay opponent buyouts when unlocked (confirmed dialog);
-  tooltips explain lock countdown or premium-only coach hires.
-- **Hover detail:** FSYP breakdown, market-value history (high/low and 5d/14d
-  ago with %), bid amounts, balance and clause warnings.
-- **Seal end** uses a coral rail when less than one hour remains. The final minute replaces that rail with a warning icon.
-
-### Players (`/players`)
-
-- Browse the player catalog with search, column filters, pagination, ownership,
-  availability, position, and recent form.
-- Use row actions for market operations and player details; bookmark players
-  for quick identification.
-- Open a profile for recent and upcoming fixtures, match conditions and
-  countdowns, Fantasy indicators, per-match averages, news, and injury history.
-- See current age when a birth date is available and a seven-axis performance
-  radar below Fantasy outlook when a reviewed 2026/27 publication exists.
-  Six performance roles have accessible metric tables and source methodology.
-- On narrow screens the table keeps the player photo, name, team, and details
-  actions visible.
-
-Radar reads require an application login and a configured local publication.
-The local dataset verified on 3 November 2026 covers 333 players and 348 role
-snapshots across all 20 clubs; 238 active-roster players remain unresolved.
-That count predates the current eligibility rule: published radars now need 300
-league minutes, as reported by the radar source.
-Published data stays outside Git and requires durable storage. Native DataMB
-comparisons remain disabled until their reference population is verified.
-Terraform enables the weekly refresh by default, and `radar_refresh_cadence` can
-switch it to daily; production activation still requires reviewed inputs and
-deployment configuration. See
-[coverage](docs/scraping/radar-laliga-2026-27.md) and the
-[operations runbook](docs/scraping/radar-operations.md).
-
-### Teams (`/teams`)
-
-- Pick any of the 20 current LaLiga clubs from a crest strip; the page heading shows
-  the club's league position and points. The club, section, competition and match
-  window live in the URL, so refresh, Back and shared links keep the same view.
-- **Performance:** wins, draws and losses, W/D/L form chips and home/away split for a
-  competition (National league, European, Domestic cup, Other) and a 5, 10, 20 or
-  whole-season window, beside previous and upcoming matches with the next match
-  highlighted and each club linked.
-- **Players:** the club's three MVPs by FSYP with photo, age, form, last five LaLiga
-  scores, starter likelihood and radar, plus a sortable squad table of LaLiga season
-  totals and a Hierarchy levels dialog. Players without minutes fold away.
-- **Lineup:** the predicted XI on the Lineup pitch with starter chances, a coach
-  report, and alternatives per position with form, role and points. A player dialog
-  adds a radar, the last five matches and market actions.
-- **News & Injuries:** one merged feed of club news and injured players, with Spanish
-  wording translated locally and other text translated on demand.
-- Every widget opens with a short About line; sections show skeletons while the
-  dossier loads. The first read of a club can take about half a minute. See the
-  [Teams UI](docs/frontend.md#teams-screen) and [Clubs API](docs/api/clubs/README.md).
-
-### Favorites and scouting
-
-- Save players with the bookmark before their name in Market or Players, or from
-  player details. Favorites persist across devices; saved portrait tiles use
-  `#FFC2BF` while row backgrounds stay unchanged.
-- Open Favorites from either toolbar to search saved players, inspect basic data,
-  open details, or adjust league alerts. Settings show the saved configuration
-  and expand when needed.
-- Enable alerts for market listings and release-clause unlocks, with advance
-  warnings at 1, 6 or 24 hours. A background worker checks while the website is
-  closed; alerts appear in the persistent in-app inbox when you return.
-- Favorites are global to your account; alerts are configured per league and need
-  a linked LaLiga account. Delivery follows polling, rather than being immediate.
-  See the [scouting guide](docs/api/scouting/README.md).
-
-### Platform
-
-- **Identity** (`backend/identity`): Better Auth login, recovery, sessions and JWTs.
-- **LaLiga auth** (`backend/auth`): pairing, encrypted vault and refresh.
-- **API** (`backend/api`): leagues, teams, clubs, players, calendar, market,
-  buyout — OpenAPI at http://localhost:8001/docs when running locally. Player
-  detail stats aggregate catalog, calendar, and private scraping data.
-- **Read-only CLIs** for market and buyout analysis; no automated bidding or
-  clause payment in CLI or browser-session flows.
-
-## Screenshots
-
-These sixteen captures were taken from the signed-in application in a browser on
-13 December 2026 (Europe/Madrid), with real league and player data, and cover the
-Lineup, Market, Players and Teams tabs plus player details and the lineup builder.
-Values and availability can change. See the
-[capture notes](docs/frontend.md#product-captures).
-
-### Light theme
-
-![Live lineup in light theme](docs/images/screenshots/lineup-live-light.jpg)
-
-![Live market in light theme](docs/images/screenshots/market-live-light.jpg)
-
-![Live players catalog in light theme](docs/images/screenshots/players-live-light.jpg)
-
-![Teams club dossier, Performance in light theme](docs/images/screenshots/teams-live-light.jpg)
-
-![Teams club dossier, Players in light theme](docs/images/screenshots/teams-players-live-light.jpg)
-
-![Teams club dossier, predicted lineup in light theme](docs/images/screenshots/teams-lineup-live-light.jpg)
-
-![Ionut Radu player details in light theme](docs/images/screenshots/details-ionut-radu-live-light.jpg)
-
-![Live lineup builder in light theme](docs/images/screenshots/lineup-builder-live-light.jpg)
-
-### Dark theme
-
-![Live lineup in dark theme](docs/images/screenshots/lineup-live-dark.jpg)
-
-![Live market in dark theme](docs/images/screenshots/market-live-dark.jpg)
-
-![Live players catalog in dark theme](docs/images/screenshots/players-live-dark.jpg)
-
-![Teams club dossier, Performance in dark theme](docs/images/screenshots/teams-live-dark.jpg)
-
-![Teams club dossier, Players in dark theme](docs/images/screenshots/teams-players-live-dark.jpg)
-
-![Teams club dossier, predicted lineup in dark theme](docs/images/screenshots/teams-lineup-live-dark.jpg)
-
-![Lamine Yamal player details in dark theme](docs/images/screenshots/details-lamine-yamal-live-dark.jpg)
-
-![Live lineup builder in dark theme](docs/images/screenshots/lineup-builder-live-dark.jpg)
+| Lineup builder, automatic rules, scouting | [builder](docs/api/lineup-builder.md) · [rules](docs/api/auto-market/README.md) · [scouting](docs/api/scouting/README.md) |
+| Performance radar coverage and operation | [coverage](docs/scraping/radar-laliga-2026-27.md) · [runbook](docs/scraping/radar-operations.md) |
+| Google Cloud deployment and upgrades | [infra/gcp/README.md](infra/gcp/README.md) |
+| Logging and tracing | [docs/deployment/observability.md](docs/deployment/observability.md) |
+| Agent and contributor rules | [AGENTS.md](AGENTS.md) |
 
 ## Quick start
 
@@ -193,11 +145,19 @@ uv run poe up
 - API docs: http://localhost:8001/docs.
 - Scraping health: http://localhost:8002/health/live.
 
+<details>
+<summary>Logs and tracing</summary>
+
 Logs: every Python service prints one line per event as
 `time | date | path | method | level | message | latency`. Locally nothing is
 exported. `uv run poe up-otel` also starts the local OpenTelemetry collector
 (profile `otel`) and sends traces and logs from auth, API, workers, radar and
 scraping to it; it prints them with its `debug` exporter.
+
+</details>
+
+<details>
+<summary>LaLiga linking and sign-in providers</summary>
 
 LaLiga linking offers the methods enabled by the server: an approved browser
 callback, optional [manual desktop pairing](docs/authentication/manual-browser-pairing.md),
@@ -210,6 +170,11 @@ Apple needs an HTTPS domain. Production configuration, provider setup and releas
 checks: [identity](backend/identity/README.md) and
 [release checks](docs/authentication/release-checks.md). Persistent LaLiga storage
 requires `USE_MEMORY_STORE=false` and a stable vault key; identity always uses Postgres.
+
+</details>
+
+<details>
+<summary>Run the services on the host with hot reload</summary>
 
 **Services on the host (Vite HMR):**
 
@@ -238,14 +203,16 @@ and arm the rules again.
 
 From `frontend/` only: `bun install && bun run dev:all` (or `npm`).
 
-Per-service notes: [auth](backend/auth/README.md), [API](backend/api/README.md),
-[scraping](backend/scraping/README.md) (`fantasy-scraper`, `fantasy-parse`).
+</details>
+
+Per-service notes: [identity](backend/identity/README.md), [auth](backend/auth/README.md),
+[API](backend/api/README.md), [scraping](backend/scraping/README.md).
 
 ## Repository
 
 | Path | Role |
 |------|------|
-| [`frontend/`](frontend/) | React lineup, market, players, and player-detail UI |
+| [`frontend/`](frontend/) | React UI: lineup, market, players and teams |
 | [`backend/identity/`](backend/identity/) | Better Auth identity and application JWTs |
 | [`backend/auth/`](backend/auth/) | LaLiga pairing and encrypted vault |
 | [`backend/api/`](backend/api/) | Fantasy proxy routes and CLIs |
@@ -268,29 +235,3 @@ full suites. Set `PRE_COMMIT_ALL_TESTS=1` to make the hooks run everything, or u
 
 Frontend only: `cd frontend && bun run test`. Hooks lint (also a pre-commit and CI step):
 `cd frontend && bun run lint`.
-
-## Read-only lineup builder
-
-See the [lineup builder guide](docs/api/lineup-builder.md) for the authenticated planning POST, CLI,
-browser-session flow, source restrictions and optional explanation configuration.
-
-## Infrastructure upgrade for favorites
-
-The API and `scouting-worker` now share a third logical PostgreSQL database,
-`fantasy_app`, owned by `fantasy_api`. The worker uses the existing API image;
-there are still five application images. It exposes no HTTP port. Auth retains
-revocable league grants and encrypted credentials in its own database.
-
-Fresh Compose volumes provision all three databases. Existing volumes need
-explicit app database provisioning; rerunning the init script or changing dotenv
-passwords does not upgrade them. Host `poe dev` / `poe dev-clean` prepares the
-default local Compose database; custom database URLs need separate provisioning.
-
-For production, configure `APP_DB_PASSWORD` and `SCOUTING_SERVICE_TOKEN` in the
-runtime secret before deploying. The production Compose template wires the app
-connection and matching worker token to the required services. Backups now contain
-three dumps and a completion manifest. Follow the
-[deployment upgrade checklist](infra/gcp/README.md#upgrading-an-existing-installation-for-scouting)
-and [storage/recovery contract](docs/api/scouting/README.md#storage-and-operation).
-CI updates image references only; it does not provision the database, add missing
-secrets, or refresh installed host scripts.

@@ -231,7 +231,7 @@ time, including the account's league, lineup, market, player profiles and the
 Real Betis dossier on Teams. Values, standings, availability, market listings and
 published radar or profile data may change. Only the page was captured,
 with the application viewport set to 1512 × 782 pixels for documentation. The
-[project README](../README.md#screenshots) contains the same gallery.
+[project README](../README.md#what-you-can-do) shows the same captures next to each feature.
 
 #### Light theme
 
@@ -330,7 +330,15 @@ short name under it, so clubs stay recognisable by two cues; the current club's 
 tinted and outlined, and the strip scrolls it into view on narrow screens.
 The query keeps `section`, `competition`, and `window` when they differ from
 Performance, LaLiga, and five matches. Refresh restores that URL. A signed-out
-visit uses the same sign-in gate as Market and Players.
+visit uses the same sign-in gate as Market and Players. Signed out, that gate adds a **Create account** button
+beside **Log in**, the Terms of Service and Privacy Policy consent note, a line explaining
+a one-line note on linking LaLiga after sign-up, a strictly personal use note, a value-led
+title, and a carousel (`features/gates/FeatureCarousel.tsx`) of four slides (lineup, market,
+automatic rules, players and teams), each with a blurred product capture from
+`src/assets/gate/` in the active theme (scroll-snap swipe, arrow buttons, dots and Left/Right
+keys, no autoplay). From 1000px the panel and the carousel sit side by side,
+and a faint scene (`features/gates/GoalBackdrop.tsx`, outside the
+panel) of a side-on player kicking a ball into a drawn goal; reduced motion shows it still.
 While the club directory or the dossier loads, a `PulseRing` announces "Loading the club
 dossier." and each section that has not arrived is a `TeamSectionSkeleton`: the real
 heading and id (so deep links and the section bar still land) over skeleton blocks shaped
@@ -912,7 +920,7 @@ pitch card (a fifth of the panel, `20cqw` like the pitch); wide layouts keep 2 �
   or withdraw the listing) when the player is already listed.
   Acquiring a starter still marks the result stale.
 - **Acquire** opens the existing bid dialog prefilled with the suggested bid (or the
-  market value for a direct offer to an opponent); the amount stays editable.
+  current market value for a direct offer to an opponent); the amount stays editable.
 - **Players Ranking** lists the user and opponents. The season total stays the
   only figure on the right, with its `p` suffix. Each manager’s matchweek score
   sits under the name as the score alone. Hovering that score names the fixture,
