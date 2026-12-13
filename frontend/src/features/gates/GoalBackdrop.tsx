@@ -1,24 +1,43 @@
 import "./GoalBackdrop.css";
 
-/** A side-on player who kicks a ball into a goal, drawn in hairlines behind the whole page. */
+const NET_X = Array.from({ length: 11 }, (_, index) => 624 + index * 13);
+const NET_Y = [222, 242, 262, 282, 302, 322];
+
+/** A side-on player who kicks a ball into a goal with a net, drawn faintly below the sign-in panel. */
 export function GoalBackdrop() {
   return (
-    <svg className="goal-backdrop" viewBox="110 100 650 270" aria-hidden="true">
-      <path className="goal-backdrop-line" d="M0 360H800M600 360V250H740V360" />
-      <g className="goal-backdrop-line">
-        <circle cx="150" cy="120" r="14" />
-        <path d="M150 140V230M150 230L145 295L140 360M150 165L180 200M150 165L125 205" />
+    <svg className="goal-backdrop" viewBox="0 0 800 360" aria-hidden="true">
+      <path className="goal-backdrop-ground" d="M20 336H780" />
+      <g className="goal-backdrop-net">
+        {NET_X.map(x => <path key={x} d={`M${x} 222V322`} />)}
+        {NET_Y.map(y => <path key={y} d={`M624 ${y}H754`} />)}
+        <path d="M590 236L624 222M720 236L754 222M590 336L624 322M720 336L754 322" />
+      </g>
+      <path className="goal-backdrop-frame" d="M590 336V236H720V336M624 322V222H754V322M590 236L624 222M720 236L754 222" />
+      <g className="goal-backdrop-player">
+        <path className="goal-backdrop-skin-line" d="M176 130L152 162L144 192M180 130L204 158L226 148" />
+        <path className="goal-backdrop-skin-line" d="M186 238L190 282" />
+        <path className="goal-backdrop-sock-line" d="M190 282L188 322" />
+        <path className="goal-backdrop-boot" d="M180 318H196L216 326V336H178Z" />
         <g className="goal-backdrop-thigh">
-          <path d="M150 230V300" />
+          <path className="goal-backdrop-skin-line" d="M172 238V286" />
           <g className="goal-backdrop-shin">
-            <path d="M150 300V355L172 360" />
+            <path className="goal-backdrop-sock-line" d="M172 286V326" />
+            <path className="goal-backdrop-boot" d="M164 322H180L202 330V338H162Z" />
           </g>
         </g>
+        <path className="goal-backdrop-shorts" d="M154 198L194 196L198 240L150 242Z" />
+        <path className="goal-backdrop-shirt" d="M158 114Q190 108 194 128L192 200L154 202Q150 158 158 114Z" />
+        <rect className="goal-backdrop-skin" x="170" y="104" width="12" height="14" />
+        <circle className="goal-backdrop-skin" cx="178" cy="92" r="17" />
+        <path className="goal-backdrop-hair" d="M161 90A17 17 0 0 1 195 86Q180 82 168 98Z" />
+        <path className="goal-backdrop-skin" d="M194 92L202 98L194 102Z" />
       </g>
-      <g className="goal-backdrop-x"><g className="goal-backdrop-y">
-        <circle className="goal-backdrop-ball" cx="215" cy="350" r="10" />
-      </g></g>
-      <circle className="goal-backdrop-ring" cx="680" cy="285" r="10" />
+      <g className="goal-backdrop-x"><g className="goal-backdrop-y"><g className="goal-backdrop-spin">
+        <circle className="goal-backdrop-ball" cx="250" cy="324" r="12" />
+        <path className="goal-backdrop-panel" d="M250 317L257 322L254 330H246L243 322Z" />
+      </g></g></g>
+      <circle className="goal-backdrop-ring" cx="700" cy="272" r="10" />
     </svg>
   );
 }

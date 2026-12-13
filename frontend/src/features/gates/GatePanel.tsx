@@ -47,8 +47,8 @@ export function GatePanel({ status }: { status: Exclude<AuthStatus, "ready"> }) 
   const copy = COPY[status];
 
   return (
+    <>
     <section className="gate">
-      {status === "signed-out" ? <GoalBackdrop /> : null}
       {status === "loading" ? (
         <PulseRing label={t("Checking your session…")} />
       ) : null}
@@ -82,5 +82,7 @@ export function GatePanel({ status }: { status: Exclude<AuthStatus, "ready"> }) 
         </div>
       ) : null}
     </section>
+    {status === "signed-out" ? <GoalBackdrop /> : null}
+    </>
   );
 }

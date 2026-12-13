@@ -314,7 +314,7 @@ The query keeps `section`, `competition`, and `window` when they differ from
 Performance, LaLiga, and five matches. Refresh restores that URL. A signed-out
 visit uses the same sign-in gate as Market and Players. Signed out, that gate adds a **Create account** button
 beside **Log in**, the Terms of Service and Privacy Policy consent note, a line explaining
-which to pick, and a faint full-page background (`features/gates/GoalBackdrop.tsx`, outside the
+which to pick, and a faint scene (`features/gates/GoalBackdrop.tsx`, outside the
 panel) of a side-on player kicking a ball into a drawn goal; reduced motion shows it still.
 While the club directory or the dossier loads, a `PulseRing` announces "Loading the club
 dossier." and each section that has not arrived is a `TeamSectionSkeleton`: the real
