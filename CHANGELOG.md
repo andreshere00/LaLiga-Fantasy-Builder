@@ -6,6 +6,10 @@ entry, not a claim that every optional provider or deployment gate is complete.
 
 ## [Unreleased]
 
+### Legal
+
+- New Terms of Service (`/terms`) and Privacy Policy (`/privacy`) pages in English and Spanish, linked from the footer and from the sign-in and register screens ("By continuing, you agree to our…").
+
 ### Documentation
 
 - The sixteen product captures in `README.md` and the guides show the current design, taken on 13 December 2026.
