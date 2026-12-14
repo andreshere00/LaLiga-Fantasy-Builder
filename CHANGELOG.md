@@ -8,6 +8,9 @@ entry, not a claim that every optional provider or deployment gate is complete.
 
 ### Premium
 
+- A failed entitlements request no longer drops an unsaved captain pick or shows the "league no longer
+  offers the captain" notice, and a captain who left the starting XI no longer reappears from the server
+  lineup when the captain module is off.
 - An unsaved captain pick is dropped, with a notice, when the league admin switches the captain module
   off. The lineup builder now reads the formations entitlement through the same hook as the lineup board.
 

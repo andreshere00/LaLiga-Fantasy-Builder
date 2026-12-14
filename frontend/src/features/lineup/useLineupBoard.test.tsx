@@ -824,6 +824,40 @@ describe("useLineupBoard fixture standing", () => {
     expect(result.current.captainPrunedNotice).toContain("no longer offers the captain");
   });
 
+  it("useLineupBoard_entitlementRequestFails_keepsTheDraftCaptainWithoutANotice", async () => {
+    withEntitlements(true, true);
+    const { result } = renderHook(() => useLineupBoard(), { wrapper: Wrapper });
+    await loadCallerBoard(result);
+    await waitFor(() => expect(result.current.captainControl).not.toBeNull());
+    act(() => result.current.captainControl?.makeCaptain("d1"));
+
+    const impl = api.getJson.getMockImplementation();
+    api.getJson.mockImplementation((path: string, ...rest: unknown[]) =>
+      path === paths.leaguePremium("league-a")
+        ? Promise.reject(new Error("offline")) : impl?.(path, ...rest));
+    await act(() => queryClient.invalidateQueries({ queryKey: ["premium", "league-a"] }));
+
+    expect(result.current.captainId).toBe("d1");
+    expect(result.current.captainPrunedNotice).toBeNull();
+  });
+
+  it("useLineupBoard_captainModuleOffAndServerCaptainLeavesXi_showsNoCaptain", async () => {
+    withEntitlements(true, false);
+    const impl = api.getJson.getMockImplementation();
+    api.getJson.mockImplementation((path: string, ...rest: unknown[]) => {
+      const body = impl?.(path, ...rest) as { formation?: Record<string, unknown> } | undefined;
+      return path === paths.lineup("team-a") && body?.formation
+        ? { ...body, formation: { ...body.formation, captain: "d1" } } : body;
+    });
+    const { result } = renderHook(() => useLineupBoard(), { wrapper: Wrapper });
+    await loadCallerBoard(result);
+    await waitFor(() => expect(result.current.captainId).toBe("d1"));
+
+    await swapInBench(result);
+
+    expect(result.current.captainId).toBeNull();
+  });
+
   it("useLineupBoard_matchdayStarted_locksTheCaptain", async () => {
     api.fixtureStarted = true;
     withEntitlements(true, true);
