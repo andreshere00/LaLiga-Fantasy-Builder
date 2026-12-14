@@ -6,6 +6,8 @@ entry, not a claim that every optional provider or deployment gate is complete.
 
 ## [Unreleased]
 
+## [0.9.0] - 2026-12-14
+
 ### Premium
 
 - New `GET /leagues/{league_id}/premium` returns which LaLiga Fantasy Premium modules the caller
