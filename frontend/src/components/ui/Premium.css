@@ -1,0 +1,30 @@
+/* Premium features are purple with a crown in both themes; the tokens live in design-system.css. */
+.fb-premium-mark { flex-shrink: 0; color: var(--fb-premium); vertical-align: -0.125em; }
+
+.fb-badge--premium {
+  gap: 4px;
+  background: var(--fb-premium-surface);
+  border-color: var(--fb-premium-line);
+  color: var(--fb-premium);
+}
+.fb-badge--premium .fb-premium-mark { color: inherit; }
+
+/* Any panel, row, tile or menu item that belongs to Premium. */
+.fb-premium {
+  background: var(--fb-premium-surface);
+  border: 1px solid var(--fb-premium-line);
+  border-left-width: 4px;
+  color: var(--fb-secondary);
+}
+
+/* A premium control that is switched off keeps the crown and the purple, muted. */
+.fb-premium:is([aria-disabled="true"], [data-disabled], :disabled) {
+  background: transparent;
+  border-style: dashed;
+  color: var(--fb-muted);
+}
+.fb-premium:is([aria-disabled="true"], [data-disabled], :disabled) .fb-premium-mark { opacity: 0.7; }
+
+/* Premium formations in the lineup selector. */
+.fb-premium-group-label { display: flex; align-items: center; gap: 6px; padding: 8px 12px 4px; font-size: var(--fb-widget-font-meta); font-weight: 600; text-transform: uppercase; color: var(--fb-premium); }
+.fb-item.fb-premium-item { border-left: 3px solid var(--fb-premium-line); }

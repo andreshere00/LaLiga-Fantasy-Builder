@@ -2,12 +2,22 @@
 
 from __future__ import annotations
 
-from typing import Any
+from typing import Annotated, Any
 
-from pydantic import Field
+from pydantic import BeforeValidator, Field
 
 from fantasy_api.schemas.common import FantasyWireModel, FlexibleModel, JsonObject, JsonValue
 from fantasy_api.schemas.payload import as_object_list
+
+
+def _only_boolean(value: object) -> bool | None:
+    """Keep a JSON boolean; read anything else as unknown instead of coercing it."""
+    return value if isinstance(value, bool) else None
+
+
+# Premium flags grant access, so ``1`` or ``"yes"`` must not become ``True``. Reading them as
+# unknown keeps the module off without failing the whole league list.
+EntitlementFlag = Annotated[bool | None, BeforeValidator(_only_boolean)]
 
 
 class LeaguesProbeResponse(FlexibleModel):
@@ -43,12 +53,12 @@ class LeagueFeatures(FantasyWireModel):
 class PremiumFeatures(FlexibleModel):
     """Premium feature toggles."""
 
-    formations: bool | None = None
-    captain: bool | None = None
-    bench: bool | None = None
-    loan: bool | None = None
-    ideal: bool | None = None
-    coach: bool | None = None
+    formations: EntitlementFlag = None
+    captain: EntitlementFlag = None
+    bench: EntitlementFlag = None
+    loan: EntitlementFlag = None
+    ideal: EntitlementFlag = None
+    coach: EntitlementFlag = None
 
 
 class LoanPremiumConfig(FantasyWireModel):
@@ -118,7 +128,7 @@ class FantasyLeague(FantasyWireModel):
     is_second_round: bool | None = None
     token: str | None = Field(default=None, exclude=True)
     description: str | None = None
-    premium: bool | None = None
+    premium: EntitlementFlag = None
     team: LeagueTeamSummary | None = None
 
 

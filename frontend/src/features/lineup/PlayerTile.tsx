@@ -24,6 +24,8 @@ import type { SquadPlayerStats } from "./useSquadStats";
 type PlayerTileProps = {
   name: string;
   captain: boolean;
+  /** The captain armband is a premium feature: draw its "C" marker in the premium colour. */
+  captainPremium?: boolean;
   variant: "pitch" | "squad";
   /** When false, the name bar is omitted and the photo is centered on the whole card. */
   showName?: boolean;
@@ -145,6 +147,7 @@ function PlayerPhoto({ candidates }: { candidates: readonly string[] }) {
 export function PlayerTile({
   name,
   captain,
+  captainPremium = false,
   variant,
   showName = true,
   empty = false,
@@ -178,6 +181,7 @@ export function PlayerTile({
     showName ? "" : "is-nameless",
     empty ? "is-empty" : "",
     captain ? "is-captain" : "",
+    captain && captainPremium ? "is-captain-premium" : "",
     selected ? "is-selected" : "",
     interactive ? "is-interactive" : "",
     unplayedFixture ? "is-unplayed-fixture" : "",
@@ -264,6 +268,7 @@ export function PlayerTile({
           <div className="player-card-gap" aria-hidden="true" />
           <span className="player-name">
             <span className="player-name-label">{name}</span>
+            {captain ? <span className="player-captain-mark" aria-hidden="true">C</span> : null}
           </span>
         </>
       ) : null}

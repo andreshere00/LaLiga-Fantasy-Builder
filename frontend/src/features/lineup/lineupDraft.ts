@@ -390,9 +390,16 @@ export function applyPitchPick(
   return normalizeDraft(setSlotsForRole(working, selection.role, line));
 }
 
+/**
+ * Build the lineup PUT body.
+ *
+ * `captain` is sent only when the league offers the captain module: the API rejects the whole
+ * write otherwise, and a captain echoed from Fantasy would block every save with no way to clear it.
+ */
 export function lineupWriteBody(
   draft: LineupDraft,
   captainId: string | null,
+  { isCaptainAvailable }: { isCaptainAvailable: boolean },
 ): LineupWriteDto {
   const body: LineupWriteDto = {
     goalkeeper: draft.goalkeeper[0],
@@ -402,7 +409,7 @@ export function lineupWriteBody(
     tacticalFormation: [...draft.tactical],
   };
   const inLineup = allDraftPlayerIds(draft);
-  if (captainId && inLineup.has(captainId)) body.captain = captainId;
+  if (isCaptainAvailable && captainId && inLineup.has(captainId)) body.captain = captainId;
   return body;
 }
 

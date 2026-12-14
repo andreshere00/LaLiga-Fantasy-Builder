@@ -39,6 +39,19 @@ describe("PlayerTile", () => {
     cleanup();
   });
 
+  it("PlayerTile_premiumCaptain_showsTheCMarkInThePremiumStyle", () => {
+    const { container } = render(<PlayerTile name="Pedri" captain captainPremium variant="pitch" />);
+
+    expect(screen.getByText("C").getAttribute("aria-hidden")).toBe("true");
+    expect(container.querySelector(".player-tile")?.className).toContain("is-captain-premium");
+  });
+
+  it("PlayerTile_captainWithoutPremium_hasNoPremiumStyle", () => {
+    const { container } = render(<PlayerTile name="Pedri" captain variant="pitch" />);
+
+    expect(container.querySelector(".player-tile")?.className).not.toContain("is-captain-premium");
+  });
+
   it("PlayerTile_goal_on_a_played_fixture_uses_a_purple_background", () => {
     render(
       <PlayerTile

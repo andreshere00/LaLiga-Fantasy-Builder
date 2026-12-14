@@ -205,6 +205,64 @@ product captures below come from a signed-in browser session with real league an
 player data. Screenshot assets live under [`docs/images/screenshots/`](images/screenshots/).
 Keep captions and screenshots in the same change.
 
+### Premium highlight
+
+Every LaLiga Fantasy Premium feature is shown in purple with a crown, in the light and
+the dark theme, so users can tell it from what every league has. Standard features and public data
+(for example the Ideal XI marker on a player week) are never marked.
+
+- Use the shared primitives, never a raw purple: `PremiumMark` (the crown; it follows
+  `currentColor`), `PremiumBadge` (crown plus label, `Badge variant="premium"`) and the
+  `fb-premium` class for a panel, row, tile or menu item that belongs to Premium.
+- Tokens in `design-system.css`: `--fb-premium` (text and crown), `--fb-premium-surface`
+  (tinted fill), `--fb-premium-line` (border) and `--fb-premium-ink` (text on a filled
+  accent). `--fb-purple` stays a general accent with unrelated uses.
+- Colour is never the only signal: the crown and the word "Premium" or the feature name carry
+  the meaning. The crown is decorative next to a visible label and has the accessible name
+  "Premium" when it stands alone.
+- A premium control that is switched off keeps the crown and a muted purple, and says why.
+- `src/styles/premiumTokens.test.ts` keeps text at 4.5:1 and borders at 3:1 in both themes.
+
+### Premium entitlements in the app
+
+`usePremium()` (`features/premium/usePremium.ts`) answers "is this module on for the selected
+league" with `{ isPremium, has(module), config, isLoading }`, read from
+`GET /leagues/{league_id}/premium`. It fails closed: while loading, on a failed request and after
+a failed refetch every module is off. Entitlements are refetched on window focus and every five
+minutes, so a module the league admin switches off disappears without a reload.
+
+- `<PremiumGate module="captain">` renders its children when the module is on. Otherwise it shows a
+  disabled explanation, "Premium league only" or "Switched off by your league admin", in the
+  premium style (never an error), or `fallback`, or nothing with `hideWhenOff`.
+- The league menu in the shell shows the crown `PremiumBadge` next to a Premium league. Standard
+  leagues show nothing extra.
+- Screens never read `league.config.premiumFeatures` directly; the lineup board uses the hook.
+
+### Captain (premium)
+
+When `usePremium().has("captain")` is on and the lineup is yours, the player options menu on the
+pitch shows a premium **Make captain** action (purple, crown). One captain at most: choosing
+another player moves the armband, and swapping the captain out of the starting XI or changing
+the formation so they leave it clears it. After the first kick-off of the matchday the action is
+disabled with the reason. The lineup write sends `captain` only when the module is on and the
+captain is in the XI, so a Standard league save never carries the key.
+
+### Captain notices and lock time
+
+When an edit takes the captain out of the starting XI, a premium-styled note says the armband was
+cleared until a captain is picked again. Captain tiles show a visible "C" (purple with a crown's
+colour in a Premium league), explained by a one-line legend under the pitch. Both controls show the
+time left before the matchday lock while the lineup is open.
+
+### Premium formations
+
+The formation selector lists the free formations first and the premium ones in their own
+"Premium formations" group (purple, crown), only when `usePremium().has("formations")` is on.
+If a saved lineup uses a premium formation and the module is off, it stays as the current value
+with a notice and **Save lineup** stays disabled until a standard formation is picked. After the
+first kick-off of the matchday the selector is disabled and says why. The API rejects a premium
+formation in a league without the module (422, no upstream write).
+
 ### Product captures
 
 Captured on 13 December 2026 (Europe/Madrid) from the running local React app.

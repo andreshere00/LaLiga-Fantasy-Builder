@@ -2350,5 +2350,18 @@
   "Lineup screen with the starting eleven on the pitch": "Lineup screen with the starting eleven on the pitch",
   "Market screen listing players for sale with form and value": "Market screen listing players for sale with form and value",
   "Players screen with the Auto market button": "Players screen with the Auto market button",
-  "Team screen with results, recent form and upcoming matches": "Team screen with results, recent form and upcoming matches"
+  "Team screen with results, recent form and upcoming matches": "Team screen with results, recent form and upcoming matches",
+  "Premium": "Premium",
+  "Premium league only": "Premium league only",
+  "Switched off by your league admin": "Switched off by your league admin",
+  "Make captain": "Make captain",
+  "Already your captain": "Already your captain",
+  "Scores double when they play minutes": "Scores double when they play minutes",
+  "The matchday has started, so the captain is locked": "The matchday has started, so the captain is locked",
+  "Premium formations": "Premium formations",
+  "The matchday has started, so the formation is locked": "The matchday has started, so the formation is locked",
+  "This formation is no longer available in your league. Pick another to save.": "This formation is no longer available in your league. Pick another to save.",
+  "The captain left the starting XI, so the armband was cleared. Pick a new captain.": "The captain left the starting XI, so the armband was cleared. Pick a new captain.",
+  "Formation and captain lock in {{0}}": "Formation and captain lock in {{0}}",
+  "C marks your captain, who scores double when they play minutes.": "C marks your captain, who scores double when they play minutes."
 }

@@ -714,4 +714,163 @@ describe("useLineupBoard fixture standing", () => {
     expect(result.current.ranking.map((row) => row.name)).toEqual(["Me", "Rival"]);
     expect(result.current.errorMessage).toBeNull();
   });
+
+  // ---- Captain (premium) ---- //
+
+  function withEntitlements(premium: boolean, captain: boolean, formations = false, tactical?: number[]) {
+    api.getJson.mockImplementation((path: string) => {
+      if (path === paths.leaguePremium("league-a")) {
+        return {
+          leagueId: "league-a", premium, formations: [],
+          modules: { formations, captain, bench: false, coach: false, loan: false, ideal: false },
+        };
+      }
+      const body = respond(path) as { formation?: Record<string, unknown> };
+      return tactical && body?.formation && "tacticalFormation" in body.formation
+        ? { ...body, formation: { ...body.formation, tacticalFormation: tactical } }
+        : body;
+    });
+  }
+
+  it("useLineupBoard_captainModuleOn_makeCaptainSetsArmbandAndSendsItOnSave", async () => {
+    withEntitlements(true, true);
+    const { result } = renderHook(() => useLineupBoard(), { wrapper: Wrapper });
+    await loadCallerBoard(result);
+    await waitFor(() => expect(result.current.captainControl).not.toBeNull());
+
+    act(() => result.current.captainControl?.makeCaptain("m1"));
+    act(() => result.current.captainControl?.makeCaptain("s1"));
+
+    expect(result.current.captainId).toBe("s1");
+    act(() => { result.current.saveLineup(); });
+    await waitFor(() => expect(api.putJson).toHaveBeenCalledWith(
+      paths.lineup("team-a"), "token", expect.objectContaining({ captain: "s1" }),
+    ));
+  });
+
+  it("useLineupBoard_captainModuleOff_offersNoControlAndSendsNoCaptainKey", async () => {
+    withEntitlements(true, false);
+    const { result } = renderHook(() => useLineupBoard(), { wrapper: Wrapper });
+    await loadCallerBoard(result);
+    await swapInBench(result);
+
+    expect(result.current.captainControl).toBeNull();
+    act(() => { result.current.saveLineup(); });
+    await waitFor(() => expect(api.putJson).toHaveBeenCalled());
+    expect(api.putJson.mock.calls[0]?.[2]).not.toHaveProperty("captain");
+  });
+
+  it("useLineupBoard_standardLeague_offersNoCaptainControl", async () => {
+    withEntitlements(false, true);
+    const { result } = renderHook(() => useLineupBoard(), { wrapper: Wrapper });
+    await loadCallerBoard(result);
+    await waitFor(() => expect(api.getJson).toHaveBeenCalledWith(
+      paths.leaguePremium("league-a"), "token", expect.anything(),
+    ));
+
+    expect(result.current.captainControl).toBeNull();
+  });
+
+  it("useLineupBoard_captainSwappedOutOfXi_clearsTheArmband", async () => {
+    withEntitlements(true, true);
+    const { result } = renderHook(() => useLineupBoard(), { wrapper: Wrapper });
+    await loadCallerBoard(result);
+    await waitFor(() => expect(result.current.captainControl).not.toBeNull());
+    act(() => result.current.captainControl?.makeCaptain("d1"));
+    expect(result.current.captainId).toBe("d1");
+
+    await swapInBench(result);
+
+    expect(result.current.captainId).toBeNull();
+    expect(result.current.captainNotice).toContain("armband was cleared");
+
+    act(() => result.current.captainControl?.makeCaptain("m1"));
+
+    expect(result.current.captainNotice).toBeNull();
+  });
+
+  it("useLineupBoard_captainModuleOff_showsNoCaptainNotice", async () => {
+    withEntitlements(true, false);
+    const { result } = renderHook(() => useLineupBoard(), { wrapper: Wrapper });
+    await loadCallerBoard(result);
+
+    await swapInBench(result);
+
+    expect(result.current.captainNotice).toBeNull();
+  });
+
+  it("useLineupBoard_matchdayStarted_hasNoLockCountdown", async () => {
+    api.fixtureStarted = true;
+    withEntitlements(true, true);
+    const { result } = renderHook(() => useLineupBoard(), { wrapper: Wrapper });
+    await waitFor(() => expect(result.current.formationLocked).toBe(true));
+
+    expect(result.current.lockCountdown).toBeNull();
+  });
+
+  it("useLineupBoard_matchdayStarted_locksTheCaptain", async () => {
+    api.fixtureStarted = true;
+    withEntitlements(true, true);
+    const { result } = renderHook(() => useLineupBoard(), { wrapper: Wrapper });
+    await waitFor(() => expect(result.current.captainControl?.blockedReason)
+      .toBe("The matchday has started, so the captain is locked"));
+
+    act(() => result.current.captainControl?.makeCaptain("m1"));
+
+    expect(result.current.captainId).toBeNull();
+  });
+
+  // ---- Premium formations ---- //
+
+  it("useLineupBoard_formationsModuleOn_listsPremiumFormationsAsPremiumAndAllowsThem", async () => {
+    withEntitlements(true, false, true);
+    const { result } = renderHook(() => useLineupBoard(), { wrapper: Wrapper });
+    await loadCallerBoard(result);
+    await waitFor(() => expect(result.current.formationOptions.some((o) => o.value === "5,2,3")).toBe(true));
+
+    expect(result.current.formationOptions.find((o) => o.value === "5,2,3")?.premium).toBe(true);
+    expect(result.current.formationOptions.find((o) => o.value === "4,4,2")?.premium).toBe(false);
+    act(() => result.current.setFormationCode("5,2,3"));
+
+    expect(result.current.formationCode).toBe("5,2,3");
+  });
+
+  it("useLineupBoard_formationsModuleOff_hidesPremiumFormationsAndIgnoresThem", async () => {
+    withEntitlements(true, false, false);
+    const { result } = renderHook(() => useLineupBoard(), { wrapper: Wrapper });
+    await loadCallerBoard(result);
+    await waitFor(() => expect(api.getJson).toHaveBeenCalledWith(
+      paths.leaguePremium("league-a"), "token", expect.anything(),
+    ));
+
+    expect(result.current.formationOptions.some((o) => o.premium)).toBe(false);
+    act(() => result.current.setFormationCode("5,2,3"));
+
+    expect(result.current.formationCode).toBe("4,4,2");
+  });
+
+  it("useLineupBoard_premiumFormationWhileModuleOff_blocksSaveUntilAStandardOneIsPicked", async () => {
+    withEntitlements(true, false, false, [5, 2, 3]);
+    const { result } = renderHook(() => useLineupBoard(), { wrapper: Wrapper });
+
+    await waitFor(() => expect(result.current.formationBlockedReason)
+      .toBe("This formation is no longer available in your league. Pick another to save."));
+    expect(result.current.formationOptions.find((o) => o.value === "5,2,3")?.premium).toBe(true);
+    expect(result.current.saveDisabled).toBe(true);
+
+    act(() => result.current.setFormationCode("4,4,2"));
+
+    expect(result.current.formationBlockedReason).toBeNull();
+  });
+
+  it("useLineupBoard_matchdayStarted_locksTheFormation", async () => {
+    api.fixtureStarted = true;
+    withEntitlements(true, false, true);
+    const { result } = renderHook(() => useLineupBoard(), { wrapper: Wrapper });
+    await waitFor(() => expect(result.current.formationLocked).toBe(true));
+
+    act(() => result.current.setFormationCode("4,3,3"));
+
+    expect(result.current.formationCode).not.toBe("4,3,3");
+  });
 });

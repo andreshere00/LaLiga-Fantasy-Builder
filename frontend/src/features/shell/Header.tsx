@@ -9,6 +9,7 @@ import { leagueId, leagueLabel } from "../../api/mappers";
 import { useAuth } from "../../auth/AuthProvider";
 import { Dialog } from "../../components/ui/Dialog";
 import { useLeague } from "../lineup/LeagueProvider";
+import { LeaguePremiumBadge } from "../premium/LeaguePremiumBadge";
 import { NavIcon, PersonIcon } from "./icons";
 import { ScoutingDialog } from "../scouting/ScoutingPanel";
 import { NotificationsButton } from "./NotificationsButton";
@@ -156,6 +157,7 @@ export function Header() {
               </Select.Portal>
             </Select.Root>
             </Help>
+            <LeaguePremiumBadge />
             </section>
             <section className="nav-group nav-group--list" aria-labelledby="nav-group-account">
               <h2 className="nav-group-title" id="nav-group-account">{t("Account")}</h2>

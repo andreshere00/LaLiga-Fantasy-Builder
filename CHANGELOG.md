@@ -6,6 +6,37 @@ entry, not a claim that every optional provider or deployment gate is complete.
 
 ## [Unreleased]
 
+### Premium
+
+- New `GET /leagues/{league_id}/premium` returns which LaLiga Fantasy Premium modules the caller
+  may use in one of their leagues (formations, captain, bench, coach, loans, Ideal XI), the
+  formations they may field, and the loan and Ideal XI settings Fantasy reports. A module counts
+  as available only when the league is Premium and its flag is `true`; anything missing is off.
+  Entitlements are read fresh on every call, since the league admin can switch modules at any time.
+- `PUT /teams/{team_id}/lineup` now refuses, with 422 `premium_feature_unavailable` and no write
+  to Fantasy, a lineup that sets a captain, bench or coach, or uses a premium formation, when the
+  team's league does not offer that module. Lineups without premium fields are unchanged.
+- `fantasy-leagues` prints a read-only `Premium:` line per league with its enabled modules.
+- The lineup board and the lineup builder offer premium formations only when the league is
+  Premium and its formations module is on, the same rule the API enforces.
+- Saving a lineup sends the captain only when the league offers the captain module, so a
+  captain read back from Fantasy no longer blocks every save in leagues without it.
+- Premium features will be shown in purple with a crown in both themes, through shared `PremiumMark`,
+  `PremiumBadge` and `fb-premium` primitives and new `--fb-premium*` tokens, so users can tell them
+  from features every league has. Their contrast is checked in the light and dark theme.
+- The app reads each league's premium entitlements once, through `usePremium()` and `<PremiumGate>`,
+  and fails closed while they load or if the request fails. A module the league admin switches off
+  disappears without reloading, and the league menu shows a crown badge in Premium leagues.
+- Managers can pick the captain from a player's options menu on the pitch when the league has the
+  captain module. The action is premium-styled, moves the armband, clears it when the captain leaves
+  the starting XI and locks after the first kick-off of the matchday.
+- Premium formations sit in their own purple, crowned group in the formation selector. A lineup that
+  uses one after the league admin switched the module off keeps it as the current value but cannot
+  be saved until a standard formation is picked, and the selector locks after the first kick-off.
+- The captain armband shows a visible "C" in the premium colour with a legend, tells you when it is
+  cleared because the captain left the XI, and the formation and captain controls show the time left
+  before the matchday lock. Premium formations carry a Premium badge.
+
 ## [0.8.3] - 2026-12-13
 
 ### Frontend

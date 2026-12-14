@@ -147,8 +147,15 @@ describe("lineupDraft", () => {
 
   it("lineupWriteBody_includes_captain_when_still_in_lineup", () => {
     const draft = draftFromGroups(groups442(), [4, 4, 2])!;
-    const body = lineupWriteBody(draft, "m1");
+    const body = lineupWriteBody(draft, "m1", { isCaptainAvailable: true });
     expect(body.captain).toBe("m1");
+    expect(body.tacticalFormation).toEqual([4, 4, 2]);
+  });
+
+  it("lineupWriteBody_captain_module_off_omits_captain", () => {
+    const draft = draftFromGroups(groups442(), [4, 4, 2])!;
+    const body = lineupWriteBody(draft, "m1", { isCaptainAvailable: false });
+    expect(body).not.toHaveProperty("captain");
     expect(body.tacticalFormation).toEqual([4, 4, 2]);
   });
 });

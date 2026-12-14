@@ -58,6 +58,7 @@ from fantasy_api.services.player_radar import PlayerRadarService
 from fantasy_api.services.player_resolver import PlayerResolver
 from fantasy_api.services.player_stats import PlayerStatsService
 from fantasy_api.services.players import PlayersService
+from fantasy_api.services.premium import PremiumService
 from fantasy_api.services.scouting import ScoutingService
 from fantasy_api.services.scraped_player import ScrapedPlayerProvider
 from fantasy_api.services.standings import StandingsService
@@ -94,6 +95,7 @@ class AppContainer:
         standings_service: Real LALIGA classification orchestrator.
         clubs_service: Real-club dossier orchestrator.
         calendar_weather_service: Optional matchday weather orchestrator.
+        premium_service: Premium entitlement resolver over the caller's leagues.
     """
 
     settings: Settings
@@ -113,6 +115,7 @@ class AppContainer:
     standings_service: StandingsService | FixtureStandingsService
     clubs_service: ClubsService
     calendar_weather_service: CalendarWeatherService
+    premium_service: PremiumService
 
     scouting_service: ScoutingService | None = None
     auto_market_service: AutoMarketService | None = None
@@ -375,6 +378,7 @@ def build_container(
             enabled=weather.enabled,
             clock=lambda: datetime.now(tz=UTC),
         ),
+        premium_service=PremiumService(leagues),
         scouting_service=ScoutingService(
             ScoutingRepository(cfg.scouting_database_url),
             ScoutingSources(fantasy, cfg.laliga_competition_id),

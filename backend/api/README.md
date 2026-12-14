@@ -73,6 +73,10 @@ uv run fantasy-buyout --league-id 123 --player-team-id pt-9 --json
 uv run fantasy-clubs 20 --json
 ```
 
+`fantasy-leagues` also prints one read-only `Premium:` line per league with the enabled
+modules (`--json` adds the full `premium` body). If that read fails for a league, the line
+says `Premium: unknown` (`premium` is `null` in JSON) and the rest of the report still prints.
+
 Signed-in analysis from auth: `uv run fantasy-browser-session leagues-analysis`.
 `fantasy-market`, `fantasy-buyout` and `fantasy-clubs` are read-only.
 

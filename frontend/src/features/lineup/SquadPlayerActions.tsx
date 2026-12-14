@@ -81,6 +81,7 @@ export function SquadPlayerActions({
   cardMenu = false,
   ownPlayer = true,
   onSwap,
+  captain,
   opponentMarketOptions,
   startView = "options",
 }: {
@@ -90,6 +91,8 @@ export function SquadPlayerActions({
   cardMenu?: boolean;
   ownPlayer?: boolean;
   onSwap?: () => void;
+  /** Premium captain action; omitted when the league has no captain module. */
+  captain?: { isCaptain: boolean; blockedReason: string | null; onMake: () => void };
   opponentMarketOptions?: (open: boolean, onClose: () => void) => ReactNode;
   /** Screen the ``children`` callback opens first; ``choose`` skips the summary. */
   startView?: Extract<SaleView, "options" | "choose">;
@@ -306,6 +309,16 @@ export function SquadPlayerActions({
                   onClick={() => {
                     close();
                     onSwap();
+                  }} />
+              ) : null}
+              {captain ? (
+                <PlayerActionRow icon="star" tone="premium" premium label={t("Make captain")}
+                  hint={captain.isCaptain ? t("Already your captain") : captain.blockedReason
+                    ? t(captain.blockedReason) : t("Scores double when they play minutes")}
+                  disabled={captain.isCaptain || captain.blockedReason != null}
+                  onClick={() => {
+                    close();
+                    captain.onMake();
                   }} />
               ) : null}
             </ChoiceGroup>

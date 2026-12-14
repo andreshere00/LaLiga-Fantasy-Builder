@@ -38,6 +38,7 @@ from fantasy_api.schemas.player_stats import (
     UpcomingMatchesResponse,
 )
 from fantasy_api.schemas.players import CatalogPlayer, LeaguePlayer, PlayerMarketValue
+from fantasy_api.schemas.premium import PremiumEntitlementsResponse
 from fantasy_api.schemas.scouting import FavoritesResponse, InboxResponse
 from fantasy_api.schemas.standings import CompetitionStandings, StandingsQuery
 from fantasy_api.schemas.teams import TeamLineup, TeamMoney
@@ -61,6 +62,7 @@ _RESPONSE_ADAPTERS = (
     _list_response(r"/leagues/[^/]+/activity/\d+", ActivityItem),
     _list_response(r"/leagues/[^/]+/teams", LeagueTeam),
     _model_response(r"/leagues/[^/]+/teams/[^/]+", TeamDetail),
+    _model_response(r"/leagues/[^/]+/premium", PremiumEntitlementsResponse),
     _model_response(r"/teams/[^/]+/money", TeamMoney),
     _model_response(r"/teams/[^/]+/lineup/week/\d+", TeamLineup),
     _model_response(r"/teams/[^/]+/lineup", TeamLineup),

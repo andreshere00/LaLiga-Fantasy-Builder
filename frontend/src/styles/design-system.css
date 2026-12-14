@@ -17,6 +17,8 @@
   --border:var(--fb-line); --input:var(--fb-control-line); --ring:var(--fb-focus);
   --radius:0;
   --fb-ink-on-status:#000000;
+  /* Premium: reserved for LaLiga Fantasy Premium features. --fb-purple stays a general accent. */
+  --fb-premium:#6A2C9E; --fb-premium-surface:#F2E6FB; --fb-premium-line:#8E4CC4; --fb-premium-ink:#FFFFFF;
 }
 :root[data-theme="dark"] {
   --fb-secondary:#E5E5E5; --fb-tertiary:#FFFFFF;
@@ -24,6 +26,7 @@
   --fb-bg:#18181C; --fb-bg-start:#000000; --fb-bg-glow:#2E2E37; --fb-bg-tint:12%; --fb-surface:#24242B; --fb-subtle:#303039;
   --fb-line:#50505B; --fb-control-line:#9898A3; --fb-muted:#B7B7C2;
   --fb-on-coral:#FFFFFF; --fb-focus:#FFFFFF;
+  --fb-premium:#D693FF; --fb-premium-surface:#33223F; --fb-premium-line:#B672E0; --fb-premium-ink:#1B0B26;
   color-scheme:dark;
 }
 

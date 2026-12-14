@@ -36,6 +36,19 @@ def test_main_with_jwt_prints_position(
         ("GET", "/leagues/42/activity/0"): [{"msg": "compra"}],
         ("GET", "/leagues/42/teams"): [{"id": "99", "name": "Mi Equipo"}],
         ("GET", "/leagues/42/teams/99"): {"id": "99", "players": []},
+        ("GET", "/leagues/42/premium"): {
+            "league_id": "42",
+            "premium": True,
+            "modules": {
+                "formations": True,
+                "captain": True,
+                "bench": False,
+                "coach": False,
+                "loan": False,
+                "ideal": False,
+            },
+            "formations": ["4,3,3", "3,6,1"],
+        },
     }
     patch_httpx_client(monkeypatch, routes)
 
@@ -51,6 +64,7 @@ def test_main_with_jwt_prints_position(
     assert "Position: 2" in out
     assert "Week 5 standing" in out
     assert "← you" in out
+    assert "Premium: yes (modules: captain, formations)" in out
 
 
 def test_main_json_mode_returns_aggregated_payload(
@@ -65,6 +79,14 @@ def test_main_json_mode_returns_aggregated_payload(
         ("GET", "/leagues/1/activity/0"): [],
         ("GET", "/leagues/1/teams"): [],
         ("GET", "/leagues/1/teams/2"): {"id": 2},
+        ("GET", "/leagues/1/premium"): {
+            "league_id": "1",
+            "premium": False,
+            "modules": dict.fromkeys(
+                ("formations", "captain", "bench", "coach", "loan", "ideal"), False
+            ),
+            "formations": ["4,3,3"],
+        },
     }
     patch_httpx_client(monkeypatch, routes)
 
@@ -78,6 +100,7 @@ def test_main_json_mode_returns_aggregated_payload(
     payload = json.loads(capsys.readouterr().out)
     assert payload["leagues"][0]["league_id"] == 1
     assert payload["leagues"][0]["week"] == 3
+    assert payload["leagues"][0]["premium"]["premium"] is False
 
 
 def test_better_auth_jwt_then_fetch(
@@ -205,3 +228,47 @@ def test_print_standing_uses_nested_manager_name(
     out = capsys.readouterr().out
     assert "Luis" in out
     assert "managerName" not in out
+
+
+@pytest.mark.parametrize(
+    ("premium", "expected"),
+    [
+        (None, "Premium: unknown"),
+        ({"premium": False, "modules": {"captain": True}}, "Premium: no"),
+        ({"premium": True, "modules": {"captain": False}}, "Premium: yes (modules: none)"),
+        ({"premium": True, "modules": "broken"}, "Premium: yes (modules: none)"),
+    ],
+)
+def test_premium_summary_sparse_or_off_payload_prints_safe_line(
+    premium: object,
+    expected: str,
+) -> None:
+    # Act
+    line = leagues_cli._premium_summary(premium)
+
+    # Assert
+    assert line == expected
+
+
+def test_main_premium_read_failure_still_prints_report(
+    monkeypatch: pytest.MonkeyPatch,
+    capsys: pytest.CaptureFixture[str],
+) -> None:
+    # Arrange
+    routes = {
+        ("GET", "/leagues"): [{"id": "1", "name": "Liga", "team": {"id": "2"}}],
+        ("GET", "/leagues/1/standing"): [],
+        ("GET", "/leagues/1/activity/0"): [],
+        ("GET", "/leagues/1/teams"): [],
+        ("GET", "/leagues/1/teams/2"): {"id": 2},
+    }
+    patch_httpx_client(monkeypatch, routes)
+
+    # Act
+    code = leagues_cli.main(["--jwt", "tok", "--api-base", "http://api.test"])
+
+    # Assert
+    captured = capsys.readouterr()
+    assert code == 0
+    assert "Premium: unknown" in captured.out
+    assert "/leagues/1/premium failed" in captured.err
