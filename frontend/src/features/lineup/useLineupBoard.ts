@@ -114,6 +114,8 @@ const FORMATION_UNAVAILABLE_REASON = "This formation is no longer available in y
 /** Shown when an edit takes the captain out of the starting XI. */
 const CAPTAIN_CLEARED_NOTICE = "The captain left the starting XI, so the armband was cleared. Pick a new captain.";
 
+const CAPTAIN_PRUNED_NOTICE = "Your league no longer offers the captain, so the captain you picked was removed.";
+
 const CAPTAIN_LOCKED_REASON = "The matchday has started, so the captain is locked";
 
 /** The captain stays only while still in the starting XI; picking them out of it clears the armband. */
@@ -143,6 +145,8 @@ export type LineupBoard = {
   /** Captain controls: null unless the league has the captain module and the lineup is yours. */
   /** Why the armband was cleared by the last edit; null once a captain is picked again. */
   captainNotice: string | null;
+  /** Set when a draft captain was dropped because the league no longer offers the captain module. */
+  captainPrunedNotice: string | null;
   /** Time left until the matchday lock, when the lineup is still open. */
   lockCountdown: string | null;
   captainControl: { blockedReason: string | null; makeCaptain: (playerId: string) => void } | null;
@@ -557,14 +561,22 @@ export function useLineupBoard(options: UseLineupBoardOptions = {}): LineupBoard
   );
   const serverTactical = lineupPayload == null ? null : tacticalOf(lineupPayload);
   const serverCaptainId = lineupPayload == null ? null : captainFromLineup(lineupPayload);
-  const captainId = activeDraft?.captainId !== undefined
-    ? activeDraft.captainId : serverCaptainId;
   const scoringGroups = useMemo(
     () => groupsFromLineup(scoringLineupQuery.data, catalogByMasterId, scoreLookup),
     [scoringLineupQuery.data, catalogByMasterId, scoreLookup],
   );
   const scoringDraft = draftFromGroups(scoringGroups, tacticalOf(scoringLineupQuery.data));
   const scoringCaptainId = captainFromLineup(scoringLineupQuery.data);
+  // A captain the user picked in an edited draft is premium state: once the entitlements settle with
+  // the captain module off, the pick is dropped (the server's armband, and read-back snapshots, still show).
+  const captainModuleOff = !premium.isLoading && !premium.has("captain");
+  const draftCaptainId = activeDraft?.captainId;
+  const draftPickPruned = captainModuleOff && activeDraft?.dirty === true
+    && draftCaptainId !== scoringCaptainId;
+  const captainPruned = draftPickPruned && draftCaptainId != null && draftCaptainId !== serverCaptainId
+    && draftCaptainId !== scoringCaptainId;
+  const captainId = draftCaptainId !== undefined && !draftPickPruned
+    ? draftCaptainId : serverCaptainId;
   useEffect(() => {
     if (lineupPending || activeTeamId == null || lineupQuery.data == null) return;
     if (leagueKey.length === 0) return;
@@ -903,6 +915,7 @@ export function useLineupBoard(options: UseLineupBoardOptions = {}): LineupBoard
     requestTeamValueHistory,
     groups,
     captainId,
+    captainPrunedNotice: captainPruned ? CAPTAIN_PRUNED_NOTICE : null,
     captainNotice: premium.has("captain") && editable ? captainNotice : null,
     lockCountdown: editable && !currentFixtureStarted ? currentFixtureCountdown : null,
     captainControl: premium.has("captain") && editable

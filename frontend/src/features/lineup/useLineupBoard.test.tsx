@@ -808,6 +808,22 @@ describe("useLineupBoard fixture standing", () => {
     expect(result.current.lockCountdown).toBeNull();
   });
 
+  it("useLineupBoard_captainModuleSwitchedOff_dropsTheDraftCaptainWithANotice", async () => {
+    withEntitlements(true, true);
+    const { result } = renderHook(() => useLineupBoard(), { wrapper: Wrapper });
+    await loadCallerBoard(result);
+    await waitFor(() => expect(result.current.captainControl).not.toBeNull());
+    act(() => result.current.captainControl?.makeCaptain("d1"));
+    expect(result.current.captainId).toBe("d1");
+
+    withEntitlements(true, false);
+    await act(() => queryClient.invalidateQueries({ queryKey: ["premium", "league-a"] }));
+
+    await waitFor(() => expect(result.current.captainControl).toBeNull());
+    expect(result.current.captainId).not.toBe("d1");
+    expect(result.current.captainPrunedNotice).toContain("no longer offers the captain");
+  });
+
   it("useLineupBoard_matchdayStarted_locksTheCaptain", async () => {
     api.fixtureStarted = true;
     withEntitlements(true, true);

@@ -6,6 +6,11 @@ entry, not a claim that every optional provider or deployment gate is complete.
 
 ## [Unreleased]
 
+### Premium
+
+- An unsaved captain pick is dropped, with a notice, when the league admin switches the captain module
+  off. The lineup builder now reads the formations entitlement through the same hook as the lineup board.
+
 ## [0.9.0] - 2026-12-14
 
 ### Premium

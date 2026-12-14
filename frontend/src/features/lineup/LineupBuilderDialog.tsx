@@ -25,7 +25,7 @@ import { Dialog } from "../../components/ui/Dialog";
 import { Input } from "../../components/ui/Fields";
 import { Progress, ProgressLabel } from "../../components/ui/Progress";
 import { DEFAULT_LINEUPS_AVAILABLE } from "./formations";
-import { hasPremiumModule } from "./premium";
+import { usePremium } from "../premium/usePremium";
 import { useLeague } from "./LeagueProvider";
 import { catalogById, marketItems, masterIdOf, masterOf } from "../market/model/listing";
 import { ProfilePhoto } from "../shell/ProfilePhoto";
@@ -194,15 +194,16 @@ function BuilderDialogSession({
   const scopeOptions = [...new Map(allOptions.filter((option) =>
     scope.includes(option.sourceKind))
     .map((option) => [option.id, option])).values()];
+  const formationsOn = usePremium().has("formations");
   const formationOptions = useMemo(() => {
     const premiumFormations = new Set<string>(DEFAULT_LINEUPS_AVAILABLE.premium);
     const defaults = DEFAULT_LINEUPS_AVAILABLE.free
       .map((value) => ({ value, label: value.replaceAll(",", "-") }));
-    const entitled = hasPremiumModule(selected, "formations");
+    const entitled = formationsOn;
     const freeFormations = formations.filter((item) => entitled || !premiumFormations.has(item.value));
     return [...new Map([...defaults, ...(entitled ? DEFAULT_LINEUPS_AVAILABLE.premium.map((value) => ({ value, label: value.replaceAll(",", "-") })) : []), ...freeFormations]
       .map((item) => [item.value, item])).values()];
-  }, [formations, selected]);
+  }, [formations, formationsOn]);
 
   const filteredOptions = scopeOptions.filter((option) =>
     option.name.toLocaleLowerCase().includes(search.trim().toLocaleLowerCase()) &&

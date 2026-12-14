@@ -247,6 +247,13 @@ the formation so they leave it clears it. After the first kick-off of the matchd
 disabled with the reason. The lineup write sends `captain` only when the module is on and the
 captain is in the XI, so a Standard league save never carries the key.
 
+### Dropping premium picks when a module is switched off
+
+Entitlements are re-read on focus and every few minutes. When the league's captain module turns off
+while you have an unsaved captain pick, the pick is dropped with a notice and the server's armband
+(if any) shows again. The lineup builder reads the formations entitlement through the same
+`usePremium()` hook as the lineup board.
+
 ### Captain notices and lock time
 
 When an edit takes the captain out of the starting XI, a premium-styled note says the armband was
