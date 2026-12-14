@@ -496,6 +496,9 @@ function LineupPageContent() {
                 <PremiumMark decorative /> {t("C marks your captain, who scores double when they play minutes.")}
               </p>
             ) : null}
+            {board.captainPrunedNotice ? (
+              <p className="pitch-note" role="status">{t(board.captainPrunedNotice)}</p>
+            ) : null}
             {board.captainNotice ? (
               <p className="pitch-note fb-premium" role="status">
                 <PremiumMark decorative /> {t(board.captainNotice)}

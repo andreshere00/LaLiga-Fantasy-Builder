@@ -2363,5 +2363,6 @@
   "This formation is no longer available in your league. Pick another to save.": "Esta formación ya no está disponible en tu liga. Elige otra para guardar.",
   "The captain left the starting XI, so the armband was cleared. Pick a new captain.": "El capitán ha salido del once, así que se ha quitado el brazalete. Elige un nuevo capitán.",
   "Formation and captain lock in {{0}}": "La formación y el capitán se bloquean en {{0}}",
-  "C marks your captain, who scores double when they play minutes.": "La C marca a tu capitán, que puntúa doble cuando juega minutos."
+  "C marks your captain, who scores double when they play minutes.": "La C marca a tu capitán, que puntúa doble cuando juega minutos.",
+  "Your league no longer offers the captain, so the captain you picked was removed.": "Tu liga ya no ofrece el capitán, así que se quitó el que habías elegido."
 }

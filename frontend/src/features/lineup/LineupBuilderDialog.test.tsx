@@ -18,6 +18,7 @@ vi.mock("../../api/client", async (importOriginal) => ({
 vi.mock("../../auth/AuthProvider", () => ({ useAuth: () => ({
   user: { userId: "u1" }, accessToken: "token", markNeedsReauth: vi.fn(),
 }) }));
+vi.mock("../premium/usePremium", () => ({ usePremium: () => ({ has: () => false, isPremium: false, isLoading: false, config: null }) }));
 vi.mock("./LeagueProvider", () => ({ useLeague: () => ({
   selected: { id: "l1", team: { id: "t1" } },
 }) }));

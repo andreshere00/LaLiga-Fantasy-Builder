@@ -2363,5 +2363,6 @@
   "This formation is no longer available in your league. Pick another to save.": "This formation is no longer available in your league. Pick another to save.",
   "The captain left the starting XI, so the armband was cleared. Pick a new captain.": "The captain left the starting XI, so the armband was cleared. Pick a new captain.",
   "Formation and captain lock in {{0}}": "Formation and captain lock in {{0}}",
-  "C marks your captain, who scores double when they play minutes.": "C marks your captain, who scores double when they play minutes."
+  "C marks your captain, who scores double when they play minutes.": "C marks your captain, who scores double when they play minutes.",
+  "Your league no longer offers the captain, so the captain you picked was removed.": "Your league no longer offers the captain, so the captain you picked was removed."
 }
