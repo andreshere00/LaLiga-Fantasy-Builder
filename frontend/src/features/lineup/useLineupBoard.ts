@@ -142,13 +142,13 @@ export type LineupBoard = {
   requestTeamValueHistory: () => void;
   groups: LineupGroup[];
   captainId: string | null;
-  /** Captain controls: null unless the league has the captain module and the lineup is yours. */
   /** Why the armband was cleared by the last edit; null once a captain is picked again. */
   captainNotice: string | null;
   /** Set when a draft captain was dropped because the league no longer offers the captain module. */
   captainPrunedNotice: string | null;
   /** Time left until the matchday lock, when the lineup is still open. */
   lockCountdown: string | null;
+  /** Captain controls: null unless the league has the captain module and the lineup is yours. */
   captainControl: { blockedReason: string | null; makeCaptain: (playerId: string) => void } | null;
   squad: SquadCard[];
   squadPicker: SquadCard[];
@@ -569,14 +569,16 @@ export function useLineupBoard(options: UseLineupBoardOptions = {}): LineupBoard
   const scoringCaptainId = captainFromLineup(scoringLineupQuery.data);
   // A captain the user picked in an edited draft is premium state: once the entitlements settle with
   // the captain module off, the pick is dropped (the server's armband, and read-back snapshots, still show).
-  const captainModuleOff = !premium.isLoading && !premium.has("captain");
+  // Only a loaded answer counts: a failed or pending request keeps the pick, and the write still strips it.
+  const captainModuleOff = premium.config != null && !premium.has("captain");
   const draftCaptainId = activeDraft?.captainId;
   const draftPickPruned = captainModuleOff && activeDraft?.dirty === true
     && draftCaptainId !== scoringCaptainId;
-  const captainPruned = draftPickPruned && draftCaptainId != null && draftCaptainId !== serverCaptainId
-    && draftCaptainId !== scoringCaptainId;
+  const captainPruned = draftPickPruned && draftCaptainId != null && draftCaptainId !== serverCaptainId;
+  // The server's armband only shows while that player is still in the draft XI.
+  const fallbackCaptainId = activeDraft ? captainKept(activeDraft.draft, serverCaptainId) : serverCaptainId;
   const captainId = draftCaptainId !== undefined && !draftPickPruned
-    ? draftCaptainId : serverCaptainId;
+    ? draftCaptainId : fallbackCaptainId;
   useEffect(() => {
     if (lineupPending || activeTeamId == null || lineupQuery.data == null) return;
     if (leagueKey.length === 0) return;

@@ -34,11 +34,12 @@ describe("PremiumBadge", () => {
 });
 
 describe("Premium in both themes", () => {
+  afterEach(() => { delete document.documentElement.dataset.theme; });
+
   it.each(["light", "dark"])("keeps the crown and the premium class in the %s theme", (theme) => {
     document.documentElement.dataset.theme = theme;
     const { container } = render(<PremiumBadge />);
     expect(container.querySelector(".fb-badge--premium svg")).not.toBeNull();
     expect(container.querySelector(".fb-badge--premium")?.textContent).toBe("Premium");
-    delete document.documentElement.dataset.theme;
   });
 });
