@@ -6,6 +6,8 @@ entry, not a claim that every optional provider or deployment gate is complete.
 
 ## [Unreleased]
 
+## [0.9.1] - 2026-12-14
+
 ### Premium
 
 - A failed entitlements request no longer drops an unsaved captain pick or shows the "league no longer
